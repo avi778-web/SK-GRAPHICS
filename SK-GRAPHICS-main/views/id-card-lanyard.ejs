@@ -92,6 +92,7 @@
             <label class="upload-card" id="lanyardUploadDrop" for="lanyardLogoFile"><input id="lanyardLogoFile" type="file" accept=".pdf,.ai,.psd,.png,.jpg,.jpeg,.webp,application/pdf,image/png,image/jpeg,image/webp" required><span class="upload-icon" aria-hidden="true">↑</span><strong>Lanyard logo / artwork *</strong><small>Upload the logo or artwork you want printed on the lanyard</small><span class="upload-status" id="lanyardUploadStatus" aria-live="polite">No file selected</span></label>
             <label class="upload-card bulk-upload-card" id="studentFilesDrop" for="studentFiles"><input id="studentFiles" type="file" accept=".zip,.png,.jpg,.jpeg,.webp,application/zip,image/png,image/jpeg,image/webp" multiple><span class="upload-icon" aria-hidden="true">↑</span><strong>Student / staff photos or roster (optional)</strong><small>Choose up to 10 images, or upload one ZIP. Up to 100 MB total.</small><span class="upload-status" id="studentFilesStatus" aria-live="polite">No additional files selected</span></label>
           </div>
+          <div class="form-grid"><div class="field"><label for="cardArtworkPlacement">ID card artwork placement / side *</label><input id="cardArtworkPlacement" name="cardArtworkPlacement" type="text" maxlength="120" placeholder="Front, back, or both sides" required></div><div class="field"><label for="lanyardArtworkPlacement">Lanyard artwork placement *</label><input id="lanyardArtworkPlacement" name="lanyardArtworkPlacement" type="text" maxlength="120" placeholder="Exact logo position on the lanyard" required></div></div>
           <div class="field upload-text"><label for="lanyardText">Lanyard text (optional)</label><input id="lanyardText" name="lanyardText" type="text" maxlength="160" placeholder="Add a company name or short line"></div>
           <div class="field"><label for="instructions">Special instructions for printing *</label><textarea id="instructions" name="instructions" maxlength="1000" placeholder="Share any color, layout, or print preferences." required></textarea><small>Artwork proof approval is confirmed with you before production begins.</small></div>
           <div class="privacy-note"><span class="privacy-mark" aria-hidden="true">▣</span><span>Your artwork is uploaded to private storage and linked to this order only. Please upload files you have permission to use.</span></div>
@@ -141,6 +142,7 @@
 
   <div class="modal-backdrop" id="successOverlay" role="presentation"><section class="success-modal" role="dialog" aria-modal="true" aria-labelledby="successTitle"><div class="success-mark" aria-hidden="true">✓</div><h2 id="successTitle" tabindex="-1">Payment confirmed</h2><p>Your order has been saved and is ready for artwork review.</p><div class="success-details" id="successDetails"></div><div class="success-actions"><a class="primary-button" id="successWhatsApp" href="https://wa.me/918447459316" target="_blank" rel="noopener noreferrer">Message the team</a><button class="secondary-button" id="successClose" type="button">Continue shopping</button></div></section></div>
 
+  <script src="/assets/whatsapp-order.js"></script>
   <script type="module">
     import { upload } from '/assets/blob-client.js';
     (() => {
@@ -166,6 +168,7 @@
       const fileRefs = { cardDesign: null, lanyardLogo: null, studentFiles: [] };
       let paymentInProgress = false;
       let checkoutToken = null;
+      let whatsappDraftWindow = null;
       let razorpayLoaderPromise = null;
       let lastHistoryPhone = '';
 
@@ -397,10 +400,43 @@
         if (!isBusy) setQuantity(quantityInput.value);
       }
       function showSuccess(result, quantity, total) {
-        const orderId = result.trackingId || result.orderId || 'Order received';
+        const orderId = result.trackingId || result.orderId;
+        const name = document.getElementById('name').value.trim();
+        const organization = document.getElementById('organizationName').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+        const address = document.getElementById('address').value.trim();
+        const cardPlacement = document.getElementById('cardArtworkPlacement').value.trim();
+        const lanyardPlacement = document.getElementById('lanyardArtworkPlacement').value.trim();
+        if (!orderId || !name || !phone || !address || !cardPlacement || !lanyardPlacement || !fileRefs.cardDesign?.name || !fileRefs.lanyardLogo?.name) throw new Error('Order confirmation is missing required details. Please contact support with your payment receipt.');
+        const artwork = [
+          { label: 'ID card artwork', file: fileRefs.cardDesign, placement: cardPlacement },
+          { label: 'Lanyard artwork', file: fileRefs.lanyardLogo, placement: lanyardPlacement }
+        ];
+        const privateRosterCount = fileRefs.studentFiles.length;
+        const artworkLines = artwork.map(asset => [
+          `• ${asset.label}: ${asset.file.name}`,
+          `  Placement / side: ${asset.placement}`,
+          asset.file.cloudinaryUrl && window.SKGraphicsWhatsApp.isCloudinaryUrl(asset.file.cloudinaryUrl) ? `  Cloudinary URL: ${asset.file.cloudinaryUrl}` : '  Uploaded privately with the order; no public URL shared.'
+        ].join('\n'));
+        const message = [
+          '*SK GRAPHICS — ORDER*', `*Order ID:* ${orderId}`, `*Customer:* ${name}`,
+          `*Organization:* ${organization || 'Not provided'}`, `*Contact:* ${phone}`, `*Delivery address:* ${address}`,
+          `*ID card name:* ${document.getElementById('cardHolderText').value.trim()}`,
+          `*Designation / department:* ${document.getElementById('designation').value.trim() || 'Not provided'}`,
+          '', '*Items:*', `• Custom ID card + branded lanyard × ${quantity} sets`, `• Finish: ${finishCatalog[selectedFinish].label}`,
+          '', '*Artwork files:*', ...artworkLines,
+          ...(privateRosterCount ? ['', `Staff photos / roster: ${privateRosterCount} private upload(s) attached to the order; no public links shared.`] : []),
+          `Lanyard text: ${document.getElementById('lanyardText').value.trim() || 'None'}`,
+          '', '*Pricing:*', `Unit price: ${money(pricePerPiece)} per set`, `Items: ${money(quantity * pricePerPiece)}`,
+          'Delivery: FREE', `*Total paid: ${money(total)}*`, 'Payment status: Paid',
+          `*Print instructions:* ${document.getElementById('instructions').value.trim()}`,
+          result.deliveryMessage || 'Artwork review and proof confirmation required before printing.'
+        ].join('\n');
         document.getElementById('successDetails').textContent = `Tracking ID: ${orderId}\nQuantity: ${quantity} sets\nTotal paid: ${money(total)}\nStatus: Order received\n${result.deliveryMessage || 'Our team will review your artwork before printing.'}`;
-        const message = `Hello SK Graphics, my ID card order ${orderId} is confirmed for ${quantity} sets (₹${total}).`;
-        document.getElementById('successWhatsApp').href = `https://wa.me/918447459316?text=${encodeURIComponent(message)}`;
+        document.getElementById('successWhatsApp').href = window.SKGraphicsWhatsApp.getUrl(message);
+        document.getElementById('successWhatsApp').onclick = () => { if (whatsappDraftWindow && !whatsappDraftWindow.closed) whatsappDraftWindow = null; };
+        window.SKGraphicsWhatsApp.open(message, whatsappDraftWindow);
+        whatsappDraftWindow = null;
         const overlay = document.getElementById('successOverlay');
         overlay.classList.add('open');
         document.getElementById('successTitle').focus();
@@ -433,6 +469,7 @@
         }
         const quantity = Math.max(minimumQuantity, Math.min(maximumQuantity, Number(quantityInput.value) || minimumQuantity));
         const total = quantity * pricePerPiece;
+        if (!whatsappDraftWindow) whatsappDraftWindow = window.SKGraphicsWhatsApp.openDraftWindow();
         setPaymentState(true);
         payButton.textContent = 'Preparing secure checkout…';
         try {
@@ -451,7 +488,7 @@
               phone,
               address: document.getElementById('address').value.trim(),
               lanyardText: document.getElementById('lanyardText').value.trim(),
-              instructions: document.getElementById('instructions').value.trim(),
+              instructions: `${document.getElementById('instructions').value.trim()} | ID card artwork placement: ${document.getElementById('cardArtworkPlacement').value.trim()} | Lanyard artwork placement: ${document.getElementById('lanyardArtworkPlacement').value.trim()}`,
               uploads: fileRefs
             })
           });
@@ -486,12 +523,14 @@
                 setPaymentState(false);
               }
             },
-            modal: { ondismiss: () => { checkoutToken = null; formStatus.textContent = 'Checkout closed. Your payment was not confirmed.'; setPaymentState(false); } }
+            modal: { ondismiss: () => { checkoutToken = null; formStatus.textContent = 'Checkout closed. Your payment was not confirmed.'; setPaymentState(false); if (whatsappDraftWindow && !whatsappDraftWindow.closed) whatsappDraftWindow.close(); whatsappDraftWindow = null; } }
           });
-          checkout.on('payment.failed', () => { checkoutToken = null; formStatus.textContent = 'Payment was not completed. You can try again securely.'; setPaymentState(false); });
+          checkout.on('payment.failed', () => { checkoutToken = null; formStatus.textContent = 'Payment was not completed. You can try again securely.'; setPaymentState(false); if (whatsappDraftWindow && !whatsappDraftWindow.closed) whatsappDraftWindow.close(); whatsappDraftWindow = null; });
           checkout.open();
         } catch (error) {
           formStatus.textContent = error.message || 'Unable to start payment. Please try again.';
+          if (whatsappDraftWindow && !whatsappDraftWindow.closed) whatsappDraftWindow.close();
+          whatsappDraftWindow = null;
           setPaymentState(false);
         }
       });
