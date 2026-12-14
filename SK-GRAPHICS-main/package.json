@@ -33,7 +33,7 @@
                                            "@vercel/cli-config":  "0.3.8"
                                        }
                   },
-    "type":  "module",
+    "type": "commonjs",
     "allowScripts":  {
                          "esbuild":  true
                      }
