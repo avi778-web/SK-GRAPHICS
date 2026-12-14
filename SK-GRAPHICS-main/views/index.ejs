@@ -223,6 +223,7 @@
       background: var(--primary); border: none; border-radius: 0 25px 25px 0;
       color: #fff; cursor: pointer;
     }
+    .hdr-search .search-clear { right:48px; width:42px; padding:0; border-radius:50%; color:var(--text-light); background:transparent; }
 
     .hdr-icons { display: flex; align-items: center; gap: 4px; }
     .hdr-icon-btn {
@@ -530,7 +531,7 @@
       .options-total { margin-left:16px; margin-right:16px; }
       .options-confirm { width:calc(100% - 32px); margin-left:16px; margin-right:16px; margin-bottom:12px; }
       .custom-fields textarea { min-height:90px; }
-      body.search-mode .hero, body.search-mode .feat-bar, body.search-mode > section:not(#products), body.search-mode footer { display:none; }
+      body.search-mode .hero, body.search-mode .feat-bar, body.search-mode > section:not(#products):not(#supportChatPanel), body.search-mode footer { display:none; }
       body.search-mode .search-backdrop { display:block; position:fixed; inset:0; background:rgba(15,23,42,.42); z-index:1050; }
       body.search-mode .main-header { z-index:1100; }
       body.search-mode .hdr-search { position:fixed; left:14px; right:14px; top:12px; max-width:none; }
@@ -545,7 +546,7 @@
 body.search-mode .ann-bar,body.search-mode .main-header .sk-logo,body.search-mode .main-header .main-nav,body.search-mode .main-header .hdr-icons,body.search-mode .main-header .mob-toggle{visibility:visible}
 body.search-mode .main-header{position:relative;z-index:1;background:#fff;border-bottom:1px solid var(--border)}
 body.search-mode .hdr-search{position:relative;left:auto;right:auto;top:auto;width:100%;max-width:360px;flex:none}
-body.search-mode .hero,body.search-mode .feat-bar,body.search-mode>section:not(#products),body.search-mode footer{display:block}
+body.search-mode .hero,body.search-mode .feat-bar,body.search-mode>section:not(#products):not(#supportChatPanel),body.search-mode footer{display:block}
 body.search-mode #products{position:static;margin-top:0;background:#fff}
 .search-results-active .cats-grid{grid-template-columns:repeat(3,minmax(0,1fr));max-width:none;margin:0}
 .search-results-active .cat-card{display:flex;flex-direction:column;align-items:stretch;text-align:center;gap:10px}
@@ -555,32 +556,34 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
 @media(max-width:700px){.search-results-active .cats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.order-success-actions{flex-direction:column}}
 
     /* Website support chat */
-    .support-chat-toggle.wp-float { background:var(--primary); color:#fff; border:0; cursor:pointer; font-size:20px; }
-    .support-chat-toggle.wp-float:hover { background:var(--primary-dark); }
-    .support-chat-panel { position:fixed; z-index:1300; right:24px; bottom:144px; width:min(390px,calc(100vw - 32px)); height:min(620px,calc(100dvh - 180px)); min-height:390px; display:flex; flex-direction:column; overflow:hidden; border:1px solid #dbe3eb; border-radius:18px; background:#fff; box-shadow:0 24px 70px rgba(15,23,42,.24); font-family:'Open Sans',sans-serif; }
+    .support-chat-toggle.wp-float { width:56px; height:56px; padding:7px; background:#fff; border:2px solid var(--primary); cursor:pointer; }
+    .support-chat-toggle.wp-float:hover { background:#f1f8fd; }
+    .support-chat-toggle img { width:100%; height:100%; border-radius:50%; object-fit:contain; }
+    .support-chat-panel { position:fixed; z-index:1300; right:24px; bottom:144px; width:min(390px,calc(100vw - 32px)); height:min(620px,calc(100dvh - 180px - env(safe-area-inset-top))); min-height:0; display:flex; flex-direction:column; overflow:hidden; border:1px solid #dbe3eb; border-radius:18px; background:#fff; box-shadow:0 24px 70px rgba(15,23,42,.24); font-family:'Open Sans',sans-serif; }
     .support-chat-panel[hidden] { display:none; }
-    .support-chat-header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 18px; color:#fff; background:#17324d; }
-    .support-chat-brand { display:flex; align-items:center; gap:11px; }
-    .support-chat-mark { display:grid; place-items:center; width:38px; height:38px; border-radius:12px; color:#17324d; background:#fff; font-weight:800; }
+    .support-chat-header { flex:none; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 16px; color:#fff; background:#17324d; }
+    .support-chat-brand { display:flex; align-items:center; gap:11px; min-width:0; }
+    .support-chat-mark { display:block; flex:none; width:42px; height:42px; border-radius:50%; background:#fff; object-fit:contain; }
     .support-chat-header h2 { margin:0; font-size:15px; font-weight:800; }
     .support-chat-header p { margin:3px 0 0; color:#d9e6f2; font-size:11px; }
-    .support-chat-close { width:34px; height:34px; border:0; border-radius:9px; color:#fff; background:rgba(255,255,255,.12); cursor:pointer; font-size:20px; }
+    .support-chat-close { flex:none; width:44px; height:44px; border:0; border-radius:9px; color:#fff; background:rgba(255,255,255,.12); cursor:pointer; font-size:22px; }
     .support-chat-log { flex:1; min-height:0; display:flex; flex-direction:column; gap:10px; padding:16px; overflow:auto; overscroll-behavior:contain; background:#f5f8fb; }
     .support-chat-message { max-width:92%; align-self:flex-start; padding:10px 12px; border:1px solid #e2e8f0; border-radius:4px 14px 14px 14px; background:#fff; color:#263648; font-size:13px; line-height:1.55; white-space:pre-line; overflow-wrap:anywhere; }
     .support-chat-message.is-user { align-self:flex-end; border-color:#d8eaf7; border-radius:14px 4px 14px 14px; background:#eaf4fb; }
-    .support-chat-order-form { padding:12px 14px 8px; border-top:1px solid #e6ebf0; background:#fff; }
+    .support-chat-order-form { flex:none; padding:12px 14px 8px; border-top:1px solid #e6ebf0; background:#fff; }
     .support-chat-order-form[hidden] { display:none; }
     .support-chat-order-form label { display:block; margin-bottom:6px; color:#344256; font-size:12px; font-weight:700; }
     .support-chat-input-row { display:flex; gap:8px; }
-    .support-chat-input-row input { min-width:0; flex:1; height:42px; padding:0 11px; border:1px solid #cbd5e1; border-radius:9px; font:inherit; font-size:14px; }
-    .support-chat-input-row button { padding:0 14px; border:0; border-radius:9px; color:#fff; background:var(--primary); font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
+    .support-chat-input-row input { min-width:0; flex:1; height:44px; padding:0 11px; border:1px solid #cbd5e1; border-radius:9px; font:inherit; font-size:14px; }
+    .support-chat-input-row button { min-height:44px; padding:0 14px; border:0; border-radius:9px; color:#fff; background:var(--primary); font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
     .support-chat-form-status { min-height:16px; margin:5px 0 0; color:#64748b; font-size:11px; }
-    .support-chat-menu { display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:12px 14px; border-top:1px solid #e6ebf0; background:#fff; }
-    .support-chat-menu button { min-height:40px; padding:8px 9px; border:1px solid #dbe3eb; border-radius:10px; color:#24435e; background:#fff; font:inherit; font-size:12px; font-weight:700; text-align:left; cursor:pointer; transition:background .15s,border-color .15s; }
+    .support-chat-menu { flex:none; display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:10px 14px; border-top:1px solid #e6ebf0; background:#fff; }
+    .support-chat-menu button { min-height:44px; padding:8px 9px; border:1px solid #dbe3eb; border-radius:10px; color:#24435e; background:#fff; font:inherit; font-size:12px; font-weight:700; text-align:left; cursor:pointer; transition:background .15s,border-color .15s; }
     .support-chat-menu button:hover { border-color:#9fc3df; background:#f1f8fd; }
-    .support-chat-contact { padding:0 14px 12px; color:#64748b; background:#fff; font-size:11px; text-align:center; }
+    .support-chat-contact { flex:none; padding:0 14px 12px; color:#64748b; background:#fff; font-size:11px; text-align:center; }
     .support-chat-contact a { color:var(--primary-dark); font-weight:700; text-decoration:underline; }
-    @media(max-width:700px) { .support-chat-panel { right:12px; bottom:142px; width:calc(100vw - 24px); height:min(620px,calc(100dvh - 162px)); min-height:360px; } }
+    @media(max-width:700px) { .support-chat-panel { right:12px; bottom:calc(142px + env(safe-area-inset-bottom)); width:calc(100vw - 24px); height:min(620px,calc(100dvh - 162px - env(safe-area-inset-top) - env(safe-area-inset-bottom))); border-radius:16px; } }
+    @media(max-height:520px) { .support-chat-panel { top:12px; bottom:12px; height:auto; max-height:none; } }
     @media(prefers-reduced-motion:reduce) { .support-chat-panel *, .support-chat-toggle { scroll-behavior:auto; transition:none!important; } }
 </style>
 
@@ -681,7 +684,7 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
         <span class="badge" id="cartBadge">0</span>
       </button>
       <button class="hdr-icon-btn" type="button" id="supportChatHeaderOpen" title="AI Support" aria-label="Open AI Support" aria-controls="supportChatPanel" aria-expanded="false" style="color:var(--primary)">
-        <i class="fas fa-comments" aria-hidden="true"></i>
+        <i class="fas fa-headset" aria-hidden="true"></i>
       </button>
       <a href="https://wa.me/918447459316" target="_blank" rel="noopener noreferrer" class="hdr-icon-btn" title="WhatsApp" aria-label="WhatsApp support at +91 84474 59316" style="color:var(--wp-green)">
         <i class="fab fa-whatsapp" aria-hidden="true"></i>
@@ -1112,7 +1115,7 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
 <section class="support-chat-panel" id="supportChatPanel" role="dialog" aria-modal="false" aria-labelledby="supportChatTitle" hidden>
   <header class="support-chat-header">
     <div class="support-chat-brand">
-      <span class="support-chat-mark" aria-hidden="true">SK</span>
+      <img class="support-chat-mark" src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-6B9VsEQX1C1XedOB5Z0l6grVD479ub.png" alt="SK Graphics logo" width="42" height="42">
       <div><h2 id="supportChatTitle">SK Graphics AI Support</h2><p>AI help for orders, products &amp; printing</p></div>
     </div>
     <button class="support-chat-close" id="supportChatClose" type="button" aria-label="Close support chat">×</button>
@@ -1142,7 +1145,7 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
 
 <!-- FLOATING BUTTONS -->
 <button type="button" class="wp-float support-chat-toggle" id="supportChatToggle" aria-label="Open SK Graphics support chat" aria-controls="supportChatPanel" aria-expanded="false" title="Open support chat">
-  <i class="fas fa-comments" aria-hidden="true"></i>
+  <img src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-6B9VsEQX1C1XedOB5Z0l6grVD479ub.png" alt="" width="42" height="42">
 </button>
 <button class="btt-btn" onclick="window.scrollTo({top:0,behavior:'smooth'})">
   <i class="fas fa-chevron-up"></i>
@@ -1279,7 +1282,7 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
     input.addEventListener('focus', () => { search?.classList.add('search-active'); setSearchMode(true); renderSearchSuggestions(input.value); });
     input.addEventListener('keydown', event => { if (event.key === 'Escape') clearProductSearch(); if (event.key === 'Enter') { event.preventDefault(); const match = PRODUCT_CATALOG_WITH_SYNONYMS.find(product => normalizeSearch(product.name) === normalizeSearch(input.value)) || PRODUCT_CATALOG_WITH_SYNONYMS.find(product => [product.name, ...product.synonyms].some(term => normalizeSearch(term) === normalizeSearch(input.value))); if (match) selectSearchProduct(match.id); } });
     document.querySelector('.search-clear')?.addEventListener('click', clearProductSearch);
-    submit?.addEventListener('click', () => { if (input.value.trim()) { const match = PRODUCT_CATALOG_WITH_SYNONYMS.find(product => fuzzyMatches(input.value, [product.name, ...product.synonyms].join(' '))); if (match) selectSearchProduct(match.id); else { input.value = ''; clearProductSearch(); } } else input.focus(); });
+    submit?.addEventListener('click', (event) => { event.preventDefault(); event.stopPropagation(); if (input.value.trim()) { const match = PRODUCT_CATALOG_WITH_SYNONYMS.find(product => fuzzyMatches(input.value, [product.name, ...product.synonyms].join(' '))); if (match) selectSearchProduct(match.id); else { input.value = ''; clearProductSearch(); } } else input.focus(); });
     document.getElementById('searchBackdrop')?.addEventListener('click', () => { clearProductSearch(); });
   }
   function addToCart(name, price, bundle = '', customization = null) {
@@ -1349,7 +1352,7 @@ async function readCustomizationFile(inputId, outputId, previewId) { const file 
 function readFileAsDataUrl(file) { return new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(file); }); }
 function compressImage(file) { return new Promise((resolve, reject) => { const image = new Image(); image.crossOrigin = 'anonymous'; const objectUrl = URL.createObjectURL(file); image.onload = () => { const scale = Math.min(1, 1600 / Math.max(image.width, image.height)); const canvas = document.createElement('canvas'); canvas.width = Math.max(1, Math.round(image.width * scale)); canvas.height = Math.max(1, Math.round(image.height * scale)); canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height); URL.revokeObjectURL(objectUrl); resolve(canvas.toDataURL('image/jpeg', 0.78)); }; image.onerror = () => { URL.revokeObjectURL(objectUrl); reject(new Error('Image could not be read')); }; image.src = objectUrl; }); }
 function clearCustomizationFile(inputId, outputId, previewId) { document.getElementById(inputId).value = ''; document.getElementById(outputId).value = ''; document.getElementById(previewId).innerHTML = ''; }
-function confirmProductOption() { if (!selectedOption) return; const customization = { hasDesign: document.getElementById('hasDesign')?.checked || false, addExtraAsset: document.getElementById('addExtraAsset')?.checked || false, fontStyle: document.getElementById('fontStyle')?.value || 'Arial', printText: document.getElementById('printText')?.value.trim() || '', designFile: document.getElementById('designFileData')?.value || '', extraAsset: document.getElementById('extraFileData')?.value || '' }; addToCart(selectedOption.name, selectedOption.price, selectedOption.finish ? `${selectedOption.bundle} · ${selectedOption.finish}` : selectedOption.bundle, customization); closeProductOptions(); }
+function confirmProductOption() { if (!selectedOption) return;     const customization = { hasDesign: document.getElementById('hasDesign')?.checked || false, addExtraAsset: document.getElementById('addExtraAsset')?.checked || false, fontStyle: document.getElementById('fontStyle')?.value || 'Arial', printText: document.getElementById('printText')?.value.trim() || '', designFile: document.getElementById('designFileData')?.value || '', designPlacement: document.getElementById('designPlacement')?.value.trim() || '', extraAsset: document.getElementById('extraFileData')?.value || '', extraAssetPlacement: document.getElementById('extraAssetPlacement')?.value.trim() || '' }; addToCart(selectedOption.name, selectedOption.price, selectedOption.finish ? `${selectedOption.bundle} · ${selectedOption.finish}` : selectedOption.bundle, customization); closeProductOptions(); }
   function closeProductOptions() { document.getElementById('optionsOverlay').classList.remove('open'); syncOverlayScrollLock(); }
   function syncOverlayScrollLock() {
     const hasOpenOverlay = [...document.querySelectorAll('.cart-overlay, .order-overlay, .mug-overlay, .options-overlay, .mobile-nav-overlay')].some(overlay => overlay.classList.contains('open'));
@@ -1437,7 +1440,7 @@ function confirmProductOption() { if (!selectedOption) return; const customizati
     const artworkLines = artwork.map(asset => [
       `• ${asset.itemName} — ${asset.label}`,
       `  Placement / side: ${String(asset.placement).trim()}`,
-      window.SKGraphicsWhatsApp.isCloudinaryUrl(asset.url) ? `  Cloudinary URL: ${asset.url}` : '  Uploaded privately with the saved order; no public URL shared.'
+      (() => { try { const url = new URL(asset.url, window.location.origin); const isSignedArtwork = url.protocol === 'https:' && url.hostname === window.location.hostname && ['/api/artwork', '/api/id-card/artwork'].includes(url.pathname); return window.SKGraphicsWhatsApp.isCloudinaryUrl(asset.url) || isSignedArtwork ? `  Artwork link: ${url.href}` : '  Uploaded securely with the saved order; contact the team if a file link is needed.'; } catch (_) { return '  Uploaded securely with the saved order; contact the team if a file link is needed.'; } })()
     ].join('\n'));
     const couponLines = breakdown.coupons?.length ? breakdown.coupons.map(coupon => `• ${coupon.code}: −₹${Number(coupon.discountAmount) || 0}`).join('\n') : 'None';
     return [
@@ -1489,7 +1492,7 @@ function confirmProductOption() { if (!selectedOption) return; const customizati
     if (!badge) return;
     try { badge.hidden = localStorage.getItem('sk_graphics_order_completed') === 'true'; } catch (_) { badge.hidden = false; }
   }
-  async function startRazorpayPayment(preferredMethod = 'upi') { if (paymentInProgress) return; if (!cart.length) return alert('Add a product before starting payment.'); paymentInProgress = true; const buttons = [...document.querySelectorAll('#upiPaymentPanel .btn')]; buttons.forEach(button => { button.disabled = true; button.classList.add('is-loading'); }); const button = document.getElementById('orderSubmitBtn'); button.disabled = true; try { await loadRazorpay(); const response = await fetch('/api/create-order', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ amount: Math.round(getCartTotal() * 100), bulkDiscount:getCheckoutBreakdown().tierDiscount, claimToken:orderToken, items: cart.map(item => ({ name:item.name, price:item.price, qty:item.qty })), couponCodes: couponApplied?.codes || [], idempotencyKey: orderToken }) }); const order = await parseResponse(response); if (!response.ok) throw new Error(order.message || 'Unable to start payment'); if (order.simulated) { verifiedPayment={ paymentStatus:'paid', transactionId:`sim_${Date.now()}`, razorpayOrderId:order.orderId }; resetPaymentState(); document.getElementById('orderForm').requestSubmit(); return; } const razorpay = new Razorpay({ key: order.keyId, amount: order.amount, currency: order.currency, name:'SK Graphics', description:'SK Graphics order', order_id:order.orderId, config: preferredMethod === 'qr' ? { display: { blocks: { upi: { name: 'Scan QR with any UPI app', instruments: [{ method: 'upi' }] } }, sequence: ['block.upi'], preferences: { show_default_blocks: false } } } : undefined, handler: async function (payment) { try { const verified = await fetch('/api/payments/verify', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payment) }); const result = await parseResponse(verified); if (!verified.ok || !result.confirmed) throw new Error(result.message || 'Payment verification failed'); verifiedPayment = { paymentStatus:'paid', transactionId:payment.razorpay_payment_id, razorpayOrderId:payment.razorpay_order_id }; resetPaymentState(); document.getElementById('orderForm').requestSubmit(); } catch (error) { paymentInProgress=false; buttons.forEach(item => { item.disabled=false; item.classList.remove('is-loading'); }); button.disabled=false; alert(error.message || 'Payment verification failed.'); } }, modal:{ ondismiss:()=>{ paymentInProgress=false; buttons.forEach(item => { item.disabled=false; item.classList.remove('is-loading'); }); button.disabled=false; } }, prefill:{ name:document.getElementById('custName').value, contact:document.getElementById('custPhone').value } }); razorpay.open(); } catch (error) { paymentInProgress=false; buttons.forEach(item => { item.disabled=false; item.classList.remove('is-loading'); }); button.disabled=false; alert(error.message || 'Payment could not be started.'); } }
+  async function startRazorpayPayment(preferredMethod = 'upi') { if (paymentInProgress) return; if (!cart.length) return alert('Add a product before starting payment.'); paymentInProgress = true; const buttons = [...document.querySelectorAll('#upiPaymentPanel .btn')]; buttons.forEach(button => { button.disabled = true; button.classList.add('is-loading'); }); const button = document.getElementById('orderSubmitBtn'); button.disabled = true; try { await loadRazorpay(); const response = await fetch('/api/create-order', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ amount: Math.round(getCartTotal() * 100), bulkDiscount:getCheckoutBreakdown().tierDiscount, claimToken:orderToken, items: cart.map(item => ({ name:item.name, price:item.price, qty:item.qty })), couponCodes: couponApplied?.codes || [], idempotencyKey: orderToken }) }); const order = await parseResponse(response); if (!response.ok) throw new Error(order.message || 'Unable to start payment'); const razorpay = new Razorpay({ key: order.keyId, amount: order.amount, currency: order.currency, name:'SK Graphics', description:'SK Graphics order', order_id:order.orderId, config: preferredMethod === 'qr' ? { display: { blocks: { upi: { name: 'Scan QR with any UPI app', instruments: [{ method: 'upi' }] } }, sequence: ['block.upi'], preferences: { show_default_blocks: false } } } : undefined, handler: async function (payment) { try { const verified = await fetch('/api/payments/verify', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payment) }); const result = await parseResponse(verified); if (!verified.ok || !result.confirmed) throw new Error(result.message || 'Payment verification failed'); verifiedPayment = { paymentStatus:'paid', transactionId:payment.razorpay_payment_id, razorpayOrderId:payment.razorpay_order_id }; resetPaymentState(); document.getElementById('orderForm').requestSubmit(); } catch (error) { paymentInProgress=false; buttons.forEach(item => { item.disabled=false; item.classList.remove('is-loading'); }); button.disabled=false; alert(error.message || 'Payment verification failed.'); } }, modal:{ ondismiss:()=>{ paymentInProgress=false; buttons.forEach(item => { item.disabled=false; item.classList.remove('is-loading'); }); button.disabled=false; } }, prefill:{ name:document.getElementById('custName').value, contact:document.getElementById('custPhone').value } }); razorpay.open(); } catch (error) { paymentInProgress=false; buttons.forEach(item => { item.disabled=false; item.classList.remove('is-loading'); }); button.disabled=false; alert(error.message || 'Payment could not be started.'); } }
   function launchUPIPayment() { startRazorpayPayment(); }
   function showUPIQR() {
     if (!cart.length) return alert('Add a product before opening the payment QR.');
@@ -1518,7 +1521,7 @@ function confirmProductOption() { if (!selectedOption) return; const customizati
     if (navigator.geolocation) { try { const position = await new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 5000 })); location = { latitude: position.coords.latitude, longitude: position.coords.longitude }; } catch (_) { console.warn('Location permission unavailable; saving address only.'); } }
     const button = document.getElementById('orderSubmitBtn'); button.disabled = true; button.textContent = 'Saving order...';
     try {
-      const response = await fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ customer: { name, phone, address, location }, items: cart, subtotal: getCartSubtotal(), bulkDiscount:getCheckoutBreakdown().tierDiscount, claimToken:orderToken, total, couponCodes: couponApplied?.codes || [], couponApplied, notes: `${notes}${notes ? ' | ' : ''}Payment: ${paymentMethod}`, paymentMethod, paymentStatus: verifiedPayment?.paymentStatus || (paymentMethod === 'COD' ? 'cod' : 'pending'), transactionId: verifiedPayment?.transactionId || '', razorpayOrderId: verifiedPayment?.razorpayOrderId || '', deliveryFee: 0, idempotencyKey: orderToken }) });
+      const response = await fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ customer: { name, phone, address, location }, items: cart, subtotal: getCartSubtotal(), bulkDiscount:getCheckoutBreakdown().tierDiscount, claimToken:orderToken, total, couponCodes: couponApplied?.codes || [], couponApplied: couponApplied || undefined, notes: `${notes}${notes ? ' | ' : ''}Payment: ${paymentMethod}`, paymentMethod, paymentStatus: verifiedPayment?.paymentStatus || (paymentMethod === 'COD' ? 'cod' : 'pending'), transactionId: verifiedPayment?.transactionId || '', razorpayOrderId: verifiedPayment?.razorpayOrderId || '', deliveryFee: 0, idempotencyKey: orderToken }) });
       const result = await parseResponse(response); if (!response.ok) throw new Error(result.message || 'Could not save order');
       const breakdown = getCheckoutBreakdown();
       const message = buildWhatsAppOrderMessage(result.orderId, customer, cart, breakdown, paymentMethod, verifiedPayment?.paymentStatus || (paymentMethod === 'COD' ? 'cod' : 'pending'), notes);
@@ -1571,9 +1574,17 @@ function confirmProductOption() { if (!selectedOption) return; const customizati
       if (open) closeButton.focus();
       else activeTrigger.focus();
     }
-
     addSupportMessage('Hello! I can help with order status, printing options, delivery timing, and artwork. Choose an option below to get started.');
-    if (new URLSearchParams(window.location.search).get('support') === 'ai') setChatOpen(true, toggle);
+    const openedByExplicitSupportLink = (() => {
+      try {
+        const wasExplicitlyRequested = sessionStorage.getItem('sk-graphics-open-support-chat') === '1';
+        sessionStorage.removeItem('sk-graphics-open-support-chat');
+        return wasExplicitlyRequested;
+      } catch (_) {
+        return false;
+      }
+    })();
+    if (openedByExplicitSupportLink) setChatOpen(true, toggle);
 
     toggle.addEventListener('click', () => setChatOpen(panel.hidden, toggle));
     headerTrigger?.addEventListener('click', () => setChatOpen(true, headerTrigger));
