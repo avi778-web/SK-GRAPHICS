@@ -6,11 +6,13 @@ const fs = require("fs");
 const crypto = require("crypto");
 const mongoose = require("mongoose");
 const Razorpay = require("razorpay");
-const { get, head, put } = require("@vercel/blob");
+const { del, get, head, put } = require("@vercel/blob");
 const { handleUpload } = require("@vercel/blob/client");
 const { z } = require("zod");
 const { cloudinaryConfigured, uploadToCloudinary } = require("./cloudinary");
 const productPricing = require("../assets/product-pricing");
+const printFinishPricing = require("../assets/print-finish-pricing");
+const { calculateOrderPricing } = require("./payment-pricing");
 
 const newsletterSchema = z.object({ email: z.string().trim().email().max(254) });
 const itemSchema = z.object({
@@ -68,10 +70,6 @@ const paymentOrderSchema = z.object({
   notes: z.string().trim().max(1000).optional(),
   paymentMethod: z.string().trim().max(40).optional()
 }).passthrough();
-const qrPaymentSchema = z.object({
-  amount: z.coerce.number().int().min(100).max(100000000),
-  idempotencyKey: z.string().trim().max(100).optional()
-});
 const paymentVerificationSchema = z.object({
   razorpay_order_id: z.string().trim().min(1).max(120),
   razorpay_payment_id: z.string().trim().min(1).max(120),
@@ -80,7 +78,7 @@ const paymentVerificationSchema = z.object({
 const idCardOrderSchema = z.object({
   idempotencyKey: z.string().trim().uuid(),
   quantity: z.coerce.number().int().min(10).max(5000),
-  finish: z.enum(["standard"]).optional().default("standard"),
+  finish: z.enum(["standard", "uv-spot", "gold-foil", "silver-foil", "glossy-foil", "custom"]).optional().default("standard"),
   name: z.string().trim().min(1).max(120),
   organizationName: z.string().trim().min(1).max(160),
   cardHolderText: z.string().trim().min(1).max(120),
@@ -101,6 +99,7 @@ const idCardOrderSchema = z.object({
   })
 });
 const idCardPaymentVerificationSchema = paymentVerificationSchema.extend({ orderRecordId: z.string().trim().regex(/^[a-f0-9]{24}$/i) });
+const standardPaymentVerificationSchema = paymentVerificationSchema.extend({ orderRecordId: z.string().trim().regex(/^[a-f0-9]{24}$/i) });
 const supportChatSchema = z.object({ message: z.string().trim().min(1).max(600) });
 const SUPPORT_PRODUCT_DETAILS = {
   "Brochures": "Bi-fold, tri-fold, and Z-fold brochure printing on art paper.",
@@ -118,7 +117,7 @@ const SUPPORT_PRODUCT_DETAILS = {
   "Custom Branded Packaging Tape": "Logo-printed packaging tape for shipping cartons.",
   "Business Cards": "Single-sided and double-sided business cards with standard and quote-based premium finishes.",
   "Color Pamphlets": "Full-colour, double-sided flyers in common and custom sizes.",
-  "ID Card & Lanyard": "Custom ID cards with a branded lanyard; minimum order 10 sets, ₹70 per set, free delivery. Card design/photo and lanyard logo are separate artwork uploads."
+  "ID Card & Lanyard": "Custom ID cards with a branded lanyard; minimum order 10 sets and free delivery. Indicative per-set finish rates: standard ₹70, UV Spot ₹74, Gold or Silver Foil ₹77, and Glossy Foil ₹78. Card design/photo and lanyard logo are separate artwork uploads."
 };
 const SUPPORT_PRODUCT_CATALOG = Object.entries(productPricing.products).map(([name, pricing]) => ({
   name,
@@ -134,7 +133,7 @@ const SUPPORT_WEBSITE_KNOWLEDGE = [
   `Website catalog and current calculator reference data (INR): ${JSON.stringify(SUPPORT_PRODUCT_CATALOG)}.`,
   "The catalog calculator's base/unit prices are estimates for its listed default tier/reference size, not guaranteed final quotes. Quantity tiers, dimensions, materials, finishing, options, GST, delivery, and artwork can change totals. Never calculate or promise a final quote from a base rate; direct customers to the live product configurator or team for confirmation.",
   "Products and customization: the site offers business cards; color pamphlets/flyers; brochures; posters and banners; custom mugs; stickers and labels; custom T-shirts; roll-up banners; diaries/notebooks; presentation folders; canvas prints; fancy boxes/packaging; heat-shrink sleeve labels; stand-up zip-lock pouches; branded packaging tape; and custom ID cards with lanyards. The detailed configurator includes: business cards (300/350/400 GSM, matte/gloss, raised UV, gold/silver/glossy/holographic foil, square/rounded/die-cut, single/double sided, quantities 100 through 2500+); T-shirts (170/180/220/240+ GSM, crew/oversized/polo/hoodie, DTF/rubber/screen/embroidery, front-left chest/front-center/back/sleeve, quantity ranges); flyers/brochures (single leaf, bi-fold, tri-fold, Z-fold, 130/170/250 GSM, A4/A5/DL/square); posters/banners (vinyl flex/star flex/fabric/synthetic paper, common/custom sizes, eyelets/dowels/hem); mugs (classic white/magic/inner-color/glass/travel, wrap or single-side print); stickers (glossy/matte waterproof/transparent/paper and die-cut/sheet/roll); roll-up banners (standard/premium aluminum, matte PVC/fabric, 3×6 or 2.5×6 ft); diaries (hardbound/PU/spiral, page stocks, foil or full-color cover); folders (300/350 GSM, business-card slit/gusset/soft-touch); canvas (rolled or framed, standard/custom sizes, UV gloss/matte); boxes (magnetic/tuck-end/drawer/corrugated, SBS matte/gloss/foil, standard/custom dimensions). Additional packaging products and their listed quantity tiers are in the catalog pricing context above. Never claim an option exists unless shown for that product on the site.",
-  "Artwork/order workflow: customers can upload print-ready artwork and an optional extra photo/logo, enter print text and font where offered, and must specify the exact placement/side (for example front, back, both sides, front-left chest, sleeve, or exact position). Placement is tied to the selected item; ask which item and exact placement if unclear. The main checkout accepts PDF/AI/PSD/PNG/JPG/WEBP artwork up to 15 MB. The ID card flow requires separate card-design/photo and lanyard-logo uploads, placement for both, contact name, organization, cardholder name, optional designation/lanyard text, mobile number, delivery address, and printing instructions; its standard finish supports quantities 10–5000 at ₹70/set with free delivery. Optional student/staff photos or roster: up to 10 image files or one ZIP, with file size limits shown on the page. Artwork is reviewed and proof approval is confirmed before production.",
+  "Artwork/order workflow: customers can upload print-ready artwork and an optional extra photo/logo, enter print text and font where offered, and must specify the exact placement/side (for example front, back, both sides, front-left chest, sleeve, or exact position). Placement is tied to the selected item; ask which item and exact placement if unclear. The main checkout accepts PDF/AI/PSD/PNG/JPG/WEBP artwork up to 15 MB. The ID card flow requires separate card-design/photo and lanyard-logo uploads, placement for both, contact name, organization, cardholder name, optional designation/lanyard text, mobile number, delivery address, and printing instructions; finishes support quantities 10–5000 at ₹70 standard, ₹74 UV Spot, ₹77 Gold/Silver Foil, and ₹78 Glossy Foil per set with free delivery; premium rates are indicative and may vary with stock and artwork. Optional student/staff photos or roster: up to 10 image files or one ZIP, with file size limits shown on the page. Artwork is reviewed and proof approval is confirmed before production.",
   "Ordering and payment: customers configure a product, add it to cart, provide name, phone, delivery address and email when requested, then choose an offered payment method. Online payment orders are marked paid only after server-side payment verification; an order being submitted or a browser redirect does not prove payment. Never ask for card credentials or claim payment is complete without verified order data.",
   "Order status: use the site's private order lookup with the phone number used at checkout. Do not guess or disclose order data without that lookup. Delivery time depends on product, quantity, artwork approval, and order status; do not invent a delivery date or universal shipping promise. The ID card and lanyard product specifically lists free delivery.",
   "Returns/refunds/exchanges are reviewed case by case by the team. Do not promise eligibility or a refund. For custom quotes, policy decisions, or details not present in this context, ask the customer to contact support.",
@@ -142,6 +141,7 @@ const SUPPORT_WEBSITE_KNOWLEDGE = [
 ].join("\n");
 const mongoConnectionString = process.env.MONGODB_CONNECTION_STRING_3 || process.env.MONGODB_URI || process.env.MONGODB_CONNECTION_STRING || process.env.MONGO_URI;
 let razorpayClient = null;
+let razorpayClientCredentialFingerprint = null;
 function getRazorpayCredentials() {
   const candidates = [
     [process.env.RAZORPAY_KEY_ID, process.env.RAZORPAY_KEY_SECRET],
@@ -157,7 +157,11 @@ function getRazorpayCredentials() {
 function getRazorpay() {
   const credentials = getRazorpayCredentials();
   if (!credentials) return null;
-  if (!razorpayClient) razorpayClient = new Razorpay({ key_id: credentials.keyId, key_secret: credentials.keySecret });
+  const fingerprint = `${credentials.keyId}:${crypto.createHash("sha256").update(credentials.keySecret).digest("hex")}`;
+  if (!razorpayClient || razorpayClientCredentialFingerprint !== fingerprint) {
+    razorpayClient = new Razorpay({ key_id: credentials.keyId, key_secret: credentials.keySecret });
+    razorpayClientCredentialFingerprint = fingerprint;
+  }
   return razorpayClient;
 }
 
@@ -248,7 +252,7 @@ async function findSupportOrdersByPhone(phone) {
   if (!(await ensureDatabase())) throw new Error("Order status is temporarily unavailable. Please call our team.");
   const lastTenDigits = phoneDigits.slice(-10);
   const phonePattern = new RegExp(lastTenDigits.split("").join("\\D*"));
-  const orders = await OrderModel.find({ "customer.phone": { $regex: phonePattern }, $or: [{ orderType: { $ne: "id_card_lanyard" } }, { paymentStatus: "paid" }] })
+  const orders = await OrderModel.find({ "customer.phone": { $regex: phonePattern }, paymentStatus: { $in: ["paid", "cod"] } })
     .sort({ createdAt: -1 })
     .limit(5)
     .select({ _id: 1, status: 1, createdAt: 1, total: 1, "items.name": 1, "items.quantity": 1 })
@@ -264,7 +268,9 @@ async function findSupportOrdersByPhone(phone) {
 }
 function getLiveRazorpayCredentials() {
   const credentials = getRazorpayCredentials();
-  return credentials?.keyId.startsWith("rzp_live_") ? credentials : null;
+  const productionDeployment = process.env.VERCEL_ENV === "production";
+  if (productionDeployment && !credentials?.keyId.startsWith("rzp_live_")) return null;
+  return credentials || null;
 }
 function artworkUploadRateLimit(req, res, next) {
   const key = `id-card-artwork-upload:${req.ip}`;
@@ -366,7 +372,7 @@ function collectOrderArtwork(req, items) {
   }
   return links;
 }
-app.use(["/api/newsletter", "/api/uploads", "/api/artwork", "/api/id-card/upload-token", "/api/id-card/sign-upload", "/api/id-card/orders", "/api/id-card/verify", "/api/id-card/artwork", "/api/support/chat", "/api/orders/lookup", "/api/create-order", "/api/payments/order", "/api/payments/qr", "/api/verify-payment", "/api/payments/verify"], sensitiveRouteRateLimit);
+app.use(["/api/newsletter", "/api/uploads", "/api/artwork", "/api/id-card/upload-token", "/api/id-card/sign-upload", "/api/id-card/delete-upload", "/api/id-card/orders", "/api/id-card/verify", "/api/id-card/artwork", "/api/support/chat", "/api/orders/lookup", "/api/create-order", "/api/payments/order", "/api/payments/qr", "/api/payments/verify", "/api/payments/health", "/api/verify-payment"], sensitiveRouteRateLimit);
 
 app.use(express.json({ limit: "70mb" }));
 app.use(express.urlencoded({ extended: true, limit: "100kb" }));
@@ -640,6 +646,20 @@ app.post("/api/id-card/sign-upload", artworkUploadRateLimit, async (req, res) =>
   }
 });
 
+app.post("/api/id-card/delete-upload", artworkUploadRateLimit, async (req, res) => {
+  const pathname = String(req.body?.pathname || "");
+  const signature = String(req.body?.signature || "");
+  const category = String(req.body?.category || "");
+  if (!isValidIdCardUpload(pathname, signature, category)) return res.status(404).json({ ok: false, message: "Artwork upload not found." });
+  try {
+    await del(pathname);
+    return res.json({ ok: true });
+  } catch (error) {
+    console.error("ID CARD PRIVATE UPLOAD DELETE ERROR:", error.name || "BlobError");
+    return res.status(503).json({ ok: false, message: "The unused artwork could not be removed right now." });
+  }
+});
+
 app.get("/api/id-card/artwork", async (req, res) => {
   const pathname = String(req.query?.pathname || "");
   const signature = String(req.query?.signature || "");
@@ -696,7 +716,9 @@ app.post("/api/id-card/orders", async (req, res) => {
       }
     }
     if (!(await ensureDatabase())) return res.status(503).json({ ok: false, message: "The order service is reconnecting. Please try again shortly." });
-    const total = body.quantity * 70;
+    const pricing = printFinishPricing.calculateIdCard(body.quantity, body.finish);
+    if (!pricing) return res.status(400).json({ ok: false, message: "That finish requires a team-confirmed quote. Choose a listed finish or request a quote." });
+    const total = pricing.total;
     const existing = await OrderModel.findOne({ idempotencyKey: body.idempotencyKey }).lean();
     if (existing) {
       if (existing.orderType !== "id_card_lanyard" || Number(existing.total) !== total || existing.customer?.phone !== body.phone || !existing.razorpayOrderId) return res.status(409).json({ ok: false, message: "This checkout session is no longer valid. Refresh the page and try again." });
@@ -707,8 +729,11 @@ app.post("/api/id-card/orders", async (req, res) => {
     const receipt = `idc${body.idempotencyKey.replace(/-/g, "").slice(0, 30)}`;
     const razorpayOrder = await razorpay.orders.create({ amount: total * 100, currency: "INR", receipt, notes: { product: "Custom ID Card with Branded Lanyard", quantity: String(body.quantity) } });
     const order = await OrderModel.create({
+      customerName: body.name,
+      phone: body.phone,
+      address: body.address,
       customer: { name: body.name, phone: body.phone, address: body.address, organizationName: body.organizationName },
-      items: [{ name: "Custom ID Card with Branded Lanyard", price: 70, quantity: body.quantity, customization: {
+      items: [{ name: "Custom ID Card with Branded Lanyard", price: pricing.unitPrice, quantity: body.quantity, customization: {
         hasDesign: true,
         addExtraAsset: true,
         printText: body.instructions,
@@ -730,6 +755,7 @@ app.post("/api/id-card/orders", async (req, res) => {
       } }],
       subtotal: total,
       total,
+      pricing: { itemTotal: total, bulkDiscount: 0, couponDiscount: 0, deliveryCharge: 0, finalTotal: total },
       isPrepaid: false,
       uploadedDesignUrl: body.uploads.cardDesign.pathname,
       uploadedPhotoUrl: body.uploads.lanyardLogo.pathname,
@@ -747,7 +773,8 @@ app.post("/api/id-card/orders", async (req, res) => {
     if (error.code === 11000) {
       try {
         const duplicate = await OrderModel.findOne({ idempotencyKey: req.body?.idempotencyKey }).lean();
-        if (duplicate?.orderType === "id_card_lanyard" && duplicate.razorpayOrderId && Number(duplicate.total) === Number(req.body?.quantity) * 70) {
+        const duplicatePricing = printFinishPricing.calculateIdCard(Number(req.body?.quantity), String(req.body?.finish || "standard"));
+        if (duplicate?.orderType === "id_card_lanyard" && duplicate.razorpayOrderId && duplicatePricing && Number(duplicate.total) === duplicatePricing.total) {
           const credentials = getLiveRazorpayCredentials();
           return res.status(200).json({ ok: true, orderRecordId: String(duplicate._id), razorpayOrderId: duplicate.razorpayOrderId, amount: Number(duplicate.total) * 100, currency: "INR", keyId: credentials?.keyId });
         }
@@ -773,8 +800,9 @@ app.post("/api/id-card/verify", async (req, res) => {
     const order = await OrderModel.findOne({ _id: orderRecordId, razorpayOrderId: razorpay_order_id, orderType: "id_card_lanyard" });
     if (!order) return res.status(404).json({ ok: false, message: "Order record not found. Please contact support with your Razorpay receipt." });
     if (order.paymentStatus === "paid" && order.transactionId === razorpay_payment_id) {
-      return res.json({ ok: true, confirmed: true, paymentId: razorpay_payment_id, orderId: String(order._id).slice(-6).toUpperCase(), trackingId: `SK-${String(order._id).slice(-6).toUpperCase()}`, deliveryMessage: getDeliveryEstimate(order) });
+      return res.json({ ok: true, confirmed: true, paymentId: razorpay_payment_id, amount: Math.round(Number(order.total) * 100), orderId: String(order._id).slice(-6).toUpperCase(), trackingId: `SK-${String(order._id).slice(-6).toUpperCase()}`, deliveryMessage: getDeliveryEstimate(order) });
     }
+    if (order.paymentStatus === "paid") return res.status(409).json({ ok: false, message: "This order is already paid. Contact support if you see another charge." });
     const razorpay = getRazorpay();
     if (!razorpay) return res.status(503).json({ ok: false, message: "Live Razorpay verification is unavailable." });
     const payment = await razorpay.payments.fetch(razorpay_payment_id);
@@ -783,7 +811,7 @@ app.post("/api/id-card/verify", async (req, res) => {
     order.isPrepaid = true;
     order.transactionId = payment.id;
     await order.save();
-    return res.json({ ok: true, confirmed: true, paymentId: payment.id, orderId: String(order._id).slice(-6).toUpperCase(), trackingId: `SK-${String(order._id).slice(-6).toUpperCase()}`, deliveryMessage: getDeliveryEstimate(order) });
+    return res.json({ ok: true, confirmed: true, paymentId: payment.id, amount: payment.amount, currency: payment.currency, orderRecordId: String(order._id), orderId: String(order._id).slice(-6).toUpperCase(), trackingId: `SK-${String(order._id).slice(-6).toUpperCase()}`, deliveryMessage: getDeliveryEstimate(order) });
   } catch (error) {
     console.error("ID CARD PAYMENT VERIFY ERROR:", error.message);
     return res.status(502).json({ ok: false, message: "Payment confirmation is delayed. Please contact support with your Razorpay receipt." });
@@ -857,10 +885,11 @@ app.post("/api/orders", sensitiveRouteRateLimit, async (req, res) => {
     const phone = String(customer.phone || "").trim();
     const address = String(customer.address || "").trim();
     const notes = String(body.notes || "").trim();
-    const paymentMethod = String(body.paymentMethod || "UPI");
-    const paymentStatus = String(body.paymentStatus || (paymentMethod === "COD" ? "cod" : "pending"));
-    const transactionId = String(body.transactionId || "").trim().slice(0, 120);
-    const razorpayOrderId = String(body.razorpayOrderId || "").trim().slice(0, 120);
+    const paymentMethod = String(body.paymentMethod || "COD");
+    if (paymentMethod !== "COD") return res.status(409).json({ ok: false, message: "Online orders must use the verified Razorpay checkout." });
+    const paymentStatus = "cod";
+    const transactionId = "";
+    const razorpayOrderId = "";
     const deliveryFee = 0;
     const total = Number(body.total);
     const calculatedTotal = items.reduce((sum, item) => sum + (Number(item.price) * Number(item.qty)), 0);
@@ -891,14 +920,17 @@ app.post("/api/orders", sensitiveRouteRateLimit, async (req, res) => {
       if (existingOrder) return res.status(200).json({ ok: true, orderId: existingOrder._id, duplicate: true, message: "Order already recorded" });
     }
     if (submittedCouponCodes.length) {
-      const priorCouponOrder = await OrderModel.findOne({ $or: [{ 'couponApplied.codes': { $in: submittedCouponCodes } }, { 'couponApplied.code': { $in: submittedCouponCodes } }] }).select('_id').lean();
-      const reservations = await CouponClaimModel.find({ code: { $in: submittedCouponCodes }, reservationId: claimToken, state: 'reserved' }).select('code').lean();
+      const priorCouponOrder = await OrderModel.findOne({ paymentStatus: { $in: ["paid", "cod"] }, $or: [{ 'couponApplied.codes': { $in: submittedCouponCodes } }, { 'couponApplied.code': { $in: submittedCouponCodes } }] }).select('_id').lean();
+      const reservations = await CouponClaimModel.find({ code: { $in: submittedCouponCodes }, phoneDigits: couponPhoneKey(phone), reservationId: claimToken, state: 'reserved' }).select('code').lean();
       if (priorCouponOrder || reservations.length !== submittedCouponCodes.length) return res.status(409).json({ ok: false, message: 'Invalid or Already Used Coupon' });
     }
 
     let order;
     try {
       order = await OrderModel.create({
+      customerName: name,
+      phone,
+      address,
       customer: {
         name,
         phone,
@@ -925,16 +957,17 @@ app.post("/api/orders", sensitiveRouteRateLimit, async (req, res) => {
       bulkDiscount,
       total: expectedTotal,
       couponApplied: submittedCouponCodes.length ? { code: submittedCouponCodes[0], codes: submittedCouponCodes, discountAmount: couponDiscount } : undefined,
-      isPrepaid: paymentStatus === 'paid' || ['UPI', 'PhonePe', 'Razorpay', 'GPay', 'Paytm', 'UPI QR Code'].includes(paymentMethod) && paymentStatus === 'paid',
+      isPrepaid: false,
       uploadedDesignUrl: String(body.uploadedDesignUrl || '').trim().slice(0, 2000) || undefined,
       uploadedPhotoUrl: String(body.uploadedPhotoUrl || '').trim().slice(0, 2000) || undefined,
       notes,
       paymentMethod,
-      paymentStatus: ["pending", "paid", "cod", "failed"].includes(paymentStatus) ? paymentStatus : "pending",
-      transactionId: transactionId || undefined,
-      razorpayOrderId: razorpayOrderId || undefined,
+      paymentStatus,
+      transactionId: undefined,
+      razorpayOrderId: undefined,
       deliveryFee,
       idempotencyKey: idempotencyKey || undefined,
+      couponReservationId: claimToken || undefined,
       orderType: "standard"
       });
       if (submittedCouponCodes.length) await CouponClaimModel.updateMany({ code: { $in: submittedCouponCodes }, reservationId: claimToken, state: 'reserved' }, { $set: { state: 'redeemed', orderId: order._id } });
@@ -961,101 +994,180 @@ app.post("/api/orders", sensitiveRouteRateLimit, async (req, res) => {
    RAZORPAY PAYMENTS
 ========================= */
 
+app.get("/api/payments/health", async (req, res) => {
+  const credentials = getRazorpayCredentials();
+  const deploymentCredentials = getLiveRazorpayCredentials();
+  const databaseReady = await ensureDatabase();
+  const keyMode = credentials?.keyId?.startsWith("rzp_live_") ? "live" : credentials?.keyId?.startsWith("rzp_test_") ? "test" : credentials ? "unrecognized" : "unconfigured";
+  res.set("Cache-Control", "no-store");
+  return res.json({ ok: true, environment: process.env.VERCEL_ENV || "development", keyMode, databaseReady, checkoutReady: Boolean(deploymentCredentials && databaseReady) });
+});
+
 app.post(["/api/payments/order", "/api/create-order"], async (req, res) => {
+  let savedOrder = null;
   try {
     const parsed = paymentOrderSchema.safeParse(req.body);
-    if (!parsed.success) return res.status(400).json({ ok: false, message: "Invalid payment request", issues: parsed.error.issues.map((issue) => issue.path.join(".")).slice(0, 10) });
-    const requestedAmount = parsed.data.amount;
-    const paymentItems = parsed.data.items;
-    const subtotalAmount = paymentItems.reduce((sum, item) => sum + Math.max(0, Number(item.price) || 0) * Math.max(1, Math.min(999, Number(item.qty) || 1)), 0);
-    const paymentCouponCodes = [...new Set((Array.isArray(parsed.data.couponCodes) ? parsed.data.couponCodes : [parsed.data.couponCode]).map(normalizeCoupon).filter(Boolean))].slice(0, 2);
-    const bulkDiscount = Math.max(0, Number(parsed.data.bulkDiscount) || 0);
-    const claimToken = String(parsed.data.claimToken || parsed.data.idempotencyKey || '').trim().slice(0, 100);
-    if (bulkDiscount > subtotalAmount || paymentCouponCodes.some(code => !couponRegistry.has(code))) return res.status(400).json({ ok: false, message: 'Invalid payment amount or coupon' });
-    if (paymentCouponCodes.length) {
-      if (!(await ensureDatabase())) return res.status(503).json({ ok: false, message: 'Coupon service is temporarily unavailable.' });
-      const priorOrder = await OrderModel.findOne({ $or: [{ 'couponApplied.codes': { $in: paymentCouponCodes } }, { 'couponApplied.code': { $in: paymentCouponCodes } }] }).select('_id').lean();
-      const reservations = await CouponClaimModel.find({ code: { $in: paymentCouponCodes }, reservationId: claimToken, state: 'reserved' }).select('code').lean();
-      if (priorOrder || reservations.length !== paymentCouponCodes.length) return res.status(409).json({ ok: false, message: 'Invalid or Already Used Coupon' });
+    if (!parsed.success) return res.status(400).json({ ok: false, message: "Checkout details are incomplete. Refresh the cart and try again.", issues: parsed.error.issues.map((issue) => issue.path.join(".")).slice(0, 10) });
+    const body = parsed.data;
+    const requestedAmount = body.amount;
+    const token = String(body.idempotencyKey || "").trim().slice(0, 100);
+    const claimToken = String(body.claimToken || token).trim().slice(0, 100);
+    const paymentCouponCodes = [...new Set((Array.isArray(body.couponCodes) ? body.couponCodes : []).map(normalizeCoupon).filter(Boolean))].slice(0, 2);
+    const invalidCoupon = paymentCouponCodes.find(code => !couponRegistry.has(code));
+    if (!token) return res.status(400).json({ ok: false, message: "Refresh your checkout session and try again." });
+    if (invalidCoupon) return res.status(400).json({ ok: false, message: "That coupon is not valid. Refresh the cart and try again." });
+    const pricing = calculateOrderPricing(body.items, paymentCouponCodes, calculateCouponDiscount);
+    if (!pricing || Math.round(pricing.total * 100) !== requestedAmount || requestedAmount < 100 || requestedAmount > 100000000) {
+      return res.status(400).json({ ok: false, message: "The cart price changed or an item is unavailable. Refresh your cart and try again." });
     }
-    let payable = Math.max(0, subtotalAmount - bulkDiscount);
-    const couponDiscount = paymentCouponCodes.reduce((sum, code) => { const discount = calculateCouponDiscount(code, payable); payable -= discount; return sum + discount; }, 0);
-    const calculatedAmount = Math.round(payable * 100);
-    const token = String((req.body && req.body.idempotencyKey) || '').trim().slice(0, 100);
-    if (!paymentItems.length || calculatedAmount !== requestedAmount || !Number.isInteger(requestedAmount) || requestedAmount < 100 || requestedAmount > 100000000) {
-      return res.status(400).json({ ok: false, message: "Invalid payment amount" });
-    }
-    const razorpay = getRazorpay();
-    if (!razorpay) return res.status(503).json({ ok: false, message: "Live Razorpay checkout is not configured. Please contact SK Graphics." });
-    const amount = requestedAmount;
-    const order = await razorpay.orders.create({
-      amount,
-      currency: "INR",
-      receipt: token ? `sk${token}`.replace(/[^a-zA-Z0-9]/g, '').slice(0, 40) : `sk${Date.now()}`,
-      notes: { source: "SK Graphics checkout", idempotencyKey: token || "none" }
-    });
+    const phoneDigits = String(body.customer.phone || "").replace(/\D/g, "");
+    if (phoneDigits.length < 10 || phoneDigits.length > 15) return res.status(400).json({ ok: false, message: "Enter a valid mobile number with 10 to 15 digits." });
+    if (!(await ensureDatabase())) return res.status(503).json({ ok: false, message: "The order service is reconnecting. Please try again shortly." });
 
-    return res.status(201).json({
-      ok: true,
-      orderId: order.id,
-      amount: order.amount,
-      currency: order.currency,
-      keyId: getRazorpayCredentials().keyId
+    if (paymentCouponCodes.length) {
+      const priorOrder = await OrderModel.findOne({ paymentStatus: { $in: ["paid", "cod"] }, idempotencyKey: { $ne: token }, $or: [{ "couponApplied.codes": { $in: paymentCouponCodes } }, { "couponApplied.code": { $in: paymentCouponCodes } }] }).select("_id").lean();
+      const reservations = await CouponClaimModel.find({ code: { $in: paymentCouponCodes }, phoneDigits: couponPhoneKey(body.customer.phone), reservationId: claimToken, state: "reserved" }).select("code").lean();
+      if (priorOrder || reservations.length !== paymentCouponCodes.length) return res.status(409).json({ ok: false, message: "Invalid or already-used coupon. Remove it and refresh your cart." });
+    }
+
+    const credentials = getLiveRazorpayCredentials();
+    if (!credentials || !getRazorpay()) return res.status(503).json({ ok: false, message: "Razorpay checkout is not configured for this deployment environment. Please contact SK Graphics." });
+    const existing = await OrderModel.findOne({ idempotencyKey: token }).lean();
+    if (existing) {
+      const sameItems = existing.items?.length === pricing.items.length && existing.items.every((item, index) => item.name === pricing.items[index].name && Number(item.price) === pricing.items[index].price && Number(item.quantity) === pricing.items[index].qty);
+      if (existing.orderType !== "standard" || existing.paymentStatus === "paid" || Number(existing.total) !== pricing.total || existing.customer?.phone !== body.customer.phone || !sameItems) {
+        return res.status(409).json({ ok: false, message: existing.paymentStatus === "paid" ? "This order is already paid. Check order tracking before trying again." : "This checkout session changed. Refresh your cart and try again." });
+      }
+      if (existing.razorpayOrderId) return res.json({ ok: true, orderRecordId: String(existing._id), orderId: existing.razorpayOrderId, amount: existing.total * 100, currency: "INR", keyId: credentials.keyId });
+      savedOrder = await OrderModel.findById(existing._id);
+    } else {
+      const name = body.customer.name.trim();
+      const phone = body.customer.phone.trim();
+      const address = body.customer.address.trim();
+      const couponCodes = pricing.couponCodes;
+      savedOrder = await OrderModel.create({
+        customerName: name,
+        phone,
+        address,
+        customer: { name, phone, address, location: body.customer.location || undefined, email: String(body.customer.email || "").trim().slice(0, 254) || undefined },
+        items: pricing.items.map(item => ({
+          name: String(item.name).trim().slice(0, 160),
+          price: item.price,
+          quantity: item.qty,
+          customization: item.customization ? {
+            hasDesign: Boolean(item.customization.hasDesign),
+            addExtraAsset: Boolean(item.customization.addExtraAsset),
+            fontStyle: String(item.customization.fontStyle || "").slice(0, 80),
+            printText: String(item.customization.printText || "").slice(0, 2000),
+            designFile: String(item.customization.designFile || "").slice(0, 2500),
+            imageUrl: String(item.customization.imageUrl || "").slice(0, 2500),
+            imageLink: String(item.customization.imageLink || "").slice(0, 2500),
+            extraAsset: String(item.customization.extraAsset || "").slice(0, 2500),
+            options: item.customization.options && typeof item.customization.options === "object" ? item.customization.options : undefined
+          } : undefined
+        })),
+        subtotal: pricing.itemTotal,
+        bulkDiscount: 0,
+        total: pricing.total,
+        pricing: { itemTotal: pricing.itemTotal, bulkDiscount: 0, couponDiscount: pricing.couponDiscount, deliveryCharge: 0, finalTotal: pricing.total },
+        couponApplied: couponCodes.length ? { code: couponCodes[0], codes: couponCodes, discountAmount: pricing.couponDiscount } : undefined,
+        appliedCoupons: couponCodes,
+        isPrepaid: false,
+        notes: String(body.notes || "").trim().slice(0, 1000),
+        paymentMethod: "Razorpay",
+        paymentProvider: "Razorpay",
+        paymentStatus: "pending",
+        deliveryFee: 0,
+        idempotencyKey: token,
+        couponReservationId: claimToken,
+        orderType: "standard",
+        status: "received"
+      });
+    }
+
+    const razorpay = getRazorpay();
+    if (!razorpay) return res.status(503).json({ ok: false, message: "Razorpay checkout is not configured. Please contact SK Graphics." });
+    const razorpayOrder = await razorpay.orders.create({
+      amount: requestedAmount,
+      currency: "INR",
+      receipt: `sk${token}`.replace(/[^a-zA-Z0-9]/g, "").slice(0, 40),
+      notes: { source: "SK Graphics checkout", orderRecordId: String(savedOrder._id) }
     });
+    await OrderModel.updateOne({ _id: savedOrder._id, paymentStatus: "pending", razorpayOrderId: { $in: [null, ""] } }, { $set: { razorpayOrderId: razorpayOrder.id } });
+    const currentOrder = await OrderModel.findById(savedOrder._id).select("razorpayOrderId").lean();
+    if (!currentOrder?.razorpayOrderId) return res.status(503).json({ ok: false, message: "Checkout is being prepared. Retry in a moment; no payment was taken." });
+    return res.status(201).json({ ok: true, orderRecordId: String(savedOrder._id), orderId: currentOrder.razorpayOrderId, amount: requestedAmount, currency: "INR", keyId: credentials.keyId });
   } catch (error) {
-    const paymentError = error?.error?.description || error?.response?.description || error?.message || "Razorpay request failed";
-    console.error("RAZORPAY ORDER ERROR:", paymentError);
-    return res.status(502).json({ ok: false, message: paymentError === "Authentication failed" ? "Razorpay credentials are invalid. Please use the active Razorpay test/live keys." : "Unable to start payment. Please try again." });
+    if (error.code === 11000) {
+      try {
+        const token = String(req.body?.idempotencyKey || "").trim().slice(0, 100);
+        const duplicate = token ? await OrderModel.findOne({ idempotencyKey: token }).lean() : null;
+        if (duplicate?.orderType === "standard" && duplicate.razorpayOrderId && duplicate.paymentStatus === "pending") {
+          const credentials = getRazorpayCredentials();
+          return res.json({ ok: true, orderRecordId: String(duplicate._id), orderId: duplicate.razorpayOrderId, amount: Number(duplicate.total) * 100, currency: "INR", keyId: credentials?.keyId });
+        }
+      } catch (_) {}
+    }
+    const providerCode = error?.error?.code || error?.code || error?.name || "PAYMENT_ORDER_ERROR";
+    const providerDescription = error?.error?.description || error?.response?.description || "";
+    console.error("RAZORPAY ORDER ERROR:", providerCode, providerDescription.slice(0, 240));
+    const message = /authentication failed/i.test(providerDescription) ? "Razorpay rejected the configured credentials. Check the key pair and its test/live mode." : "Unable to prepare checkout. Please retry; no payment was taken.";
+    return res.status(502).json({ ok: false, message, errorCode: String(providerCode).slice(0, 80) });
   }
 });
 
-app.post("/api/payments/qr", async (req, res) => {
-  try {
-    const parsed = qrPaymentSchema.safeParse(req.body);
-    if (!parsed.success) return res.status(400).json({ ok: false, message: "Invalid QR payment amount" });
-    const razorpay = getRazorpay();
-    if (!razorpay) return res.status(503).json({ ok: false, message: "Razorpay is not configured on the server" });
-    if (!razorpay.qrCode?.create) return res.status(503).json({ ok: false, message: "Razorpay QR payments are not enabled for this account. Use the Razorpay checkout QR option." });
-    const qr = await razorpay.qrCode.create({ type: "upi", name: "SK Graphics", usage: "single_use", fixed_amount: true, payment_amount: parsed.data.amount, description: "SK Graphics order", close_by: Math.floor(Date.now() / 1000) + 1800, notes: { idempotencyKey: parsed.data.idempotencyKey || "none" } });
-    return res.status(201).json({ ok: true, qrId: qr.id, imageUrl: qr.image_url, amount: parsed.data.amount });
-  } catch (error) {
-    console.error("RAZORPAY QR ERROR:", error?.error?.description || error?.message || error);
-    return res.status(502).json({ ok: false, message: "Unable to create Razorpay QR. Please try UPI App payment." });
-  }
+app.post("/api/payments/qr", (req, res) => {
+  return res.status(410).json({ ok: false, message: "Standalone QR payments are disabled because they cannot be linked to an order. Create a Razorpay order and use its desktop UPI QR in secure checkout." });
 });
 
 app.post(["/api/payments/verify", "/api/verify-payment"], async (req, res) => {
   try {
-    const parsed = paymentVerificationSchema.safeParse(req.body);
-    if (!parsed.success) return res.status(400).json({ ok: false, message: "Incomplete or invalid payment response" });
-    const { razorpay_order_id, razorpay_payment_id, razorpay_signature } = parsed.data;
-    const credentials = getRazorpayCredentials();
-    const paymentSecret = credentials?.keySecret;
-    if (!paymentSecret) return res.status(503).json({ ok: false, message: "Payment verification is not configured on the server" });
+    const parsed = standardPaymentVerificationSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ ok: false, message: "Incomplete payment response. Please retry payment verification." });
+    const { razorpay_order_id, razorpay_payment_id, razorpay_signature, orderRecordId } = parsed.data;
+    const credentials = getLiveRazorpayCredentials();
+    if (!credentials?.keySecret) return res.status(503).json({ ok: false, message: "Payment verification is not configured for this deployment environment." });
+    const expectedSignature = crypto.createHmac("sha256", credentials.keySecret).update(`${razorpay_order_id}|${razorpay_payment_id}`).digest("hex");
+    const expectedBuffer = Buffer.from(expectedSignature, "hex");
+    const receivedBuffer = Buffer.from(razorpay_signature, "hex");
+    if (expectedBuffer.length !== receivedBuffer.length || !crypto.timingSafeEqual(expectedBuffer, receivedBuffer)) return res.status(400).json({ ok: false, message: "Payment signature could not be verified." });
+    if (!(await ensureDatabase())) return res.status(503).json({ ok: false, message: "Payment received; order confirmation is connecting. Retry verification before paying again." });
 
-    const expectedSignature = crypto
-      .createHmac("sha256", paymentSecret)
-      .update(`${razorpay_order_id}|${razorpay_payment_id}`)
-      .digest("hex");
-
-    const expectedBuffer = Buffer.from(expectedSignature);
-    const receivedBuffer = Buffer.from(String(razorpay_signature));
-    if (expectedBuffer.length !== receivedBuffer.length || !crypto.timingSafeEqual(expectedBuffer, receivedBuffer)) {
-      return res.status(400).json({ ok: false, message: "Payment signature could not be verified" });
+    const order = await OrderModel.findOne({ _id: orderRecordId, razorpayOrderId: razorpay_order_id, orderType: "standard" });
+    if (!order) return res.status(404).json({ ok: false, message: "Checkout order not found. Contact support with your Razorpay payment ID." });
+    if (order.paymentStatus === "paid" && order.transactionId === razorpay_payment_id) {
+      return res.json({ ok: true, confirmed: true, paymentId: order.transactionId, orderRecordId: String(order._id), orderId: String(order._id).slice(-6).toUpperCase(), trackingId: `SK-${String(order._id).slice(-6).toUpperCase()}`, amount: Math.round(Number(order.total) * 100), currency: "INR" });
     }
+    if (order.paymentStatus === "paid") return res.status(409).json({ ok: false, message: "This order is already paid. Contact support if you see another charge." });
 
     const razorpay = getRazorpay();
-    if (!razorpay) return res.status(503).json({ ok: false, message: "Razorpay is not configured on the server" });
-    const payment = await razorpay.payments.fetch(razorpay_payment_id);
-
-    if (payment.order_id !== razorpay_order_id || payment.status !== "captured") {
-      return res.status(409).json({ ok: false, message: "Payment is not captured yet", status: payment.status });
+    if (!razorpay) return res.status(503).json({ ok: false, message: "Razorpay is not configured on the server." });
+    const [providerOrder, payment] = await Promise.all([
+      razorpay.orders.fetch(razorpay_order_id),
+      razorpay.payments.fetch(razorpay_payment_id)
+    ]);
+    const expectedAmount = Math.round(Number(order.total) * 100);
+    if (providerOrder.id !== razorpay_order_id || providerOrder.currency !== "INR" || Number(providerOrder.amount) !== expectedAmount || payment.order_id !== razorpay_order_id || payment.status !== "captured" || payment.currency !== "INR" || Number(payment.amount) !== expectedAmount) {
+      return res.status(409).json({ ok: false, message: "Payment is not captured for this order yet. Retry confirmation before trying to pay again." });
     }
 
-    return res.json({ ok: true, confirmed: true, paymentId: payment.id, status: payment.status });
+    const confirmedOrder = await OrderModel.findOneAndUpdate(
+      { _id: order._id, razorpayOrderId: razorpay_order_id, paymentStatus: "pending", total: order.total },
+      { $set: { paymentStatus: "paid", isPrepaid: true, paymentProvider: "Razorpay", transactionId: payment.id } },
+      { new: true }
+    );
+    if (!confirmedOrder) {
+      const current = await OrderModel.findById(order._id).lean();
+      if (current?.paymentStatus !== "paid" || current.transactionId !== payment.id) return res.status(409).json({ ok: false, message: "Payment confirmation is being reconciled. Retry verification; do not pay again." });
+    }
+    if (order.appliedCoupons?.length) {
+      try { await CouponClaimModel.updateMany({ code: { $in: order.appliedCoupons }, reservationId: order.couponReservationId || order.idempotencyKey, state: "reserved" }, { $set: { state: "redeemed", orderId: order._id } }); }
+      catch (couponError) { console.error("PAID ORDER COUPON RECONCILIATION ERROR:", couponError.name || "DatabaseError"); }
+    }
+    return res.json({ ok: true, confirmed: true, paymentId: payment.id, orderRecordId: String(order._id), orderId: String(order._id).slice(-6).toUpperCase(), trackingId: `SK-${String(order._id).slice(-6).toUpperCase()}`, amount: payment.amount, currency: payment.currency });
   } catch (error) {
-    console.error("RAZORPAY VERIFY ERROR:", error.message);
-    return res.status(502).json({ ok: false, message: "Payment received but confirmation failed. Please contact support." });
+    console.error("RAZORPAY VERIFY ERROR:", error?.error?.code || error?.name || "PaymentError");
+    return res.status(502).json({ ok: false, message: "Payment confirmation is pending. Retry verification; do not pay again." });
   }
 });
 

@@ -1095,7 +1095,7 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
         <div class="form-group">
           <label for="paymentMethod">Payment Method *</label>
           <select id="paymentMethod" required onchange="updatePaymentPanel()"><option value="COD">Cash on Delivery (COD)</option><option value="UPI">UPI Payment</option><option value="Netbanking">Netbanking / Cards</option></select>
-          <div id="upiPaymentPanel" class="upi-panel" hidden><p>Pay securely with UPI apps, cards, or Netbanking via Razorpay Checkout.</p><button type="button" class="btn btn-primary" onclick="launchUPIPayment()"><i class="fas fa-mobile-alt"></i> Pay via UPI App</button><button type="button" class="btn btn-outline" onclick="showUPIQR()"><i class="fas fa-qrcode"></i> Show QR Code</button><button type="button" class="btn btn-outline" onclick="startRazorpayPayment()"><i class="fas fa-lock"></i> Pay with Razorpay</button></div>
+          <div id="upiPaymentPanel" class="upi-panel" hidden><p>Pay securely with UPI apps, cards, or Netbanking via Razorpay Checkout.</p><button type="button" class="btn btn-primary" onclick="launchUPIPayment()"><i class="fas fa-mobile-alt"></i> Pay via UPI App</button><button type="button" class="btn btn-outline" onclick="showUPIQR()"><i class="fas fa-qrcode"></i> Show QR Code</button><button type="button" class="btn btn-outline" onclick="startRazorpayPayment()"><i class="fas fa-lock"></i> Pay with Razorpay</button><p id="paymentStatus" class="payment-status" aria-live="polite"></p><button type="button" class="btn btn-outline" id="retryPaymentVerification" hidden>Retry payment confirmation</button></div>
         </div>
         <div class="form-group">
           <label for="custNotes">Special Instructions / Printing Notes</label>
@@ -1151,8 +1151,10 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
   <i class="fas fa-chevron-up"></i>
 </button>
 
-  <script src="/assets/whatsapp-order.js"></script>
-  <script>
+ <script src="/assets/print-finish-pricing.js"></script>
+ <script src="/assets/product-pricing.js"></script>
+ <script src="/assets/whatsapp-order.js"></script>
+ <script>
 
   let cart = [];
   let couponApplied = null;
@@ -1160,6 +1162,8 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
   function escapeHtml(value) { return String(value ?? '').replace(/[&<>\"']/g, character => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '\"':'&quot;', "'":'&#39;' })[character]); }
   function createOrderToken() { return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : `sk_${Date.now()}_${Math.random().toString(36).slice(2)}`; }
   let orderToken = createOrderToken();
+ let couponReservationToken = orderToken;
+ function rotateCheckoutIntent() { if (!paymentInProgress && !pendingPayment && !orderSubmissionInProgress) orderToken = createOrderToken(); }
   const PRODUCT_CATALOG_WITH_SYNONYMS = [
     { id:'business-cards', name:'Business Cards', description:'Standard, UV spot, foil, and premium finish options for lasting impressions.', synonyms:['visiting card','card','visting card','identity card','id card','name card','contact card','personal card','corporate card'] },
     { id:'color-pamphlets', name:'Color Pamphlets', description:'Full-colour, double-sided flyers in A4, A5, A6 and custom sizes.', synonyms:['pamphlet','flyer','parcha','ad paper','leaflet','paper ad','handbill','marketing paper'] },
@@ -1286,6 +1290,7 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
     document.getElementById('searchBackdrop')?.addEventListener('click', () => { clearProductSearch(); });
   }
   function addToCart(name, price, bundle = '', customization = null) {
+    rotateCheckoutIntent();
     const lineName = bundle ? `${name} — ${bundle}` : name;
     cart = cart.some(item => item.name === lineName)
       ? cart.map(item => item.name === lineName ? { ...item, qty: item.qty + 1 } : item)
@@ -1312,47 +1317,61 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
 
   function changeCartQty(index, amount) {
     if (!cart[index]) return;
+    rotateCheckoutIntent();
     cart = cart.map((item, itemIndex) => itemIndex === index ? { ...item, qty: item.qty + amount } : item).filter(item => item.qty > 0);
     updateCartUI();
   }
-  function removeCartItem(index) { cart = cart.filter((_, itemIndex) => itemIndex !== index); updateCartUI(); }
+  function removeCartItem(index) { rotateCheckoutIntent(); cart = cart.filter((_, itemIndex) => itemIndex !== index); updateCartUI(); }
 
   let selectedOption = null;
   let optionChoices = [];
   function openProductOptions(name) {
     const isCards = name === 'Business Cards';
-    selectedOption = isCards ? { name, price: 399, bundle: '50 single-sided cards', finish: 'Standard', finishKind: 'standard', requiresQuote: false } : { name, price: 600, bundle: '100 pamphlets' };
+    selectedOption = isCards ? { name, price: 399, basePrice: 399, bundle: '50 single-sided cards', finish: 'Standard', finishKind: 'standard', requiresQuote: false } : { name, price: 600, basePrice: 600, bundle: '100 pamphlets' };
     const singleChoices = [{label:'50 Cards', price:399, bundle:'50 single-sided cards'}, {label:'100 Cards', price:599, bundle:'100 single-sided cards'}, {label:'200 Cards', price:999, bundle:'200 single-sided cards'}];
     const doubleChoices = [{label:'100 Cards (Double-sided)', price:799, bundle:'100 double-sided cards'}, {label:'200 Cards (Double-sided)', price:1399, bundle:'200 double-sided cards'}];
     optionChoices = isCards ? singleChoices : [{label:'100 Pamphlets', price:600, bundle:'100 pamphlets'}];
     document.getElementById('optionsTitle').textContent = `${name} options`;
     const dropdowns = isCards ? `<div class="option-group"><label for="singleOption">Single-sided options</label><select class="option-select" id="singleOption" onchange="selectProductOption('single', this.value)">${singleChoices.map((choice, index) => `<option value="${index}">${choice.label} - ₹${choice.price}</option>`).join('')}</select></div><div class="option-group"><label for="doubleOption">Double-sided options</label><select class="option-select" id="doubleOption" onchange="selectProductOption('double', this.value)"><option value="">Choose double-sided package</option>${doubleChoices.map((choice, index) => `<option value="${index}">${choice.label} - ₹${choice.price}</option>`).join('')}</select></div>` : `<div class="option-group"><label for="singleOption">Quantity</label><select class="option-select" id="singleOption" onchange="selectProductOption('single', this.value)">${optionChoices.map((choice, index) => `<option value="${index}">${choice.label} - ₹${choice.price}</option>`).join('')}</select></div>`;
     optionChoices = { single: singleChoices, double: doubleChoices };
-    const finishOptions = isCards ? `<div class="option-group"><label for="cardFinish">Card finish</label><select class="option-select" id="cardFinish" onchange="selectCardFinish(this.value)"><option value="standard">Standard finish · included</option><option value="uv-spot">UV Spot · request quote</option><option value="gold-foil">Gold Foil · request quote</option><option value="silver-foil">Silver Foil · request quote</option><option value="glossy-foil">Glossy Foil · request quote</option><option value="custom">Other finish · request quote</option></select><p class="option-description" id="cardFinishDescription" aria-live="polite">Standard finish is included in the listed package price.</p></div>` : '';
+    const finishRates = window.PrintFinishPricing.businessCardSurchargesPerHundred;
+    const finishOptions = isCards ? `<div class="option-group"><label for="cardFinish">Card finish</label><select class="option-select" id="cardFinish" onchange="selectCardFinish(this.value)"><option value="standard">Standard finish · included</option><option value="uv-spot">UV Spot · +₹${finishRates['uv-spot']} / 100 cards</option><option value="gold-foil">Gold Foil · +₹${finishRates['gold-foil']} / 100 cards</option><option value="silver-foil">Silver Foil · +₹${finishRates['silver-foil']} / 100 cards</option><option value="glossy-foil">Glossy Foil · +₹${finishRates['glossy-foil']} / 100 cards</option><option value="holographic-foil">Holographic Foil · +₹${finishRates['holographic-foil']} / 100 cards</option><option value="custom">Other finish · request quote</option></select><p class="option-description" id="cardFinishDescription" aria-live="polite">Standard finish is included in the listed package price.</p></div>` : '';
     document.getElementById('optionsBody').innerHTML = dropdowns + finishOptions;
     document.getElementById('optionsBody').insertAdjacentHTML('beforeend', `<div class="custom-fields"><label class="custom-check"><input type="checkbox" id="hasDesign" onchange="toggleUploadField('designUpload', this.checked)"><span><strong>Already Have Your Design?</strong><small> Upload PNG, JPG or PDF artwork if it is print-ready.</small></span></label><label class="upload-zone" id="designUpload" hidden>Choose your design file<input type="file" id="designFile" accept="image/png,image/jpeg,image/webp,application/pdf" onchange="readCustomizationFile('designFile','designFileData','designPreview')"></label><input type="hidden" id="designFileData"><div class="file-preview" id="designPreview"></div><label for="designPlacement"><strong>Design placement / side</strong><input class="option-select" id="designPlacement" maxlength="120" placeholder="Front, back, both sides, or exact location"></label><label class="custom-check"><input type="checkbox" id="addExtraAsset" onchange="toggleUploadField('extraUpload', this.checked)"><span><strong>Add Extra Photo or Logo?</strong><small> Add a secondary image or brand mark.</small></span></label><label class="upload-zone" id="extraUpload" hidden>Choose photo or logo<input type="file" id="extraFile" accept="image/png,image/jpeg,image/webp,application/pdf" onchange="readCustomizationFile('extraFile','extraFileData','extraPreview')"></label><input type="hidden" id="extraFileData"><div class="file-preview" id="extraPreview"></div><label for="extraAssetPlacement"><strong>Extra photo / logo placement</strong><input class="option-select" id="extraAssetPlacement" maxlength="120" placeholder="Front, back, sleeve, or exact location"></label><label for="fontStyle"><strong>Font style</strong><select id="fontStyle"><option>Arial</option><option>Cursive / Brush Script</option><option>Times New Roman</option><option>Montserrat</option><option>Poppins</option><option>Roboto</option><option>Great Vibes</option><option>Courier New</option><option>Georgia</option><option>Verdana</option><option>Comic Sans MS</option><option>Impact</option></select></label><label for="printText" style="display:block;margin-top:14px"><strong>What to Print</strong><textarea id="printText" placeholder="Type names, phone numbers, shop name or printing instructions..."></textarea></label></div>`); updateOptionsPrice(); document.getElementById('optionsOverlay').classList.add('open'); syncOverlayScrollLock();
   }
-  function selectProductOption(side, value) { const choices = optionChoices[side] || []; if (value === '') { selectedOption = { ...selectedOption, price: choices[0]?.price || 0, bundle: choices[0]?.bundle || '' }; } else { selectedOption = { ...selectedOption, ...choices[Number(value)] }; } if (side === 'single' && document.getElementById('doubleOption')) document.getElementById('doubleOption').value = ''; if (side === 'double' && document.getElementById('singleOption')) document.getElementById('singleOption').value = ''; updateOptionsPrice(); }
+  function selectProductOption(side, value) { const choices = optionChoices[side] || []; const choice = value === '' ? choices[0] : choices[Number(value)]; selectedOption = { ...selectedOption, ...choice, basePrice: choice?.price || 0 }; if (side === 'single' && document.getElementById('doubleOption')) document.getElementById('doubleOption').value = ''; if (side === 'double' && document.getElementById('singleOption')) document.getElementById('singleOption').value = ''; if (selectedOption.name === 'Business Cards') selectCardFinish(document.getElementById('cardFinish')?.value || 'standard'); else updateOptionsPrice(); }
   function selectCardFinish(value) {
-    const finishes = { standard: { finish: 'Standard', finishKind: 'standard', requiresQuote: false }, 'uv-spot': { finish: 'UV Spot', finishKind: 'uv-spot', requiresQuote: true }, 'gold-foil': { finish: 'Gold Foil', finishKind: 'gold-foil', requiresQuote: true }, 'silver-foil': { finish: 'Silver Foil', finishKind: 'silver-foil', requiresQuote: true }, 'glossy-foil': { finish: 'Glossy Foil', finishKind: 'glossy-foil', requiresQuote: true }, custom: { finish: 'Other custom finish', finishKind: 'custom', requiresQuote: true } };
-    selectedOption = { ...selectedOption, ...(finishes[value] || finishes.standard) };
+    const finishes = { standard: { finish: 'Standard', finishKind: 'standard' }, 'uv-spot': { finish: 'UV Spot', finishKind: 'uv-spot' }, 'gold-foil': { finish: 'Gold Foil', finishKind: 'gold-foil' }, 'silver-foil': { finish: 'Silver Foil', finishKind: 'silver-foil' }, 'glossy-foil': { finish: 'Glossy Foil', finishKind: 'glossy-foil' }, 'holographic-foil': { finish: 'Holographic Foil', finishKind: 'holographic-foil' }, custom: { finish: 'Other custom finish', finishKind: 'custom' } };
+    const selection = finishes[value] || finishes.standard;
+    const count = Number(String(selectedOption.bundle || '').match(/\\d+/)?.[0]) || 0;
+    const perHundred = window.PrintFinishPricing.businessCardSurchargesPerHundred[selection.finishKind];
+    const requiresQuote = perHundred === undefined;
+    const surcharge = requiresQuote ? 0 : Math.round(perHundred * count / 100);
+    selectedOption = { ...selectedOption, ...selection, requiresQuote, businessCardQuantity: count, price: requiresQuote ? selectedOption.basePrice : selectedOption.basePrice + surcharge };
     updateOptionsPrice();
   }
   function updateOptionsPrice() {
     const needsQuote = Boolean(selectedOption?.requiresQuote);
+    const missingDimensions = selectedOption?.price === null;
     document.getElementById('optionsPriceLabel').textContent = needsQuote ? 'Finish pricing' : 'Package price';
-    document.getElementById('optionsPrice').textContent = needsQuote ? 'Confirm by WhatsApp' : `₹${selectedOption?.price || 0}`;
+    document.getElementById('optionsPrice').textContent = needsQuote ? 'Confirm by WhatsApp' : missingDimensions ? 'Enter custom dimensions' : `₹${selectedOption?.price || 0}`;
     const description = document.getElementById('cardFinishDescription');
-    if (description) description.textContent = needsQuote ? `${selectedOption.finish} pricing depends on the artwork and quantity. Our team will confirm the final price before checkout.` : 'Standard finish is included in the listed package price.';
+    if (description) {
+      const perHundred = window.PrintFinishPricing.businessCardSurchargesPerHundred[selectedOption.finishKind];
+      const quantity = selectedOption.businessCardQuantity || 0;
+      const surcharge = Number.isFinite(perHundred) ? Math.round(perHundred * quantity / 100) : 0;
+      description.textContent = needsQuote ? `${selectedOption.finish} needs a custom quote.` : perHundred ? `Indicative finish add-on: ₹${surcharge} for ${quantity} cards (₹${perHundred} per 100). Final rate depends on stock and artwork.` : 'Standard finish is included in the listed package price.';
+    }
     const confirmButton = document.getElementById('optionsConfirmButton');
-    confirmButton.innerHTML = needsQuote ? '<i class="fab fa-whatsapp" aria-hidden="true"></i> Request a finish quote' : '<i class="fas fa-cart-plus" aria-hidden="true"></i> Confirm &amp; Add to Cart';
+    confirmButton.disabled = missingDimensions;
+    confirmButton.innerHTML = needsQuote ? '<i class="fab fa-whatsapp" aria-hidden="true"></i> Request a finish quote' : missingDimensions ? 'Enter valid dimensions first' : '<i class="fas fa-cart-plus" aria-hidden="true"></i> Confirm &amp; Add to Cart';
   }
   function toggleUploadField(id, visible) { document.getElementById(id).hidden = !visible; }
 async function readCustomizationFile(inputId, outputId, previewId) { const file = document.getElementById(inputId).files[0]; if (!file) return; const allowed = ['application/pdf','application/postscript','image/png','image/jpeg']; const extension = file.name.toLowerCase().split('.').pop(); if (!allowed.includes(file.type) && !['pdf','ai','psd','png','jpg','jpeg'].includes(extension)) { document.getElementById(inputId).value = ''; return alert('Only PDF, AI, PSD, PNG and JPG artwork files are allowed.'); } if (file.size > 15 * 1024 * 1024) { document.getElementById(inputId).value = ''; return alert('Please choose a file smaller than 15MB.'); } try { const dataUrl = file.type.startsWith('image/') ? await compressImage(file) : await readFileAsDataUrl(file); if (dataUrl.length > 70 * 1024 * 1024) throw new Error('Please choose a smaller file (maximum 50MB).'); const response = await fetch('/api/uploads', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ data:dataUrl, mimeType:file.type }) }); const result = await parseResponse(response); if (!response.ok) throw new Error(result.message || 'Upload failed'); document.getElementById(outputId).value = result.url; const preview = document.getElementById(previewId); preview.innerHTML = `<img decoding="async" src="${file.type.startsWith('image/') ? dataUrl : 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="64" height="50"%3E%3Crect width="64" height="50" rx="7" fill="%23edf7fd"/%3E%3Ctext x="32" y="30" text-anchor="middle" font-size="12" fill="%232579a9"%3EPDF%3C/text%3E%3C/svg%3E'}" alt="Uploaded file preview"><span>${escapeHtml(file.name)}</span><button type="button" onclick="clearCustomizationFile('${inputId}','${outputId}','${previewId}')">Remove</button>`; } catch (error) { document.getElementById(inputId).value = ''; alert(error.message || 'Could not upload file'); } }
 function readFileAsDataUrl(file) { return new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(file); }); }
 function compressImage(file) { return new Promise((resolve, reject) => { const image = new Image(); image.crossOrigin = 'anonymous'; const objectUrl = URL.createObjectURL(file); image.onload = () => { const scale = Math.min(1, 1600 / Math.max(image.width, image.height)); const canvas = document.createElement('canvas'); canvas.width = Math.max(1, Math.round(image.width * scale)); canvas.height = Math.max(1, Math.round(image.height * scale)); canvas.getContext('2d').drawImage(image, 0, 0, canvas.width, canvas.height); URL.revokeObjectURL(objectUrl); resolve(canvas.toDataURL('image/jpeg', 0.78)); }; image.onerror = () => { URL.revokeObjectURL(objectUrl); reject(new Error('Image could not be read')); }; image.src = objectUrl; }); }
 function clearCustomizationFile(inputId, outputId, previewId) { document.getElementById(inputId).value = ''; document.getElementById(outputId).value = ''; document.getElementById(previewId).innerHTML = ''; }
-function confirmProductOption() { if (!selectedOption) return;     const customization = { hasDesign: document.getElementById('hasDesign')?.checked || false, addExtraAsset: document.getElementById('addExtraAsset')?.checked || false, fontStyle: document.getElementById('fontStyle')?.value || 'Arial', printText: document.getElementById('printText')?.value.trim() || '', designFile: document.getElementById('designFileData')?.value || '', designPlacement: document.getElementById('designPlacement')?.value.trim() || '', extraAsset: document.getElementById('extraFileData')?.value || '', extraAssetPlacement: document.getElementById('extraAssetPlacement')?.value.trim() || '' }; addToCart(selectedOption.name, selectedOption.price, selectedOption.finish ? `${selectedOption.bundle} · ${selectedOption.finish}` : selectedOption.bundle, customization); closeProductOptions(); }
+  function confirmProductOption() { if (!selectedOption) return; const customization = { hasDesign: document.getElementById('hasDesign')?.checked || false, addExtraAsset: document.getElementById('addExtraAsset')?.checked || false, fontStyle: document.getElementById('fontStyle')?.value || 'Arial', printText: document.getElementById('printText')?.value.trim() || '', designFile: document.getElementById('designFileData')?.value || '', designPlacement: document.getElementById('designPlacement')?.value.trim() || '', extraAsset: document.getElementById('extraFileData')?.value || '', extraAssetPlacement: document.getElementById('extraAssetPlacement')?.value.trim() || '', options: selectedOption.name === 'Business Cards' ? { businessCardBundle: selectedOption.bundle, businessCardQuantity: selectedOption.businessCardQuantity, finishKind: selectedOption.finishKind || 'standard' } : undefined }; addToCart(selectedOption.name, selectedOption.price, selectedOption.finish ? `${selectedOption.bundle} · ${selectedOption.finish}` : selectedOption.bundle, customization); closeProductOptions(); }
   function closeProductOptions() { document.getElementById('optionsOverlay').classList.remove('open'); syncOverlayScrollLock(); }
   function syncOverlayScrollLock() {
     const hasOpenOverlay = [...document.querySelectorAll('.cart-overlay, .order-overlay, .mug-overlay, .options-overlay, .mobile-nav-overlay')].some(overlay => overlay.classList.contains('open'));
@@ -1387,11 +1406,11 @@ function confirmProductOption() { if (!selectedOption) return;     const customi
   };
   const safeOptionLabel = value => String(value).replace(/[<>"']/g, '');
   function configFieldMarkup([key, label, choices]) { return `<div class="option-group"><label for="config-${key}">${label}</label><select class="option-select config-control" id="config-${key}" data-config-key="${key}">${choices.map(choice => `<option value="${safeOptionLabel(choice)}">${safeOptionLabel(choice)}</option>`).join('')}</select></div>`; }
-  function renderConfigFields(config) { const fields = config.fields.map(configFieldMarkup).join(''); const qty = `<div class="option-group"><label for="config-quantity">Quantity</label><select class="option-select config-control" id="config-quantity" data-config-key="quantity">${config.qty.map(value => `<option value="${value}">${value >= 5000 ? `${value}+` : value}</option>`).join('')}</select></div>`; const matrix = config.matrix ? `<div class="option-group"><label>Size Breakdown (optional)</label><div class="size-matrix">${['S','M','L','XL','XXL'].map(size => `<label>${size}<input class="size-input" type="number" min="0" max="999" value="0" data-size="${size}"></label>`).join('')}</div></div>` : ''; return fields + qty + matrix; }
+  function renderConfigFields(config, productName) { const fields = config.fields.map(configFieldMarkup).join(''); const qty = `<div class="option-group"><label for="config-quantity">Quantity</label><select class="option-select config-control" id="config-quantity" data-config-key="quantity">${config.qty.map(value => `<option value="${value}">${value >= 5000 ? `${value}+` : value}</option>`).join('')}</select></div>`; const matrix = config.matrix ? `<div class="option-group"><label>Size Breakdown (optional)</label><div class="size-matrix">${['S','M','L','XL','XXL'].map(size => `<label>${size}<input class="size-input" type="number" min="0" max="999" value="0" data-size="${size}"></label>`).join('')}</div></div>` : ''; const unit = window.ProductPricing.products[productName]?.dimensions?.unit; const customDimensions = config.fields.some(([key]) => key === 'size') ? `<div class="option-group custom-size-fields" id="customSizeFields" hidden><label for="config-customWidth">Custom width (${unit || 'units'})</label><input class="option-select custom-size-control" id="config-customWidth" type="number" min="0.1" max="1000" step="0.1" inputmode="decimal"><label for="config-customHeight">Custom height (${unit || 'units'})</label><input class="option-select custom-size-control" id="config-customHeight" type="number" min="0.1" max="1000" step="0.1" inputmode="decimal"></div>` : ''; return fields + qty + matrix + customDimensions; }
   function renderDesignIntake(config) { return `<div class="custom-fields"><div class="option-group"><label for="config-design">Artwork / Design status</label><select class="option-select config-control" id="config-design" data-config-key="design"><option value="upload">Upload ready design</option><option value="designer">Need SK Graphics designer (+₹199)</option></select></div><div id="design-support-fields" hidden><label for="companyName">Company name &amp; slogan</label><input id="companyName" class="text-input" maxlength="160" placeholder="Company name and tagline"><label for="colorTheme">Preferred colour theme</label><input id="colorTheme" class="text-input" maxlength="80" placeholder="e.g. navy, white and gold"><label for="designInstructions">Additional instructions</label><textarea id="designInstructions" maxlength="2000" placeholder="Tell us about your design requirements"></textarea></div><label class="upload-zone" id="designUpload">Upload artwork (PDF, AI, PSD, PNG, JPG up to 50MB)<input type="file" id="designFile" accept=".pdf,.ai,.psd,image/png,image/jpeg,image/webp" onchange="readCustomizationFile('designFile','designFileData','designPreview')"></label><input type="hidden" id="designFileData"><div class="file-preview" id="designPreview"></div><label for="designPlacement"><strong>Design placement / side</strong><input class="text-input" id="designPlacement" maxlength="120" placeholder="Front, back, both sides, or exact location"></label><label class="upload-zone" id="extraUpload">Reference logo / sample (optional)<input type="file" id="extraFile" accept=".pdf,.ai,.psd,image/png,image/jpeg,image/webp" onchange="readCustomizationFile('extraFile','extraFileData','extraPreview')"></label><input type="hidden" id="extraFileData"><div class="file-preview" id="extraPreview"></div><label for="extraAssetPlacement"><strong>Extra photo / logo placement</strong><input class="option-select" id="extraAssetPlacement" maxlength="120" placeholder="Front, back, sleeve, or exact location"></label><label for="fontStyle"><strong>Font style</strong><select id="fontStyle" class="option-select"><option>Arial</option><option>Montserrat</option><option>Poppins</option><option>Roboto</option><option>Great Vibes</option></select></label><label for="printText" style="display:block;margin-top:14px"><strong>Print instructions</strong><textarea id="printText" maxlength="2000" placeholder="Type names, phone numbers, shop name or printing instructions..."></textarea></label></div>`; }
-  function openConfiguredProductOptions(name) { const config = PRODUCT_CONFIGS[name]; if (!config) return openProductOptions(name); selectedOption = { name, price: config.base, bundle: `${config.qty[0]} units`, config }; document.getElementById('optionsTitle').textContent = `${name} options`; document.getElementById('optionsBody').innerHTML = renderConfigFields(config) + renderDesignIntake(config) + '<p id="bulkSaving" class="bulk-saving" aria-live="polite"></p>'; document.getElementById('optionsBody').querySelector('[data-config-key="design"]')?.addEventListener('change', event => { document.getElementById('design-support-fields').hidden = event.target.value !== 'designer'; }); document.getElementById('optionsBody').querySelectorAll('.config-control').forEach(control => control.addEventListener('change', updateConfiguredOption)); updateConfiguredOption(); document.getElementById('optionsOverlay').classList.add('open'); syncOverlayScrollLock(); }
-  function readConfiguredValues() { const config = selectedOption?.config; const values = {}; config?.fields.forEach(([key]) => { values[key] = document.getElementById(`config-${key}`)?.value || ''; }); values.quantity = Number(document.getElementById('config-quantity')?.value || config?.qty[0] || 1); values.design = document.getElementById('config-design')?.value || 'upload'; values.sizeBreakdown = {}; document.querySelectorAll('[data-size]').forEach(input => { values.sizeBreakdown[input.dataset.size] = Math.max(0, Math.min(999, Number(input.value) || 0)); }); const matrixTotal = Object.values(values.sizeBreakdown).reduce((sum, value) => sum + value, 0); if (config?.matrix && matrixTotal > 0) values.quantity = matrixTotal; return values; }
-  function updateConfiguredOption() { if (!selectedOption?.config) return; const values = readConfiguredValues(); const config = selectedOption.config; const chosen = Object.values(values).join(' ').toLowerCase(); const tierQty = [...config.qty].reverse().find(value => values.quantity >= value) || config.qty[0]; let multiplier = 1; if (chosen.includes('250 gsm') || chosen.includes('museum') || chosen.includes('luxury') || chosen.includes('metallic') || chosen.includes('gift box')) multiplier += .35; if (chosen.includes('double') || chosen.includes('both') || chosen.includes('full wrap')) multiplier += .25; if (chosen.includes('designer')) multiplier += 199 / Math.max(config.base * values.quantity, 1); const areaMatch = String(values.size || '').match(/(\d+(?:\.\d+)?)x(\d+(?:\.\d+)?)/); const areaMultiplier = nameIs('Posters & Banners') && areaMatch ? Math.max(1, Number(areaMatch[1]) * Number(areaMatch[2]) / 6) : 1; const unitPrice = config.tierPrices?.[tierQty] || config.base; const total = Math.max(1, Math.round((unitPrice * values.quantity * multiplier) + (config.setupFee || 0))); selectedOption = { ...selectedOption, price: total, bundle: `${values.quantity} ${config.unitLabel || 'units'}`, configValues: values }; updateOptionsPrice(); const savings = config.tierPrices ? Math.max(0, Math.round((config.base - unitPrice) * values.quantity)) : (values.quantity >= 1000 ? Math.round(total * .25) : values.quantity >= 500 ? Math.round(total * .15) : 0); const savingNode = document.getElementById('bulkSaving'); if (savingNode) savingNode.textContent = `${config.bonus ? config.bonus + ' · ' : ''}${savings ? `Bulk discount: ₹${savings} saved` : 'Bulk discount unlocks at the next quantity tier'}`; }
+  function openConfiguredProductOptions(name) { const config = PRODUCT_CONFIGS[name]; if (!config) return openProductOptions(name); selectedOption = { name, price: config.base, bundle: `${config.qty[0]} units`, config }; document.getElementById('optionsTitle').textContent = `${name} options`; document.getElementById('optionsBody').innerHTML = renderConfigFields(config, name) + renderDesignIntake(config) + '<p id="bulkSaving" class="bulk-saving" aria-live="polite"></p>'; document.getElementById('optionsBody').querySelector('[data-config-key="design"]')?.addEventListener('change', event => { document.getElementById('design-support-fields').hidden = event.target.value !== 'designer'; }); document.getElementById('optionsBody').querySelectorAll('.config-control').forEach(control => control.addEventListener('change', updateConfiguredOption)); const sizeControl = document.getElementById('config-size'); const customSizeFields = document.getElementById('customSizeFields'); const updateCustomSizeVisibility = () => { if (customSizeFields && sizeControl) customSizeFields.hidden = !/custom/i.test(sizeControl.value); }; sizeControl?.addEventListener('change', updateCustomSizeVisibility); document.getElementById('optionsBody').querySelectorAll('.custom-size-control').forEach(control => control.addEventListener('input', updateConfiguredOption)); updateCustomSizeVisibility(); updateConfiguredOption(); document.getElementById('optionsOverlay').classList.add('open'); syncOverlayScrollLock(); }
+  function readConfiguredValues() { const config = selectedOption?.config; const values = {}; config?.fields.forEach(([key]) => { values[key] = document.getElementById(`config-${key}`)?.value || ''; }); values.quantity = Number(document.getElementById('config-quantity')?.value || config?.qty[0] || 1); values.design = document.getElementById('config-design')?.value || 'upload'; values.sizeBreakdown = {}; document.querySelectorAll('[data-size]').forEach(input => { values.sizeBreakdown[input.dataset.size] = Math.max(0, Math.min(999, Number(input.value) || 0)); }); values.customWidth = Number(document.getElementById('config-customWidth')?.value || 0); values.customHeight = Number(document.getElementById('config-customHeight')?.value || 0); const matrixTotal = Object.values(values.sizeBreakdown).reduce((sum, value) => sum + value, 0); if (config?.matrix && matrixTotal > 0) values.quantity = matrixTotal; return values; }
+  function updateConfiguredOption() { if (!selectedOption?.config) return; const values = readConfiguredValues(); const config = selectedOption.config; const pricing = window.ProductPricing.calculate(selectedOption.name, values); if (!pricing) { selectedOption = { ...selectedOption, price: null, configValues: values }; updateOptionsPrice(); const savingNode = document.getElementById('bulkSaving'); if (savingNode) savingNode.textContent = 'Enter valid custom dimensions to see the total.'; return; } selectedOption = { ...selectedOption, price: pricing.total, bundle: `${values.quantity} ${config.unitLabel || 'units'}`, configValues: values }; updateOptionsPrice(); const savings = pricing.bulkDiscount || 0; const savingNode = document.getElementById('bulkSaving'); if (savingNode) savingNode.textContent = `${config.bonus ? config.bonus + ' · ' : ''}${savings ? `Bulk and tier savings: ₹${savings}` : 'Quantity pricing is included in this total.'}`; }
   function nameIs(name) { return selectedOption?.name === name; }
   function updateOptionsPrice() {
     const needsQuote = Boolean(selectedOption?.requiresQuote);
@@ -1402,9 +1421,10 @@ function confirmProductOption() { if (!selectedOption) return;     const customi
     const confirmButton = document.getElementById('optionsConfirmButton');
     confirmButton.innerHTML = needsQuote ? '<i class="fab fa-whatsapp" aria-hidden="true"></i> Request a finish quote' : '<i class="fas fa-cart-plus" aria-hidden="true"></i> Confirm &amp; Add to Cart';
   }
-  function confirmConfiguredProductOption() { if (!selectedOption) return; const config = selectedOption.config; const values = readConfiguredValues(); const designer = values.design === 'designer'; const customization = { hasDesign: !designer, addExtraAsset: Boolean(document.getElementById('extraFileData')?.value), fontStyle: document.getElementById('fontStyle')?.value || 'Arial', printText: [document.getElementById('printText')?.value, designer ? `Company: ${document.getElementById('companyName')?.value || ''}; Theme: ${document.getElementById('colorTheme')?.value || ''}; ${document.getElementById('designInstructions')?.value || ''}` : ''].filter(Boolean).join(' ').slice(0, 2000), designFile: document.getElementById('designFileData')?.value || '', designPlacement: document.getElementById('designPlacement')?.value.trim() || '', extraAsset: document.getElementById('extraFileData')?.value || '', extraAssetPlacement: document.getElementById('extraAssetPlacement')?.value.trim() || '', options: values, tierDiscount: config.tierPrices ? Math.max(0, Math.round((config.base * values.quantity) - selectedOption.price + (config.setupFee || 0))) : 0 }; addToCart(selectedOption.name, selectedOption.price, selectedOption.finish ? `${selectedOption.bundle} · ${selectedOption.finish}` : selectedOption.bundle, customization); closeProductOptions(); }
+  function confirmConfiguredProductOption() { if (!selectedOption || !Number.isFinite(selectedOption.price)) return; const config = selectedOption.config; const values = readConfiguredValues(); const designer = values.design === 'designer'; const customization = { hasDesign: !designer, addExtraAsset: Boolean(document.getElementById('extraFileData')?.value), fontStyle: document.getElementById('fontStyle')?.value || 'Arial', printText: [document.getElementById('printText')?.value, designer ? `Company: ${document.getElementById('companyName')?.value || ''}; Theme: ${document.getElementById('colorTheme')?.value || ''}; ${document.getElementById('designInstructions')?.value || ''}` : ''].filter(Boolean).join(' ').slice(0, 2000), designFile: document.getElementById('designFileData')?.value || '', designPlacement: document.getElementById('designPlacement')?.value.trim() || '', extraAsset: document.getElementById('extraFileData')?.value || '', extraAssetPlacement: document.getElementById('extraAssetPlacement')?.value.trim() || '', options: values, tierDiscount: 0 }; addToCart(selectedOption.name, selectedOption.price, selectedOption.finish ? `${selectedOption.bundle} · ${selectedOption.finish}` : selectedOption.bundle, customization); closeProductOptions(); }
   function confirmProductOption() { if (selectedOption?.config) return confirmConfiguredProductOption(); if (!selectedOption) return; if (selectedOption.requiresQuote) { const message = `Hello SK Graphics, please quote ${selectedOption.bundle} business cards with ${selectedOption.finish} finish. Please confirm the final price and availability.`; window.open(window.SKGraphicsWhatsApp.getUrl(message), '_blank', 'noopener,noreferrer'); closeProductOptions(); return; } const customization = { hasDesign: document.getElementById('hasDesign')?.checked || false, addExtraAsset: document.getElementById('addExtraAsset')?.checked || false, fontStyle: document.getElementById('fontStyle')?.value || 'Arial', printText: document.getElementById('printText')?.value.trim() || '', designFile: document.getElementById('designFileData')?.value || '', designPlacement: document.getElementById('designPlacement')?.value.trim() || '', extraAsset: document.getElementById('extraFileData')?.value || '', extraAssetPlacement: document.getElementById('extraAssetPlacement')?.value.trim() || '' }; addToCart(selectedOption.name, selectedOption.price, selectedOption.finish ? `${selectedOption.bundle} · ${selectedOption.finish}` : selectedOption.bundle, customization); closeProductOptions(); }
   let verifiedPayment = null;
+  let pendingPayment = null;
   let paymentInProgress = false;
   let orderSubmissionInProgress = false;
   let whatsappDraftWindow = null;
@@ -1424,7 +1444,7 @@ function confirmProductOption() { if (!selectedOption) return;     const customi
     if (!items.length || items.some(item => !item.name || !Number.isInteger(Number(item.qty)) || Number(item.qty) < 1 || !Number.isFinite(Number(item.price)))) throw new Error('Your cart has incomplete item or quantity details. Please review it before checkout.');
     if (artwork.some(asset => !String(asset.placement || '').trim())) throw new Error('Add an exact placement / side label for every uploaded artwork before checkout.');
   }
-  function buildWhatsAppOrderMessage(orderId, customer, items, breakdown, paymentMethod, paymentStatus, notes) {
+  function buildWhatsAppOrderMessage(orderId, customer, items, breakdown, paymentMethod, paymentStatus, notes, paymentId = '') {
     if (!orderId) throw new Error('The order was saved without an Order ID. Please contact support before continuing.');
     const artwork = collectOrderArtwork(items);
     validateOrderForWhatsApp(customer, items, artwork);
@@ -1456,15 +1476,17 @@ function confirmProductOption() { if (!selectedOption) return;     const customi
       `Coupon discount: −₹${breakdown.couponDiscount} (${couponLines})`,
       'Delivery: FREE', `*Grand total: ₹${breakdown.total}*`,
       `Payment: ${paymentMethod} (${paymentStatus})`,
+      ...(paymentId ? [`*Razorpay payment ID:* ${paymentId}`] : []),
       `*Notes:* ${notes || 'None'}`
     ].join('\n');
   }
   let razorpayLoaderPromise = null;
   function resetPaymentState() {
     paymentInProgress = false;
-    document.querySelectorAll('#upiPaymentPanel .btn').forEach(item => { item.disabled = false; item.classList.remove('is-loading'); });
+    const hasPendingPayment = Boolean(pendingPayment);
+    document.querySelectorAll('#upiPaymentPanel .btn').forEach(item => { item.disabled = hasPendingPayment && item.id !== 'retryPaymentVerification'; item.classList.remove('is-loading'); });
     const button = document.getElementById('orderSubmitBtn');
-    if (button) button.disabled = false;
+    if (button) button.disabled = hasPendingPayment;
   }
   function loadRazorpay() {
     if (window.Razorpay) return Promise.resolve(window.Razorpay);
@@ -1472,27 +1494,143 @@ function confirmProductOption() { if (!selectedOption) return;     const customi
     razorpayLoaderPromise = new Promise((resolve, reject) => {
       const existing = document.querySelector('script[data-razorpay-checkout]');
       const script = existing || document.createElement('script');
+      let timeoutId;
+      const fail = message => {
+        clearTimeout(timeoutId);
+        script.remove();
+        razorpayLoaderPromise = null;
+        reject(new Error(message));
+      };
       script.src = 'https://checkout.razorpay.com/v1/checkout.js';
       script.async = true;
       script.dataset.razorpayCheckout = 'true';
-      script.onload = () => window.Razorpay ? resolve(window.Razorpay) : reject(new Error('Payment checkout did not load.'));
-      script.onerror = () => reject(new Error('Secure payment could not load. Check your connection and try again.'));
+      script.onload = () => {
+        clearTimeout(timeoutId);
+        if (window.Razorpay) resolve(window.Razorpay);
+        else fail('Secure checkout did not initialize. Retry or check whether a browser extension blocked it.');
+      };
+      script.onerror = () => fail('Secure checkout could not load. Check your connection or disable a blocking extension, then retry.');
+      timeoutId = setTimeout(() => fail('Secure checkout took too long to load. Retry when your connection is ready.'), 20000);
       if (!existing) document.head.appendChild(script);
     });
     return razorpayLoaderPromise;
   }
+  async function verifyStandardPayment() {
+    if (!pendingPayment || pendingPayment.verifying) return;
+    const attempt = pendingPayment;
+    attempt.verifying = true;
+    const status = document.getElementById('paymentStatus');
+    const retryButton = document.getElementById('retryPaymentVerification');
+    retryButton.hidden = false;
+    retryButton.disabled = true;
+    retryButton.textContent = 'Checking payment confirmation…';
+    status.textContent = 'Checking Razorpay payment and saved order. Do not pay again.';
+    try {
+      const response = await fetch('/api/payments/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...attempt.payment, orderRecordId: attempt.orderRecordId }) });
+      const result = await parseResponse(response);
+      if (!response.ok || !result.confirmed) throw new Error(result.message || 'Payment confirmation is still pending. Retry this check; do not pay again.');
+      verifiedPayment = { ...result, paymentStatus: 'paid', transactionId: result.paymentId, razorpayOrderId: attempt.payment.razorpay_order_id };
+      pendingPayment = null;
+      retryButton.hidden = true;
+      retryButton.disabled = false;
+      retryButton.textContent = 'Retry payment confirmation';
+      status.textContent = 'Payment captured and verified. Saving your order receipt…';
+      resetPaymentState();
+      document.getElementById('orderForm').requestSubmit();
+    } catch (error) {
+      attempt.verifying = false;
+      status.textContent = 'Payment response received, but verification is pending. Do not pay again. Retry confirmation or contact support with your Razorpay payment ID.';
+      retryButton.hidden = false;
+      retryButton.disabled = false;
+      retryButton.textContent = 'Retry payment confirmation';
+      resetPaymentState();
+    }
+  }
+  document.getElementById('retryPaymentVerification').addEventListener('click', verifyStandardPayment);
   function getCartSubtotal() { return cart.reduce((sum, item) => sum + item.price * item.qty, 0); }
- function getCheckoutBreakdown() { const subtotal=getCartSubtotal(); const tierDiscount=cart.reduce((sum,item)=>sum+Math.max(0,Number(item.customization?.tierDiscount||0)),0); const coupons=couponApplied?.coupons||[]; const couponDiscount=coupons.reduce((sum,coupon)=>sum+Math.max(0,Number(coupon.discountAmount||0)),0); return {subtotal,tierDiscount,coupons,couponDiscount,total:Math.max(0,subtotal-tierDiscount-couponDiscount)}; }
+ function getCheckoutBreakdown() { const subtotal=getCartSubtotal(); const tierDiscount=0; const coupons=couponApplied?.coupons||[]; const couponDiscount=coupons.reduce((sum,coupon)=>sum+Math.max(0,Number(coupon.discountAmount||0)),0); return {subtotal,tierDiscount,coupons,couponDiscount,total:Math.max(0,subtotal-couponDiscount)}; }
+ function clearCouponForPhoneChange() { couponApplied=null; document.querySelectorAll('.coupon-row input,.coupon-next-row input').forEach(input=>{input.readOnly=false;input.value=''}); document.querySelectorAll('.coupon-row button,.coupon-next-row button').forEach(button=>{button.disabled=false;button.textContent='Submit'}); document.querySelectorAll('.coupon-applied-chip').forEach(chip=>chip.remove()); document.getElementById('nextCouponInput').replaceChildren(); const message=document.getElementById('couponMessage'); message.textContent='Mobile number changed. Reapply your coupon for this number.'; message.className='coupon-message'; updateCheckoutTotals(); orderToken=createOrderToken(); }
+ document.getElementById('custPhone').addEventListener('input',()=>{const digits=document.getElementById('custPhone').value.replace(/\D/g,'').slice(-10);if(couponApplied?.phoneDigits&&digits!==couponApplied.phoneDigits)clearCouponForPhoneChange()});
+ ['custName','custPhone','custAddress','custNotes'].forEach(id=>document.getElementById(id).addEventListener('input',rotateCheckoutIntent));
  function getCartTotal() { return getCheckoutBreakdown().total; }
  function updateCheckoutTotals() { const breakdown=getCheckoutBreakdown(); document.getElementById('checkoutSubtotal')?.replaceChildren(document.createTextNode(`₹${breakdown.subtotal}`)); document.getElementById('checkoutTierDiscount')?.replaceChildren(document.createTextNode(`−₹${breakdown.tierDiscount}`)); document.getElementById('bulkDiscountRow').hidden=breakdown.tierDiscount<=0; document.getElementById('couponBreakdown').innerHTML=breakdown.coupons.map(coupon=>`<div class="billing-line"><span>Coupon applied: ${escapeHtml(coupon.code)}</span><strong>−₹${Number(coupon.discountAmount)}</strong></div>`).join(''); document.getElementById('checkoutTotal')?.replaceChildren(document.createTextNode(`₹${breakdown.total}`)); }
- async function applyCoupon(inputId='couponCode') { const input=document.getElementById(inputId); const code=input?.value.trim().toUpperCase(); const message=document.getElementById('couponMessage'); const button=input?.parentElement.querySelector('button'); if (!code) { message.textContent='Enter a coupon code first.'; message.className='coupon-message error'; input?.focus(); return; } if ((couponApplied?.codes||[]).includes(code)) { message.textContent='Invalid or Already Used Coupon'; message.className='coupon-message error'; return; } if ((couponApplied?.codes||[]).length>=2) return; button.disabled=true; try { const remaining=Math.max(0,getCartSubtotal()-getCheckoutBreakdown().tierDiscount-(couponApplied?.discountAmount||0)); const response=await fetch('/api/coupons/validate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,subtotal:remaining,reservationId:orderToken})}); const result=await parseResponse(response); if (!response.ok) throw new Error(result.message||'Invalid or Already Used Coupon'); const applied=result.coupons[0]; couponApplied=couponApplied||{codes:[],coupons:[],discountAmount:0}; couponApplied.codes.push(applied.code); couponApplied.coupons.push(applied); couponApplied.discountAmount+=Number(applied.discountAmount); input.readOnly=true; button.textContent='Applied'; button.disabled=true; const chip=document.createElement('div'); chip.className='coupon-applied-chip'; chip.textContent=`Discount applied: −₹${applied.discountAmount}`; input.parentElement.insertAdjacentElement('afterend',chip); message.textContent=''; message.className='coupon-message'; if (couponApplied.codes.length===1) { document.getElementById('nextCouponInput').innerHTML='<div class="coupon-next-row"><input id="couponCode2" type="text" maxlength="40" autocomplete="off" placeholder="Second coupon (optional)" aria-label="Second coupon code"><button type="button" class="btn btn-outline" onclick="applyCoupon(\'couponCode2\')">Submit</button></div>'; } else { document.getElementById('nextCouponInput').replaceChildren(); } updateCheckoutTotals(); } catch(error) { if (button) button.disabled=false; message.textContent='Invalid or Already Used Coupon'; message.className='coupon-message error'; } finally { if (button && !input.readOnly) button.disabled=false; } }
+ async function applyCoupon(inputId='couponCode') { const input=document.getElementById(inputId); const code=input?.value.trim().toUpperCase(); const phone=document.getElementById('custPhone').value.trim(); const phoneDigits=phone.replace(/\D/g,''); const message=document.getElementById('couponMessage'); const button=input?.parentElement.querySelector('button'); if (phoneDigits.length < 10 || phoneDigits.length > 15) { message.textContent='Enter your valid mobile number before applying a coupon.'; message.className='coupon-message error'; document.getElementById('custPhone').focus(); return; } if (!code) { message.textContent='Enter a coupon code first.'; message.className='coupon-message error'; input?.focus(); return; } if ((couponApplied?.codes||[]).includes(code)) { message.textContent='Invalid or Already Used Coupon'; message.className='coupon-message error'; return; } if ((couponApplied?.codes||[]).length>=2) return; button.disabled=true; try { const remaining=Math.max(0,getCartSubtotal()-getCheckoutBreakdown().tierDiscount-(couponApplied?.discountAmount||0)); const response=await fetch('/api/coupons/validate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({code,subtotal:remaining,reservationId:couponReservationToken,phone:document.getElementById('custPhone').value.trim()})}); const result=await parseResponse(response); if (!response.ok) throw new Error(result.message||'Invalid or Already Used Coupon'); const applied=result.coupons[0]; couponApplied=couponApplied||{codes:[],coupons:[],discountAmount:0,phoneDigits:document.getElementById('custPhone').value.replace(/\D/g,'').slice(-10)}; couponApplied.codes.push(applied.code); couponApplied.coupons.push(applied); couponApplied.discountAmount+=Number(applied.discountAmount); orderToken=createOrderToken(); input.readOnly=true; button.textContent='Applied'; button.disabled=true; const chip=document.createElement('div'); chip.className='coupon-applied-chip'; chip.textContent=`Discount applied: −₹${applied.discountAmount}`; input.parentElement.insertAdjacentElement('afterend',chip); message.textContent=''; message.className='coupon-message'; if (couponApplied.codes.length===1) { document.getElementById('nextCouponInput').innerHTML='<div class="coupon-next-row"><input id="couponCode2" type="text" maxlength="40" autocomplete="off" placeholder="Second coupon (optional)" aria-label="Second coupon code"><button type="button" class="btn btn-outline" onclick="applyCoupon(\'couponCode2\')">Submit</button></div>'; } else { document.getElementById('nextCouponInput').replaceChildren(); } updateCheckoutTotals(); } catch(error) { if (button) button.disabled=false; message.textContent=error.message || 'Invalid or Already Used Coupon'; message.className='coupon-message error'; } finally { if (button && !input.readOnly) button.disabled=false; } }
   function updatePaymentPanel() { const isOnline = document.getElementById('paymentMethod').value !== 'COD'; document.getElementById('upiPaymentPanel').hidden = !isOnline; if (!isOnline) { verifiedPayment = null; resetPaymentState(); } }
   function updateFirstOrderBadge() {
     const badge = document.getElementById('firstOrderBadge');
     if (!badge) return;
     try { badge.hidden = localStorage.getItem('sk_graphics_order_completed') === 'true'; } catch (_) { badge.hidden = false; }
   }
-  async function startRazorpayPayment(preferredMethod = 'upi') { if (paymentInProgress) return; if (!cart.length) return alert('Add a product before starting payment.'); paymentInProgress = true; const buttons = [...document.querySelectorAll('#upiPaymentPanel .btn')]; buttons.forEach(button => { button.disabled = true; button.classList.add('is-loading'); }); const button = document.getElementById('orderSubmitBtn'); button.disabled = true; try { await loadRazorpay(); const response = await fetch('/api/create-order', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify({ amount: Math.round(getCartTotal() * 100), bulkDiscount:getCheckoutBreakdown().tierDiscount, claimToken:orderToken, items: cart.map(item => ({ name:item.name, price:item.price, qty:item.qty })), couponCodes: couponApplied?.codes || [], idempotencyKey: orderToken }) }); const order = await parseResponse(response); if (!response.ok) throw new Error(order.message || 'Unable to start payment'); const razorpay = new Razorpay({ key: order.keyId, amount: order.amount, currency: order.currency, name:'SK Graphics', description:'SK Graphics order', order_id:order.orderId, config: preferredMethod === 'qr' ? { display: { blocks: { upi: { name: 'Scan QR with any UPI app', instruments: [{ method: 'upi' }] } }, sequence: ['block.upi'], preferences: { show_default_blocks: false } } } : undefined, handler: async function (payment) { try { const verified = await fetch('/api/payments/verify', { method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(payment) }); const result = await parseResponse(verified); if (!verified.ok || !result.confirmed) throw new Error(result.message || 'Payment verification failed'); verifiedPayment = { paymentStatus:'paid', transactionId:payment.razorpay_payment_id, razorpayOrderId:payment.razorpay_order_id }; resetPaymentState(); document.getElementById('orderForm').requestSubmit(); } catch (error) { paymentInProgress=false; buttons.forEach(item => { item.disabled=false; item.classList.remove('is-loading'); }); button.disabled=false; alert(error.message || 'Payment verification failed.'); } }, modal:{ ondismiss:()=>{ paymentInProgress=false; buttons.forEach(item => { item.disabled=false; item.classList.remove('is-loading'); }); button.disabled=false; } }, prefill:{ name:document.getElementById('custName').value, contact:document.getElementById('custPhone').value } }); razorpay.open(); } catch (error) { paymentInProgress=false; buttons.forEach(item => { item.disabled=false; item.classList.remove('is-loading'); }); button.disabled=false; alert(error.message || 'Payment could not be started.'); } }
+  async function startRazorpayPayment(preferredMethod = 'upi') {
+    if (paymentInProgress) return;
+    if (pendingPayment) { document.getElementById('paymentStatus').textContent = 'Payment confirmation is pending. Retry confirmation; do not pay again.'; return; }
+    if (!cart.length) return alert('Add a product before starting payment.');
+    const customer = {
+      name: document.getElementById('custName').value.trim(),
+      phone: document.getElementById('custPhone').value.trim(),
+      address: document.getElementById('custAddress').value.trim()
+    };
+    if (!customer.name || customer.phone.replace(/\D/g, '').length < 10 || !customer.address) {
+      document.getElementById('paymentStatus').textContent = 'Enter your name, a valid mobile number, and delivery address before paying.';
+      return;
+    }
+    paymentInProgress = true;
+    const buttons = [...document.querySelectorAll('#upiPaymentPanel .btn')];
+    buttons.forEach(item => { item.disabled = true; item.classList.add('is-loading'); });
+    const submitButton = document.getElementById('orderSubmitBtn');
+    submitButton.disabled = true;
+    const paymentStatus = document.getElementById('paymentStatus');
+    paymentStatus.textContent = 'Creating a secure order with Razorpay…';
+    try {
+      if (!whatsappDraftWindow) whatsappDraftWindow = window.SKGraphicsWhatsApp.openDraftWindow();
+      const request = {
+        amount: Math.round(getCartTotal() * 100),
+        claimToken: couponReservationToken,
+        idempotencyKey: orderToken,
+        customer,
+        notes: document.getElementById('custNotes').value.trim(),
+        items: cart.map(item => ({ name: item.name, price: item.price, qty: item.qty, customization: item.customization || {} })),
+        couponCodes: couponApplied?.codes || []
+      };
+      const response = await fetch('/api/create-order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(request) });
+      const order = await parseResponse(response);
+      if (!response.ok || !order.ok || !order.orderRecordId) throw new Error(order.message || `Order preparation failed (${response.status}).`);
+      const Razorpay = await loadRazorpay();
+      const checkout = new Razorpay({
+        key: order.keyId,
+        amount: order.amount,
+        currency: order.currency,
+        name: 'SK Graphics',
+        description: 'SK Graphics order',
+        order_id: order.orderId,
+        config: preferredMethod === 'qr' ? { display: { hide: [{ method: 'upi', flows: ['collect'] }] } } : undefined,
+        prefill: { name: customer.name, contact: customer.phone },
+        handler: async payment => {
+          pendingPayment = { payment, orderRecordId: order.orderRecordId, verifying: false };
+          await verifyStandardPayment();
+        },
+        modal: { ondismiss: () => {
+          if (!pendingPayment) paymentStatus.textContent = 'Checkout closed. If you completed a payment, retry confirmation before paying again.';
+          resetPaymentState();
+          if (!pendingPayment && whatsappDraftWindow && !whatsappDraftWindow.closed) whatsappDraftWindow.close();
+          if (!pendingPayment) whatsappDraftWindow = null;
+        } }
+      });
+      checkout.on('payment.failed', () => {
+        paymentStatus.textContent = 'Payment was not completed. You can retry securely with the same order.';
+        resetPaymentState();
+        if (whatsappDraftWindow && !whatsappDraftWindow.closed) whatsappDraftWindow.close();
+        whatsappDraftWindow = null;
+      });
+      paymentStatus.textContent = preferredMethod === 'qr' ? 'Razorpay is opening its UPI QR on desktop, or available UPI apps on mobile…' : 'Razorpay secure checkout is opening…';
+      checkout.open();
+    } catch (error) {
+      paymentStatus.textContent = error.message || 'Payment could not start. Check your connection and retry; no payment was taken.';
+      resetPaymentState();
+      if (!pendingPayment && whatsappDraftWindow && !whatsappDraftWindow.closed) whatsappDraftWindow.close();
+      if (!pendingPayment) whatsappDraftWindow = null;
+    }
+  }
   function launchUPIPayment() { startRazorpayPayment(); }
   function showUPIQR() {
     if (!cart.length) return alert('Add a product before opening the payment QR.');
@@ -1500,38 +1638,47 @@ function confirmProductOption() { if (!selectedOption) return;     const customi
   }
   function closeUPIQR() { document.getElementById('qrOverlay').classList.remove('open'); }
   function closeSuccessModal() { document.getElementById('successOverlay').classList.remove('open'); document.getElementById('successOverlay').setAttribute('aria-hidden','true'); syncOverlayScrollLock(); }
-  function showSuccessModal(orderId, total, paymentMethod, items) { const overlay=document.getElementById('successOverlay'); const breakdown=getCheckoutBreakdown(); document.getElementById('successOrderId').textContent=`Order ID: ${orderId}`; document.getElementById('successSummary').textContent=`${items.map(item=>`${item.name} × ${item.qty}`).join('\n')}\n\nItem total: ₹${breakdown.subtotal}\nBulk discount: −₹${breakdown.tierDiscount}\nCoupon discount: −₹${breakdown.couponDiscount}\nDelivery: FREE\nGrand total: ₹${total}\nPayment: ${paymentMethod}`; document.getElementById('successWhatsApp').onclick=()=>{ if (latestWhatsAppOrderMessage) window.SKGraphicsWhatsApp.open(latestWhatsAppOrderMessage, null); }; overlay.classList.add('open'); overlay.setAttribute('aria-hidden','false'); syncOverlayScrollLock(); }
+  function showSuccessModal(orderId, total, paymentMethod, items, paymentId = '') { const overlay=document.getElementById('successOverlay'); const breakdown=getCheckoutBreakdown(); document.getElementById('successOrderId').textContent=`Order ID: ${orderId}`; document.getElementById('successSummary').textContent=`${items.map(item=>`${item.name} × ${item.qty}`).join('\n')}\n\nItem total: ₹${breakdown.subtotal}\nBulk discount: −₹${breakdown.tierDiscount}\nCoupon discount: −₹${breakdown.couponDiscount}\nDelivery: FREE\nGrand total: ₹${total}\nPayment: ${paymentMethod}${paymentId ? `\nPayment ID: ${paymentId}\nStatus: Paid and verified` : '\nStatus: Cash on delivery'}`; document.getElementById('successWhatsApp').onclick=()=>{ if (latestWhatsAppOrderMessage) window.SKGraphicsWhatsApp.open(latestWhatsAppOrderMessage, null); }; overlay.classList.add('open'); overlay.setAttribute('aria-hidden','false'); syncOverlayScrollLock(); }
   async function submitOrder(e) {
     e.preventDefault();
     const name = document.getElementById('custName').value.trim();
     const phone = document.getElementById('custPhone').value.trim();
     const address = document.getElementById('custAddress').value.trim();
     const notes = document.getElementById('custNotes').value.trim();
-    const paymentMethod = document.getElementById('paymentMethod').value;
+    const selectedMethod = document.getElementById('paymentMethod').value;
     const total = getCartTotal();
     const customer = { name, phone, address };
     const artwork = collectOrderArtwork(cart);
     if (!cart.length || !name || !phone || !address) return alert('Please complete your order details and add a product.');
     try { validateOrderForWhatsApp(customer, cart, artwork); } catch (error) { return alert(error.message); }
-    if (!whatsappDraftWindow) whatsappDraftWindow = window.SKGraphicsWhatsApp.openDraftWindow();
-    if (paymentMethod !== 'COD' && !verifiedPayment) { await startRazorpayPayment(paymentMethod === 'Netbanking' ? 'netbanking' : 'upi'); return; }
+    if (pendingPayment) { document.getElementById('paymentStatus').textContent = 'Payment confirmation is pending. Retry verification; do not pay again.'; return; }
+    if (selectedMethod !== 'COD' && !verifiedPayment) { await startRazorpayPayment(selectedMethod === 'Netbanking' ? 'netbanking' : 'upi'); return; }
     if (orderSubmissionInProgress) return;
     orderSubmissionInProgress = true;
     let location = null;
-    if (navigator.geolocation) { try { const position = await new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 5000 })); location = { latitude: position.coords.latitude, longitude: position.coords.longitude }; } catch (_) { console.warn('Location permission unavailable; saving address only.'); } }
-    const button = document.getElementById('orderSubmitBtn'); button.disabled = true; button.textContent = 'Saving order...';
+    if (!verifiedPayment && navigator.geolocation) { try { const position = await new Promise((resolve, reject) => navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 5000 })); location = { latitude: position.coords.latitude, longitude: position.coords.longitude }; } catch (_) { console.warn('Location permission unavailable; saving address only.'); } }
+    const button = document.getElementById('orderSubmitBtn'); button.disabled = true; button.textContent = verifiedPayment ? 'Saving verified order…' : 'Saving order…';
     try {
-      const response = await fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ customer: { name, phone, address, location }, items: cart, subtotal: getCartSubtotal(), bulkDiscount:getCheckoutBreakdown().tierDiscount, claimToken:orderToken, total, couponCodes: couponApplied?.codes || [], couponApplied: couponApplied || undefined, notes: `${notes}${notes ? ' | ' : ''}Payment: ${paymentMethod}`, paymentMethod, paymentStatus: verifiedPayment?.paymentStatus || (paymentMethod === 'COD' ? 'cod' : 'pending'), transactionId: verifiedPayment?.transactionId || '', razorpayOrderId: verifiedPayment?.razorpayOrderId || '', deliveryFee: 0, idempotencyKey: orderToken }) });
-      const result = await parseResponse(response); if (!response.ok) throw new Error(result.message || 'Could not save order');
+      let result;
+      if (verifiedPayment) {
+        result = { orderId: verifiedPayment.orderId };
+        if (!result.orderId) throw new Error('Payment is verified but its order ID is missing. Contact support with your payment ID.');
+      } else {
+        const response = await fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ customer: { name, phone, address, location }, items: cart, subtotal: getCartSubtotal(), bulkDiscount: 0, claimToken: couponReservationToken, total, couponCodes: couponApplied?.codes || [], couponApplied: couponApplied || undefined, notes, paymentMethod: 'COD', deliveryFee: 0, idempotencyKey: orderToken }) });
+        result = await parseResponse(response);
+        if (!response.ok || !result.orderId) throw new Error(result.message || 'Could not save order. Please try again.');
+      }
       const breakdown = getCheckoutBreakdown();
-      const message = buildWhatsAppOrderMessage(result.orderId, customer, cart, breakdown, paymentMethod, verifiedPayment?.paymentStatus || (paymentMethod === 'COD' ? 'cod' : 'pending'), notes);
+      const finalPaymentMethod = verifiedPayment ? `Razorpay (${selectedMethod})` : 'Cash on Delivery';
+      const finalPaymentStatus = verifiedPayment ? 'paid and verified' : 'cod';
+      const message = buildWhatsAppOrderMessage(result.orderId, customer, cart, breakdown, finalPaymentMethod, finalPaymentStatus, notes, verifiedPayment?.paymentId || '');
       latestWhatsAppOrderMessage = message;
-      showSuccessModal(result.orderId, total, paymentMethod, cart);
+      showSuccessModal(result.orderId, total, finalPaymentMethod, cart, verifiedPayment?.paymentId || '');
       window.SKGraphicsWhatsApp.open(message, whatsappDraftWindow);
       whatsappDraftWindow = null;
-      cart = []; couponApplied = null; verifiedPayment = null; orderToken = createOrderToken(); try { localStorage.setItem('sk_graphics_order_completed', 'true'); } catch (_) {} updateCartUI(); closeOrderModal(); document.getElementById('orderForm').reset(); updatePaymentPanel(); updateFirstOrderBadge();
-    } catch (error) { if (whatsappDraftWindow && !whatsappDraftWindow.closed) whatsappDraftWindow.close(); whatsappDraftWindow = null; alert(error.message || 'Could not save order. Please try again.'); }
-    finally { orderSubmissionInProgress = false; button.disabled = false; button.textContent = 'Submit Order'; }
+      cart = []; couponApplied = null; verifiedPayment = null; pendingPayment = null; orderToken = createOrderToken(); couponReservationToken = orderToken; try { localStorage.setItem('sk_graphics_order_completed', 'true'); } catch (_) {} updateCartUI(); closeOrderModal(); document.getElementById('orderForm').reset(); updatePaymentPanel(); updateFirstOrderBadge();
+    } catch (error) { if (!pendingPayment && whatsappDraftWindow && !whatsappDraftWindow.closed) whatsappDraftWindow.close(); if (!pendingPayment) whatsappDraftWindow = null; alert(error.message || 'Could not save order. Please try again.'); }
+    finally { orderSubmissionInProgress = false; button.disabled = Boolean(pendingPayment); button.textContent = 'Submit Order'; }
   }
 
   initProductSearch();
