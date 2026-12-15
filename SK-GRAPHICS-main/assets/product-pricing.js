@@ -31,7 +31,7 @@
         height = Number(match[2]);
       }
     }
-    if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) {
+    if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0 || width > 1000 || height > 1000) {
       return customSize ? null : 1;
     }
     return Math.max(1, (width * height) / dimensions.referenceArea);
