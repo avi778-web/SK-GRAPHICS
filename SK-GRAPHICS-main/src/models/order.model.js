@@ -45,6 +45,7 @@ const orderSchema = new mongoose.Schema(
       name: { type: String, required: true, trim: true, maxlength: 120 },
       phone: { type: String, required: true, trim: true, maxlength: 30 },
       address: { type: String, required: true, trim: true, maxlength: 500 },
+      email: { type: String, trim: true, lowercase: true, maxlength: 254 },
       organizationName: { type: String, trim: true, maxlength: 160 },
       location: {
         latitude: { type: Number, min: -90, max: 90 },
@@ -56,6 +57,7 @@ const orderSchema = new mongoose.Schema(
       itemTotal: { type: Number, required: true, min: 0 },
       bulkDiscount: { type: Number, required: true, min: 0, default: 0 },
       couponDiscount: { type: Number, required: true, min: 0, default: 0 },
+      taxAmount: { type: Number, min: 0, default: 0 },
       deliveryCharge: { type: Number, required: true, min: 0, default: 0 },
       finalTotal: { type: Number, required: true, min: 0 }
     },
