@@ -18,6 +18,17 @@ test("business card finish fees scale by printed quantity", () => {
   assert.equal(printFinishPricing.calculateBusinessCardPackage("50 single-sided cards", "custom"), null);
 });
 
+test("ID card pricing recalculates for arbitrary valid quantities", () => {
+  for (const quantity of [10, 11, 15, 20]) {
+    assert.equal(printFinishPricing.calculateIdCard(quantity, "gold-foil").total, quantity * 77);
+  }
+});
+
+test("custom T-shirt base price is ₹399 and stays consistent with the catalog", () => {
+  assert.equal(getCanonicalPackagePrice({ name: "Custom T-Shirts — 1 units", price: 399, qty: 1, customization: { options: { quantity: 1 } } }), 399);
+  assert.equal(getCanonicalPackagePrice({ name: "Custom T-Shirts — 1 units", price: 299, qty: 1, customization: { options: { quantity: 1 } } }), 399);
+});
+
 test("server totals reject client prices that differ from the catalog", () => {
   const item = { name: "Brochures — 100 units", price: 400, qty: 1, customization: { options: { quantity: 100 } } };
   assert.equal(getCanonicalPackagePrice(item), 400);

@@ -8,7 +8,7 @@
     "Posters & Banners": { base: 35, qty: [1, 2, 5, 10, 50], dimensions: { unit: "ft", referenceArea: 6 } },
     "Custom Mugs": { base: 199, qty: [1, 10, 50, 100, 500] },
     "Stickers & Labels": { base: 1.49, qty: [100, 500, 1000, 5000], dimensions: { unit: "in", referenceArea: 4 } },
-    "Custom T-Shirts": { base: 299, qty: [5, 10, 25, 50, 100, 500] },
+    "Custom T-Shirts": { base: 399, qty: [1, 5, 10, 25, 50, 100, 500] },
     "Roll-Up Banners": { base: 1299, qty: [1, 2, 5, 10], dimensions: { unit: "ft", referenceArea: 12 } },
     "Diaries & Notebooks": { base: 299, qty: [25, 50, 100, 500] },
     "Presentation Folders": { base: 349, qty: [100, 250, 500, 1000] },
@@ -50,7 +50,7 @@
       .join(" ")
       .toLowerCase();
     let optionMultiplier = 1;
-    if (/250 gsm|museum|luxury|metallic|gift box/.test(selectedText)) optionMultiplier += 0.35;
+    if (/250 gsm|museum|luxury|metallic|gift box|premium|oversized|hoodie|embroidery|foil|velvet|gallery|magnetic|wooden|custom die|travel/.test(selectedText)) optionMultiplier += 0.35;
     if (/double|both|full wrap/.test(selectedText)) optionMultiplier += 0.25;
     const designFee = values.design === "designer" ? 199 : 0;
     const tierQuantity = [...config.qty].reverse().find((value) => quantity >= value) || config.qty[0];

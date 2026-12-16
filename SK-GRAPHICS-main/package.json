@@ -6,7 +6,7 @@
     "scripts":  {
                     "dev":  "node server.js",
                     "build:assets":  "esbuild src/blob-client-entry.js --bundle --format=esm --platform=browser --target=es2020 --outfile=assets/blob-client.js --minify",
-                    "test":  "node --check server.js \u0026\u0026 node --check src/app.js",
+                    "test": "node --check server.js \u0026\u0026 node --check src/app.js \u0026\u0026 node --test src/*.test.js",
                     "start":  "node server.js"
                 },
     "keywords":  [

@@ -117,7 +117,7 @@
   <dialog class="finish-dialog" id="finishDialog" aria-labelledby="finishDialogTitle">
     <header class="finish-dialog-header"><div><p class="eyebrow">Customize your order</p><h2 id="finishDialogTitle">Choose your card finish</h2><p>Select a finish to see the available price path.</p></div><button class="finish-dialog-close" id="closeFinishDialog" type="button" aria-label="Close customization">×</button></header>
     <div class="finish-options" id="finishOptions" role="radiogroup" aria-labelledby="finishOptionsLabel"><span class="sr-only" id="finishOptionsLabel">Card finish options</span>
-      <label class="finish-option selected"><input type="radio" name="cardFinish" value="standard" checked><span class="finish-option-copy"><strong>Standard</strong><small>Classic print finish, included at ₹70 per set.</small></span></label>
+      <label class="finish-option"><input type="radio" name="cardFinish" value="standard"><span class="finish-option-copy"><strong>Standard</strong><small>Classic print finish, included at ₹70 per set.</small></span></label>
       <label class="finish-option"><input type="radio" name="cardFinish" value="uv-spot"><span class="finish-option-copy"><strong>UV Spot · ₹74 per set</strong><small>Gloss highlights on selected areas · ₹4 finish add-on per set.</small></span></label>
       <label class="finish-option"><input type="radio" name="cardFinish" value="gold-foil"><span class="finish-option-copy"><strong>Gold Foil · ₹77 per set</strong><small>Metallic gold accents · ₹7 finish add-on per set.</small></span></label>
       <label class="finish-option"><input type="radio" name="cardFinish" value="silver-foil"><span class="finish-option-copy"><strong>Silver Foil · ₹77 per set</strong><small>Metallic silver accents · ₹7 finish add-on per set.</small></span></label>
@@ -126,7 +126,7 @@
     </div>
     <p class="finish-description" id="finishDescription" aria-live="polite">Standard finish is available for instant checkout at ₹70 per set.</p>
     <div class="finish-price" aria-live="polite"><span>Price for <span id="finishQuantity">10</span> sets</span><strong id="finishPrice">₹700</strong></div>
-    <div class="finish-dialog-actions"><button class="primary-button" id="finishContinue" type="button">Continue with Standard</button><a class="primary-button whatsapp-link" id="finishQuoteAction" href="https://wa.me/918447459316" target="_blank" rel="noopener noreferrer" hidden>Get a WhatsApp quote</a></div>
+    <div class="finish-dialog-actions"><button class="primary-button" id="finishContinue" type="button" hidden>Choose a finish to continue</button><a class="primary-button whatsapp-link" id="finishQuoteAction" href="https://wa.me/918447459316" target="_blank" rel="noopener noreferrer" hidden>Get a WhatsApp quote</a></div>
   </dialog>
 
   <footer class="site-footer"><div class="shell footer-inner"><span>© 2026 SK Graphics · Custom printing &amp; branding</span><span><a href="/">Back to shop</a> · <a href="mailto:shubhprinters88@gmail.com">Email support</a></span></div></footer>
@@ -160,6 +160,7 @@
           : `${finish.description} ${finish.surchargePerSet ? `Adds ₹${finish.surchargePerSet} per set` : 'Included'}.`
       }]));
       let selectedFinish = 'standard';
+      let finishHasBeenChosen = false;
       const quantityInput = document.getElementById('quantity');
       const summaryQuantity = document.getElementById('summaryQuantity');
       const summaryItems = document.getElementById('summaryItems');
@@ -207,10 +208,10 @@
         document.getElementById('finishQuantity').textContent = quantity.toLocaleString('en-IN');
         document.getElementById('finishPrice').textContent = hasInstantPrice ? `${money(finish.unitPrice)} per set · ${money(total)} total` : 'Final price confirmed by our team';
         document.getElementById('finishDescription').textContent = finish.description;
-        document.querySelectorAll('.finish-option').forEach(option => option.classList.toggle('selected', option.querySelector('input')?.value === selectedFinish));
+        document.querySelectorAll('.finish-option').forEach(option => option.classList.toggle('selected', finishHasBeenChosen && option.querySelector('input')?.value === selectedFinish));
         const continueButton = document.getElementById('finishContinue');
-        continueButton.hidden = !hasInstantPrice;
-        continueButton.textContent = `Continue with ${finish.label}`;
+        continueButton.hidden = !hasInstantPrice || !finishHasBeenChosen;
+        continueButton.textContent = finishHasBeenChosen ? `Continue with ${finish.label}` : 'Choose a finish to continue';
         finishQuoteAction.hidden = hasInstantPrice;
         finishQuoteAction.href = getFinishQuoteUrl();
         finishQuoteButton.hidden = hasInstantPrice;
@@ -231,7 +232,7 @@
         }
         document.getElementById('openCustomization').focus();
       });
-      document.querySelectorAll('input[name="cardFinish"]').forEach(input => input.addEventListener('change', () => { selectedFinish = input.value; updateFinishPricing(); }));
+      document.querySelectorAll('input[name="cardFinish"]').forEach(input => input.addEventListener('change', () => { selectedFinish = input.value; finishHasBeenChosen = true; updateFinishPricing(); }));
       document.getElementById('finishContinue').addEventListener('click', () => {
         const customOrder = document.getElementById('custom-order');
         customOrder.hidden = false;
@@ -240,7 +241,10 @@
         customOrder.scrollIntoView({ behavior: 'smooth' });
       });
       finishQuoteAction.addEventListener('click', () => finishDialog.close());
-      quantityInput.addEventListener('input', () => setQuantity(quantityInput.value));
+      quantityInput.addEventListener('input', () => {
+        const value = Number(quantityInput.value);
+        if (Number.isInteger(value) && value >= minimumQuantity && value <= maximumQuantity) setQuantity(value);
+      });
       quantityInput.addEventListener('change', () => setQuantity(quantityInput.value));
       document.getElementById('quantityDown').addEventListener('click', () => setQuantity(Number(quantityInput.value) - 1));
       document.getElementById('quantityUp').addEventListener('click', () => setQuantity(Number(quantityInput.value) + 1));
@@ -262,12 +266,21 @@
       const bulkFileLimit = 10;
       const bulkTotalSizeLimit = 100 * 1024 * 1024;
       let bulkUploadInProgress = false;
+      function getArtworkUploadErrorMessage(error) {
+        const message = String(error?.message || '');
+        if (/private access on a public store|public store.*private/i.test(message)) return 'This Blob store is public, but artwork uploads require private storage. Connect a private Blob store to continue.';
+        if (error?.name === 'AbortError' || error?.name === 'TimeoutError') return 'Artwork upload timed out. Check your connection and try again.';
+        return message || 'Upload failed. Please try again.';
+      }
       async function uploadPrivateFile(file, category, onProgress) {
         const extension = file.name.split('.').pop().toLowerCase();
         const contentType = extensionTypes[extension];
         if (!contentType || !allowedExtensions[category]?.has(extension)) throw new Error('Use supported artwork, or choose images or one ZIP for staff files.');
         const maxFileSize = category === 'student-data' && extension === 'zip' ? 50 * 1024 * 1024 : 10 * 1024 * 1024;
         if (!file.size || file.size > maxFileSize) throw new Error(extension === 'zip' ? 'ZIP files must be 50 MB or smaller.' : 'Each image or artwork file must be 10 MB or smaller.');
+        const configResponse = await fetch('/api/uploads/config', { cache: 'no-store' });
+        const config = await parseResponse(configResponse);
+        if (!configResponse.ok || !config.ok || !config.directUpload) throw new Error(config.message || 'Private artwork storage is not ready. Please contact SK Graphics.');
         const pathname = `id-card-lanyard/${category}/${createUploadId()}.${extension}`;
         const blob = await upload(pathname, file, {
           access: 'private',
@@ -275,6 +288,7 @@
           clientPayload: JSON.stringify({ category }),
           contentType,
           multipart: file.size > 5 * 1024 * 1024,
+          abortSignal: AbortSignal.timeout(60000),
           onUploadProgress: progress => onProgress?.(progress)
         });
         const signResponse = await fetch('/api/id-card/sign-upload', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pathname: blob.pathname, category }) });
@@ -342,7 +356,7 @@
           statusNode.className = 'upload-status ready';
           removeButton.hidden = false;
         } catch (error) {
-          statusNode.textContent = error.message || 'Upload failed. Please try again.';
+          statusNode.textContent = getArtworkUploadErrorMessage(error);
           statusNode.className = 'upload-status error';
           inputNode.value = '';
         }
@@ -579,7 +593,7 @@
             })
           });
           const order = await parseResponse(response);
-          if (!response.ok || !order.ok) throw new Error(order.message || 'Unable to start checkout. Please try again.');
+          if (!response.ok || !order.ok) throw new Error(order.message || 'Secure checkout could not be prepared. Please retry.');
           const Razorpay = await loadRazorpay();
           const checkout = new Razorpay({
             key: order.keyId,
@@ -600,7 +614,7 @@
           checkout.on('payment.failed', () => { formStatus.textContent = 'Payment was not completed. Your order can be retried securely.'; setPaymentState(false); if (whatsappDraftWindow && !whatsappDraftWindow.closed) whatsappDraftWindow.close(); whatsappDraftWindow = null; });
           checkout.open();
         } catch (error) {
-          formStatus.textContent = error.message || 'Unable to start payment. Please try again.';
+          formStatus.textContent = error.message || 'Secure payment could not start. Please retry.';
           if (whatsappDraftWindow && !whatsappDraftWindow.closed) whatsappDraftWindow.close();
           whatsappDraftWindow = null;
           setPaymentState(false);
