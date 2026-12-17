@@ -110,7 +110,7 @@
     /* HEADER */
     .main-header {
       background: #fff; border-bottom: 2px solid var(--border);
-      position: sticky; top: 0; z-index: 1000;
+      position: sticky; top: 0; z-index: 30;
       box-shadow: 0 2px 12px rgba(0,0,0,.07);
     }
     .hdr-inner {
@@ -146,7 +146,7 @@
       display: none; position: absolute; top: 100%; left: 0;
       background: #fff; border: 1px solid var(--border);
       border-radius: var(--radius); box-shadow: 0 10px 40px rgba(0,0,0,.13);
-      min-width: 780px; z-index: 9999; overflow: hidden;
+      min-width: 780px; z-index: 40; overflow: hidden;
     }
     .ni:hover .mega-dd { display: flex; }
     .mega-left { width: 220px; background: var(--bg-light); border-right: 1px solid var(--border); flex-shrink: 0; }
@@ -173,11 +173,11 @@
  .hdr-search input::placeholder { color: #94a3b8; }
  .hdr-search input:hover { border-color: #cbd5e1; }
  .hdr-search input:focus { border-color: #3b82f6; background: #fff; box-shadow: 0 0 0 3px rgba(59,130,246,.18); }
- .hdr-search.search-active { position: relative; z-index: 1110; max-width: 100%; }
+ .hdr-search.search-active { position: relative; z-index: 40; max-width: 100%; }
  .hdr-search.search-active input { width: 100%; box-shadow: 0 8px 24px rgba(15,23,42,.14); }
     .search-clear { position: absolute; right: 48px; top: 0; height: 100%; width: 42px; border: 0; background: transparent; color: var(--text-light); cursor: pointer; display: none; }
     .hdr-search.has-query .search-clear, .hdr-search.search-active .search-clear { display: block; }
-    .search-suggestions { position: fixed; top: 80px; left: 50%; width: min(520px, calc(100vw - 24px)); transform: translateX(-50%); max-height: min(420px, 60vh); overflow-y: auto; display: none; padding: 8px; background: #fff; border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 16px 40px rgba(15,23,42,.16); z-index: 5000; }
+    .search-suggestions { position: fixed; top: 80px; left: 50%; width: min(520px, calc(100vw - 24px)); transform: translateX(-50%); max-height: min(420px, 60vh); overflow-y: auto; display: none; padding: 8px; background: #fff; border: 1px solid var(--border); border-radius: 14px; box-shadow: 0 16px 40px rgba(15,23,42,.16); z-index: 40; }
     .hdr-search.search-active .search-suggestions { display: block; }
     .search-suggestion { display: flex; width: 100%; min-height: 48px; gap: 10px; align-items: center; padding: 8px 12px; border: 0; border-radius: 9px; background: transparent; text-align: left; cursor: pointer; font: inherit; color: var(--text); }
     .search-suggestion:hover, .search-suggestion:focus-visible { background: var(--bg-light); outline: none; }
@@ -201,9 +201,9 @@
     .search-results-active .cats-grid { grid-template-columns: 1fr; max-width: 980px; margin-left: auto; margin-right: auto; }
     .search-results-active .cat-card { display: grid; grid-template-columns: 180px 1fr auto; align-items: center; text-align: left; gap: 20px; }
     .search-results-active .cat-card .cat-icon { margin: 0; }
-    .search-backdrop { display: none; position: fixed; inset: 0; background: rgba(15,23,42,.58); z-index: 1000; }
+    .search-backdrop { display: none; position: fixed; inset: 0; background: rgba(15,23,42,.58); z-index: 20; }
     .search-backdrop[aria-hidden="false"] { display: block; }
-    .mobile-nav-overlay { display:none; position:fixed; inset:0; background:rgba(15,23,42,.45); z-index:1200; }
+    .mobile-nav-overlay { display:none; position:fixed; inset:0; background:rgba(15,23,42,.45); z-index:50; }
     .mobile-nav-overlay.open { display:block; }
     .mobile-nav-drawer { width:min(320px,86vw); height:100%; padding:24px; background:#fff; box-shadow:8px 0 30px rgba(15,23,42,.18); display:flex; flex-direction:column; gap:8px; }
     .mobile-nav-drawer a { min-height:48px; display:flex; align-items:center; padding:12px 14px; border-radius:8px; color:var(--text); font-weight:700; }
@@ -211,7 +211,7 @@
     .mobile-nav-close { align-self:flex-end; border:0; background:transparent; font-size:30px; line-height:1; color:var(--text-light); cursor:pointer; padding:8px; }
     body.search-mode .search-backdrop { display:block; pointer-events:none; }
     body.search-mode .ann-bar, body.search-mode .main-header .sk-logo, body.search-mode .main-header .main-nav, body.search-mode .main-header .hdr-icons, body.search-mode .main-header .mob-toggle { visibility:hidden; }
-    body.search-mode .main-header { position:relative; z-index:2000; background:transparent; border:0; }
+    body.search-mode .main-header { position:relative; z-index:30; background:transparent; border:0; }
     body.search-mode .hdr-search { visibility:visible; }
     .first-order-badge { margin-top:10px; padding:10px 12px; border-radius:8px; background:#ecfdf3; color:#087443; font-size:13px; font-weight:700; }
     .btn.is-loading { opacity:.7; cursor:wait; }
@@ -385,11 +385,12 @@
     .payment-strip img { width:min(559px, 100%); height:auto; object-fit:contain; display:block; }
 
     /* CART & MODALS */
-    .cart-overlay, .order-overlay, .mug-overlay, .options-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 2000; display: none; align-items: center; justify-content: center; }
+    .cart-overlay, .order-overlay, .mug-overlay, .options-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.5); z-index: 50; display: none; align-items: center; justify-content: center; }
     body.modal-open { overflow: hidden; }
+    body.modal-open .support-chat-toggle, body.modal-open .btt-btn, body.modal-open .support-chat-panel { visibility:hidden; pointer-events:none; }
     .cart-overlay, .order-overlay, .mug-overlay {
       position: fixed; inset: 0; background: rgba(0,0,0,.5);
-      z-index: 2000; display: none; align-items: center; justify-content: center;
+      z-index: 50; display: none; align-items: center; justify-content: center;
     }
     .cart-overlay { justify-content: flex-end; }
     .cart-overlay.open, .order-overlay.open, .mug-overlay.open, .options-overlay.open { display: flex; }
@@ -419,7 +420,18 @@
     .bulk-saving { margin:10px 0 0; color:#11845b; font-size:12px; font-weight:700; }
     .options-total { margin: 8px 24px 14px; padding:12px; background:#f3faf7; display:flex; justify-content:space-between; border-radius:10px; }
     .options-total strong { color:#11845b; }
-    .options-confirm { display:flex; width:calc(100% - 48px); margin:0 24px; justify-content:center; }
+    .brochure-price-summary { margin:0 24px 12px; padding:12px; border:1px solid var(--border); border-radius:10px; background:#f8fafc; }
+    .brochure-price-summary[hidden] { display:none; }
+    .brochure-price-row { display:flex; justify-content:space-between; gap:12px; padding:4px 0; font-size:13px; }
+    .brochure-price-row strong { text-align:right; }
+    .options-confirm { display:flex; width:calc(100% - 48px); margin:0 24px 18px; justify-content:center; }
+    .options-body, .option-group { min-width:0; }
+    .option-select { max-width:100%; }
+    .option-select option:disabled { color:#9b1c1c; }
+    .brochure-quantity-input { margin-top:8px; }
+    .cart-line { min-width:0; }
+    .cart-line > div:first-child { min-width:0; overflow-wrap:anywhere; }
+    @media (max-width:380px) { .options-modal { width:calc(100% - 16px); max-height:calc(100dvh - 16px); } .brochure-price-summary, .options-total { margin-left:16px; margin-right:16px; } .options-confirm { width:calc(100% - 32px); margin-left:16px; margin-right:16px; } }
     .qr-content { padding: 20px; text-align:center; display:grid; gap:10px; justify-items:center; }
     .qr-content img { width:190px; height:190px; object-fit:contain; border:8px solid #fff; box-shadow:0 2px 14px rgba(0,0,0,.1); }
     .cart-line { display:grid; grid-template-columns:1fr auto; gap:8px; padding:13px 0; border-bottom:1px solid #eee; }
@@ -465,13 +477,13 @@
       position: fixed; bottom: 80px; right: 24px; width: 52px; height: 52px;
       background: var(--wp-green); border-radius: 50%; display: flex;
       align-items: center; justify-content: center; color: #fff; font-size: 26px;
-      z-index: 999; box-shadow: 0 4px 16px rgba(37,211,102,.45);
+      z-index: 10; box-shadow: 0 4px 16px rgba(37,211,102,.45);
     }
     .btt-btn {
       position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px;
       background: var(--primary); border-radius: 50%; display: flex;
       align-items: center; justify-content: center; color: #fff; font-size: 16px;
-      cursor: pointer; z-index: 999; border: none;
+      cursor: pointer; z-index: 10; border: none;
     }
 
     .coupon-row { display:flex; gap:10px; align-items:stretch; }
@@ -517,6 +529,13 @@
     }
     @media (max-width: 480px) {
       .container { width: min(100% - 28px, 1180px); }
+      .hdr-inner { display:grid; grid-template-columns:minmax(0,1fr) auto auto; gap:8px; padding:8px 14px; }
+      .sk-logo { grid-column:1; grid-row:1; min-width:0; }
+      .hdr-icons { grid-column:2; grid-row:1; margin:0; min-width:0; }
+      .mob-toggle { grid-column:3; grid-row:1; }
+      .hdr-search, .hdr-search.search-active { grid-column:1 / -1; grid-row:2; width:100%; min-width:0; max-width:none; flex:none; }
+      .why-layout, .why-grid { min-width:0; grid-template-columns:minmax(0,1fr); }
+      .why-grid > * { min-width:0; }
       .cats-grid { grid-template-columns: 1fr; gap: 16px; }
       .cat-img { height: 190px; }
       .cat-body { padding: 16px; }
@@ -532,8 +551,8 @@
       .options-confirm { width:calc(100% - 32px); margin-left:16px; margin-right:16px; margin-bottom:12px; }
       .custom-fields textarea { min-height:90px; }
       body.search-mode .hero, body.search-mode .feat-bar, body.search-mode > section:not(#products):not(#supportChatPanel), body.search-mode footer { display:none; }
-      body.search-mode .search-backdrop { display:block; position:fixed; inset:0; background:rgba(15,23,42,.42); z-index:1050; }
-      body.search-mode .main-header { z-index:1100; }
+      body.search-mode .search-backdrop { display:block; position:fixed; inset:0; background:rgba(15,23,42,.42); z-index:20; }
+      body.search-mode .main-header { z-index:30; }
       body.search-mode .hdr-search { position:fixed; left:14px; right:14px; top:12px; max-width:none; }
       body.search-mode .hdr-search input { height:48px; font-size:16px; background:#fff; }
       body.search-mode .search-suggestions { max-height: 55vh; overflow-y: auto; }
@@ -1029,6 +1048,7 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
   <div class="options-modal" role="dialog" aria-modal="true" aria-labelledby="optionsTitle">
     <div class="om-hdr"><h3 id="optionsTitle">Select options</h3><button class="om-close" type="button" aria-label="Close product options" onclick="closeProductOptions()">×</button></div>
     <div class="options-body" id="optionsBody"></div>
+    <div class="brochure-price-summary" id="brochurePriceSummary" hidden aria-live="polite"><div class="brochure-price-row"><span>Per brochure</span><strong id="brochureUnitPrice">₹0.00 each</strong></div><div class="brochure-price-row"><span>Total (includes ₹100 margin)</span><strong id="brochureTotalPrice">₹0</strong></div><div class="brochure-price-row"><span>Delivery</span><strong id="brochureDeliveryPrice">FREE (₹0)</strong></div></div>
     <div class="options-total"><span id="optionsPriceLabel">Price</span><strong id="optionsPrice">₹0</strong></div>
     <button class="btn btn-primary options-confirm" id="optionsConfirmButton" onclick="confirmProductOption()"><i class="fas fa-cart-plus"></i> Confirm &amp; Add to Cart</button>
   </div>
@@ -1051,7 +1071,7 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
     </div>
     <div class="cart-footer" id="cartFooter" style="display:none">
       <div class="cart-total"><span>Total:</span><span id="cartTotalAmt">₹0</span></div>
-      <div class="delivery-summary"><span><s>₹50</s> delivery</span><strong>FREE Delivery</strong></div>
+      <div class="delivery-summary"><span>Delivery</span><strong>FREE (₹0)</strong></div>
       <button class="btn btn-primary" onclick="openOrderModal()"><i class="fas fa-credit-card"></i> Proceed to Checkout</button>
     </div>
   </div>
@@ -1089,7 +1109,7 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
           <div class="billing-line"><span>Item total</span><strong id="checkoutSubtotal">₹0</strong></div>
           <div class="billing-line" id="bulkDiscountRow" hidden><span>Bulk discount</span><strong id="checkoutTierDiscount">−₹0</strong></div>
           <div id="couponBreakdown" class="coupon-breakdown" aria-live="polite"></div>
-          <div class="billing-line"><span>Delivery</span><strong class="free-delivery-badge">FREE</strong></div>
+          <div class="billing-line"><span>Delivery</span><strong class="free-delivery-badge">FREE (₹0)</strong></div>
           <div class="billing-line billing-grand-total"><span>Grand total</span><strong id="checkoutTotal">₹0</strong></div>
         </section>
         <div class="form-group">
@@ -1310,7 +1330,12 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
     footer.style.display = 'block'; body.innerHTML = '';
     cart.forEach((item, index) => {
       const div = document.createElement('div'); div.className = 'cart-line';
-      div.innerHTML = `<div><strong>${escapeHtml(item.name)}</strong><div class="cart-line-meta">₹${item.price} each · ₹${item.price * item.qty}</div></div><div class="cart-line-actions"><button class="qty-btn" onclick="changeCartQty(${index},-1)" aria-label="Decrease quantity">−</button><span>${item.qty}</span><button class="qty-btn" onclick="changeCartQty(${index},1)" aria-label="Increase quantity">+</button><button class="remove-btn" onclick="removeCartItem(${index})" aria-label="Remove ${escapeHtml(item.name)}"><i class="fas fa-trash"></i></button></div>`;
+      const options = item.customization?.options || {};
+      const brochureQuantity = Number(options.quantity);
+      const isBrochure = item.name.startsWith('Brochures —') && Number.isInteger(brochureQuantity) && brochureQuantity >= 25;
+      const unitPrice = isBrochure ? Number(item.price) / brochureQuantity : Number(item.price);
+      const priceDetails = isBrochure ? `${brochureQuantity.toLocaleString('en-IN')} copies · ₹${unitPrice.toFixed(2)} each · ₹${Number(item.price).toLocaleString('en-IN')} per set · Delivery: FREE (₹0)` : `₹${Number(item.price).toLocaleString('en-IN')} each · ₹${Number(item.price) * item.qty}`;
+      div.innerHTML = `<div><strong>${escapeHtml(item.name)}</strong><div class="cart-line-meta">${priceDetails}</div></div><div class="cart-line-actions"><button class="qty-btn" onclick="changeCartQty(${index},-1)" aria-label="Decrease quantity">−</button><span>${item.qty}</span><button class="qty-btn" onclick="changeCartQty(${index},1)" aria-label="Increase quantity">+</button><button class="remove-btn" onclick="removeCartItem(${index})" aria-label="Remove ${escapeHtml(item.name)}"><i class="fas fa-trash"></i></button></div>`;
       body.appendChild(div);
     });
     document.getElementById('cartTotalAmt').textContent = '₹' + cart.reduce((sum, item) => sum + item.price * item.qty, 0);
@@ -1344,18 +1369,17 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
   function selectCardFinish(value) {
     const finishes = { standard: { finish: 'Standard', finishKind: 'standard' }, 'uv-spot': { finish: 'UV Spot', finishKind: 'uv-spot' }, 'gold-foil': { finish: 'Gold Foil', finishKind: 'gold-foil' }, 'silver-foil': { finish: 'Silver Foil', finishKind: 'silver-foil' }, 'glossy-foil': { finish: 'Glossy Foil', finishKind: 'glossy-foil' }, 'holographic-foil': { finish: 'Holographic Foil', finishKind: 'holographic-foil' }, custom: { finish: 'Other custom finish', finishKind: 'custom' } };
     const selection = finishes[value] || finishes.standard;
-    const count = Number(String(selectedOption.bundle || '').match(/\\d+/)?.[0]) || 0;
-    const perHundred = window.PrintFinishPricing.businessCardSurchargesPerHundred[selection.finishKind];
-    const requiresQuote = perHundred === undefined;
-    const surcharge = requiresQuote ? 0 : Math.round(perHundred * count / 100);
-    selectedOption = { ...selectedOption, ...selection, requiresQuote, businessCardQuantity: count, price: requiresQuote ? selectedOption.basePrice : selectedOption.basePrice + surcharge };
+    const count = Number(String(selectedOption.bundle || '').match(/\d+/)?.[0]) || 0;
+    const packageTotal = window.PrintFinishPricing.calculateBusinessCardPackage(selectedOption.bundle, selection.finishKind);
+    const requiresQuote = packageTotal === null;
+    selectedOption = { ...selectedOption, ...selection, requiresQuote, businessCardQuantity: count, price: requiresQuote ? selectedOption.basePrice : packageTotal };
     updateOptionsPrice();
   }
   function updateOptionsPrice() {
     const needsQuote = Boolean(selectedOption?.requiresQuote);
     const missingDimensions = selectedOption?.price === null;
-    document.getElementById('optionsPriceLabel').textContent = needsQuote ? 'Finish pricing' : 'Package price';
-    document.getElementById('optionsPrice').textContent = needsQuote ? 'Confirm by WhatsApp' : missingDimensions ? 'Enter custom dimensions' : `₹${selectedOption?.price || 0}`;
+    document.getElementById('optionsPriceLabel').textContent = needsQuote ? 'Finish pricing' : selectedOption?.name === 'Brochures' ? 'Total including ₹100 margin' : 'Package price';
+    document.getElementById('optionsPrice').textContent = needsQuote ? 'Confirm by WhatsApp' : missingDimensions ? selectedOption?.name === 'Brochures' ? 'Check quantity / options' : 'Enter custom dimensions' : `₹${Number(selectedOption?.price || 0).toLocaleString('en-IN')}`;
     const description = document.getElementById('cardFinishDescription');
     if (description) {
       const perHundred = window.PrintFinishPricing.businessCardSurchargesPerHundred[selectedOption.finishKind];
@@ -1364,7 +1388,7 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
       description.textContent = needsQuote ? `${selectedOption.finish} needs a custom quote.` : perHundred ? `Indicative finish add-on: ₹${surcharge} for ${quantity} cards (₹${perHundred} per 100). Final rate depends on stock and artwork.` : 'Standard finish is included in the listed package price.';
     }
     const confirmButton = document.getElementById('optionsConfirmButton');
-    confirmButton.disabled = missingDimensions;
+    confirmButton.disabled = missingDimensions || !Number.isFinite(Number(selectedOption?.price));
     confirmButton.innerHTML = needsQuote ? '<i class="fab fa-whatsapp" aria-hidden="true"></i> Request a finish quote' : missingDimensions ? 'Enter valid dimensions first' : '<i class="fas fa-cart-plus" aria-hidden="true"></i> Confirm &amp; Add to Cart';
   }
   function toggleUploadField(id, visible) { document.getElementById(id).hidden = !visible; }
@@ -1429,7 +1453,7 @@ function clearCustomizationFile(inputId, outputId, previewId) { const preview=do
   function closeOrderModal() { document.getElementById('orderOverlay').classList.remove('open'); syncOverlayScrollLock(); }
 
   const PRODUCT_CONFIGS = {
-    'Brochures': { base: 4, qty: [100,250,500,1000,2500,5000], fields: [['paper','Paper Type / GSM',['130 GSM Gloss','170 GSM Matt','250 GSM Gloss','250 GSM Matt']],['fold','Fold Type',['Bi-fold','Tri-fold','Z-fold']] ] },
+    'Brochures': { base: 455, qty: [25,50,100,250,500,1000,1500,2000,2500,5000,10000], fields: [['size','Style / size',['A6','A5','DL']],['paper','Paper stock',['90 GSM Uncoated','120 GSM Uncoated','148gsm Glossy Paper','170 GSM Glossy Paper']],['fold','Fold',['Bi-fold','Tri-fold','Z-fold']],['delivery','Delivery',['Standard','Same Day Delivery - Mumbai']]] },
     'Posters & Banners': { base: 35, qty: [1,2,5,10,50], fields: [['material','Material',['Star Flex','Normal Flex','Vinyl Print','Backlit Film']],['size','Size',['2x3 ft','3x6 ft','4x8 ft','Custom size']],['finish','Finishing',['Eyelets / Grommets','Mounting','Stitched edges','None']] ] },
     'Custom Mugs': { base: 199, qty: [1,10,50,100,500], fields: [['mug','Mug Type',['White Ceramic','Magic Color Changing','Inner Color Accent','Handle Accent']],['printArea','Print Area',['Single Side Logo','Both Sides','360 Full Wrap']],['packaging','Packaging',['Standard White Box','Gift Box Packaging']] ] },
     'Stickers & Labels': { base: 1.49, qty: [100,500,1000,5000], fields: [['sticker','Sticker Type',['Vinyl Waterproof','Paper Gloss','Transparent','Metallic Foil']],['shape','Cut Shape',['Die-cut Custom','Round','Square','Rectangle','Roll Form']],['size','Size',['2x2 in','3x3 in','4x6 in','Custom size']] ] },
@@ -1444,21 +1468,38 @@ function clearCustomizationFile(inputId, outputId, previewId) { const preview=do
     'Custom Branded Packaging Tape': { base: 180, qty: [24,48,96], tierPrices: {24:180,48:150,96:115}, unitLabel:'rolls', fields: [['width','Width',['2 inch (48mm)','3 inch (72mm)']],['print','Print coverage',['Repeating Logo Pattern','Logo + Contact Details']] ] }
   };
   const safeOptionLabel = value => String(value).replace(/[<>"']/g, '');
-  function configFieldMarkup([key, label, choices]) { return `<div class="option-group"><label for="config-${key}">${label}</label><select class="option-select config-control" id="config-${key}" data-config-key="${key}">${choices.map(choice => `<option value="${safeOptionLabel(choice)}">${safeOptionLabel(choice)}</option>`).join('')}</select></div>`; }
-  function renderConfigFields(config, productName) { const fields = config.fields.map(configFieldMarkup).join(''); const qty = `<div class="option-group"><label for="config-quantity">Quantity</label><select class="option-select config-control" id="config-quantity" data-config-key="quantity">${config.qty.map(value => `<option value="${value}">${value >= 5000 ? `${value}+` : value}</option>`).join('')}</select></div>`; const matrix = config.matrix ? `<div class="option-group"><label>Size Breakdown (optional)</label><div class="size-matrix">${['S','M','L','XL','XXL'].map(size => `<label>${size}<input class="size-input" type="number" min="0" max="999" value="0" data-size="${size}"></label>`).join('')}</div></div>` : ''; const unit = window.ProductPricing.products[productName]?.dimensions?.unit; const customDimensions = config.fields.some(([key]) => key === 'size') ? `<div class="option-group custom-size-fields" id="customSizeFields" hidden><label for="config-customWidth">Custom width (${unit || 'units'})</label><input class="option-select custom-size-control" id="config-customWidth" type="number" min="0.1" max="1000" step="0.1" inputmode="decimal"><label for="config-customHeight">Custom height (${unit || 'units'})</label><input class="option-select custom-size-control" id="config-customHeight" type="number" min="0.1" max="1000" step="0.1" inputmode="decimal"></div>` : ''; return fields + qty + matrix + customDimensions; }
+  function configFieldMarkup([key, label, choices]) { return `<div class="option-group"><label for="config-${key}">${label}</label><select class="option-select config-control" id="config-${key}" data-config-key="${key}">${choices.map(choice => { const disabled = (key === 'paper' && choice === '148gsm Glossy Paper') || (key === 'delivery' && choice === 'Same Day Delivery - Mumbai'); const note = choice === '148gsm Glossy Paper' ? ' — Out of stock' : choice === 'Same Day Delivery - Mumbai' ? ' — Incompatible' : choice === 'Standard' ? ' — FREE (₹0)' : ''; return `<option value="${safeOptionLabel(choice)}"${disabled ? ' disabled' : ''}>${safeOptionLabel(choice + note)}</option>`; }).join('')}</select></div>`; }
+  function renderConfigFields(config, productName) {
+    const fields = config.fields.map(configFieldMarkup).join('');
+    const isBrochure = productName === 'Brochures';
+    const qty = isBrochure
+      ? `<div class="option-group"><label for="config-quantity">Quantity (minimum 25)</label><select class="option-select config-control" id="config-quantity" data-config-key="quantity">${config.qty.map(value => `<option value="${value}"${value === 50 ? ' data-recommended="true"' : ''}>${value.toLocaleString('en-IN')}${value === 50 ? ' — Recommended' : ''}</option>`).join('')}<option value="custom">Custom quantity</option></select><input class="option-select brochure-quantity-input" id="config-customQuantity" type="number" min="25" max="100000" step="1" value="25" inputmode="numeric" aria-label="Enter custom brochure quantity, minimum 25"></div>`
+      : `<div class="option-group"><label for="config-quantity">Quantity</label><select class="option-select config-control" id="config-quantity" data-config-key="quantity">${config.qty.map(value => `<option value="${value}">${value >= 5000 ? `${value}+` : value}</option>`).join('')}</select></div>`;
+    const matrix = config.matrix ? `<div class="option-group"><label>Size Breakdown (optional)</label><div class="size-matrix">${['S','M','L','XL','XXL'].map(size => `<label>${size}<input class="size-input" type="number" min="0" max="999" value="0" data-size="${size}"></label>`).join('')}</div></div>` : '';
+    const unit = window.ProductPricing.products[productName]?.dimensions?.unit;
+    const customDimensions = !isBrochure && config.fields.some(([key]) => key === 'size') ? `<div class="option-group custom-size-fields" id="customSizeFields" hidden><label for="config-customWidth">Custom width (${unit || 'units'})</label><input class="option-select custom-size-control" id="config-customWidth" type="number" min="0.1" max="1000" step="0.1" inputmode="decimal"><label for="config-customHeight">Custom height (${unit || 'units'})</label><input class="option-select custom-size-control" id="config-customHeight" type="number" min="0.1" max="1000" step="0.1" inputmode="decimal"></div>` : '';
+    return fields + qty + matrix + customDimensions;
+  }
   function renderDesignIntake(config) { return `<div class="custom-fields"><div class="option-group"><label for="config-design">Artwork / Design status</label><select class="option-select config-control" id="config-design" data-config-key="design"><option value="upload">Upload ready design</option><option value="designer">Need SK Graphics designer (+₹199)</option></select></div><div id="design-support-fields" hidden><label for="companyName">Company name &amp; slogan</label><input id="companyName" class="text-input" maxlength="160" placeholder="Company name and tagline"><label for="colorTheme">Preferred colour theme</label><input id="colorTheme" class="text-input" maxlength="80" placeholder="e.g. navy, white and gold"><label for="designInstructions">Additional instructions</label><textarea id="designInstructions" maxlength="2000" placeholder="Tell us about your design requirements"></textarea></div><label class="upload-zone" id="designUpload">Upload artwork (PDF, AI, PSD, PNG, JPG, or WebP up to 15 MB)<input type="file" id="designFile" accept=".pdf,.ai,.psd,image/png,image/jpeg,image/webp" onchange="readCustomizationFile('designFile','designFileData','designPreview')"></label><input type="hidden" id="designFileData"><div class="file-preview" id="designPreview"></div><label for="designPlacement"><strong>Design placement / side</strong><input class="text-input" id="designPlacement" maxlength="120" placeholder="Front, back, both sides, or exact location"></label><label class="upload-zone" id="extraUpload">Reference logo / sample (optional)<input type="file" id="extraFile" accept=".pdf,.ai,.psd,image/png,image/jpeg,image/webp" onchange="readCustomizationFile('extraFile','extraFileData','extraPreview')"></label><input type="hidden" id="extraFileData"><div class="file-preview" id="extraPreview"></div><label for="extraAssetPlacement"><strong>Extra photo / logo placement</strong><input class="option-select" id="extraAssetPlacement" maxlength="120" placeholder="Front, back, sleeve, or exact location"></label><label for="fontStyle"><strong>Font style</strong><select id="fontStyle" class="option-select"><option>Arial</option><option>Montserrat</option><option>Poppins</option><option>Roboto</option><option>Great Vibes</option></select></label><label for="printText" style="display:block;margin-top:14px"><strong>Print instructions</strong><textarea id="printText" maxlength="2000" placeholder="Type names, phone numbers, shop name or printing instructions..."></textarea></label></div>`; }
-  function openConfiguredProductOptions(name) { const config = PRODUCT_CONFIGS[name]; if (!config) return openProductOptions(name); selectedOption = { name, price: config.base, bundle: `${config.qty[0]} units`, config }; document.getElementById('optionsTitle').textContent = `${name} options`; document.getElementById('optionsBody').innerHTML = renderConfigFields(config, name) + renderDesignIntake(config) + '<p id="bulkSaving" class="bulk-saving" aria-live="polite"></p>'; document.getElementById('optionsBody').querySelector('[data-config-key="design"]')?.addEventListener('change', event => { document.getElementById('design-support-fields').hidden = event.target.value !== 'designer'; }); document.getElementById('optionsBody').querySelectorAll('.config-control').forEach(control => control.addEventListener('change', updateConfiguredOption)); const sizeControl = document.getElementById('config-size'); const customSizeFields = document.getElementById('customSizeFields'); const updateCustomSizeVisibility = () => { if (customSizeFields && sizeControl) customSizeFields.hidden = !/custom/i.test(sizeControl.value); }; sizeControl?.addEventListener('change', updateCustomSizeVisibility); document.getElementById('optionsBody').querySelectorAll('.custom-size-control').forEach(control => control.addEventListener('input', updateConfiguredOption)); updateCustomSizeVisibility(); updateConfiguredOption(); document.getElementById('optionsOverlay').classList.add('open'); syncOverlayScrollLock(); }
-  function readConfiguredValues() { const config = selectedOption?.config; const values = {}; config?.fields.forEach(([key]) => { values[key] = document.getElementById(`config-${key}`)?.value || ''; }); values.quantity = Number(document.getElementById('config-quantity')?.value || config?.qty[0] || 1); values.design = document.getElementById('config-design')?.value || 'upload'; values.sizeBreakdown = {}; document.querySelectorAll('[data-size]').forEach(input => { values.sizeBreakdown[input.dataset.size] = Math.max(0, Math.min(999, Number(input.value) || 0)); }); values.customWidth = Number(document.getElementById('config-customWidth')?.value || 0); values.customHeight = Number(document.getElementById('config-customHeight')?.value || 0); const matrixTotal = Object.values(values.sizeBreakdown).reduce((sum, value) => sum + value, 0); if (config?.matrix && matrixTotal > 0) values.quantity = matrixTotal; return values; }
-  function updateConfiguredOption() { if (!selectedOption?.config) return; const values = readConfiguredValues(); const config = selectedOption.config; const pricing = window.ProductPricing.calculate(selectedOption.name, values); if (!pricing) { selectedOption = { ...selectedOption, price: null, configValues: values }; updateOptionsPrice(); const savingNode = document.getElementById('bulkSaving'); if (savingNode) savingNode.textContent = 'Enter valid custom dimensions to see the total.'; return; } selectedOption = { ...selectedOption, price: pricing.total, bundle: `${values.quantity} ${config.unitLabel || 'units'}`, configValues: values }; updateOptionsPrice(); const savings = pricing.bulkDiscount || 0; const savingNode = document.getElementById('bulkSaving'); if (savingNode) savingNode.textContent = `${config.bonus ? config.bonus + ' · ' : ''}${savings ? `Bulk and tier savings: ₹${savings}` : 'Quantity pricing is included in this total.'}`; }
+  function openConfiguredProductOptions(name) { const config = PRODUCT_CONFIGS[name]; if (!config) return openProductOptions(name); selectedOption = { name, price: config.base, bundle: `${config.qty[0]} units`, config }; document.getElementById('optionsTitle').textContent = `${name} options`; document.getElementById('optionsBody').innerHTML = renderConfigFields(config, name) + renderDesignIntake(config) + '<p id="bulkSaving" class="bulk-saving" aria-live="polite"></p>'; document.getElementById('optionsBody').querySelector('[data-config-key="design"]')?.addEventListener('change', event => { document.getElementById('design-support-fields').hidden = event.target.value !== 'designer'; }); document.getElementById('optionsBody').querySelectorAll('.config-control').forEach(control => control.addEventListener('change', updateConfiguredOption)); const quantityControl = document.getElementById('config-quantity'); const customQuantityControl = document.getElementById('config-customQuantity'); customQuantityControl?.addEventListener('input', () => { const quantity = Number(customQuantityControl.value); quantityControl.value = config.qty.includes(quantity) ? String(quantity) : 'custom'; updateConfiguredOption(); }); const sizeControl = document.getElementById('config-size'); const customSizeFields = document.getElementById('customSizeFields'); const updateCustomSizeVisibility = () => { if (customSizeFields && sizeControl) customSizeFields.hidden = !/custom/i.test(sizeControl.value); }; sizeControl?.addEventListener('change', updateCustomSizeVisibility); document.getElementById('optionsBody').querySelectorAll('.custom-size-control').forEach(control => control.addEventListener('input', updateConfiguredOption)); updateCustomSizeVisibility(); updateConfiguredOption(); document.getElementById('optionsOverlay').classList.add('open'); syncOverlayScrollLock(); }
+  function readConfiguredValues() { const config = selectedOption?.config; const values = {}; config?.fields.forEach(([key]) => { values[key] = document.getElementById(`config-${key}`)?.value || ''; }); const quantityControl = document.getElementById('config-quantity'); const customQuantity = document.getElementById('config-customQuantity'); values.quantity = quantityControl?.value === 'custom' ? Number(customQuantity?.value) : Number(quantityControl?.value || config?.qty[0] || 1); values.design = document.getElementById('config-design')?.value || 'upload'; values.sizeBreakdown = {}; document.querySelectorAll('[data-size]').forEach(input => { values.sizeBreakdown[input.dataset.size] = Math.max(0, Math.min(999, Number(input.value) || 0)); }); values.customWidth = Number(document.getElementById('config-customWidth')?.value || 0); values.customHeight = Number(document.getElementById('config-customHeight')?.value || 0); const matrixTotal = Object.values(values.sizeBreakdown).reduce((sum, value) => sum + value, 0); if (config?.matrix && matrixTotal > 0) values.quantity = matrixTotal; return values; }
+  function updateConfiguredOption() { if (!selectedOption?.config) return; const values = readConfiguredValues(); const config = selectedOption.config; const isBrochure = selectedOption.name === 'Brochures'; const pricing = window.ProductPricing.calculate(selectedOption.name, values); const brochureSummary = document.getElementById('brochurePriceSummary'); if (brochureSummary) brochureSummary.hidden = !isBrochure; if (!pricing) { selectedOption = { ...selectedOption, price: null, configValues: values }; updateOptionsPrice(); const savingNode = document.getElementById('bulkSaving'); if (savingNode) savingNode.textContent = isBrochure ? 'Enter a whole quantity from 25 to 100,000. Out-of-stock or incompatible options cannot be ordered.' : 'Enter valid custom dimensions to see the total.'; if (isBrochure) { document.getElementById('brochureUnitPrice').textContent = '—'; document.getElementById('brochureTotalPrice').textContent = '—'; document.getElementById('brochureDeliveryPrice').textContent = 'FREE (₹0)'; } return; } selectedOption = { ...selectedOption, price: pricing.total, bundle: isBrochure ? `${values.quantity} brochures · ${values.size} · ${values.paper} · ${values.fold}` : `${values.quantity} ${config.unitLabel || 'units'}`, configValues: values }; updateOptionsPrice(); const savingNode = document.getElementById('bulkSaving'); if (isBrochure) { document.getElementById('brochureUnitPrice').textContent = `₹${pricing.unitPrice.toFixed(2)} each`; document.getElementById('brochureTotalPrice').textContent = `₹${pricing.total.toLocaleString('en-IN')}`; document.getElementById('brochureDeliveryPrice').textContent = 'FREE (₹0)'; if (savingNode) savingNode.textContent = `Base ₹${pricing.baseTierPrice.toLocaleString('en-IN')} · Variant ₹${pricing.variantAdjustment.toLocaleString('en-IN')} · +₹100 margin${pricing.designFee ? ` · Design ₹${pricing.designFee}` : ''} · Delivery FREE (₹0)`; } else { const savings = pricing.bulkDiscount || 0; if (savingNode) savingNode.textContent = `${config.bonus ? config.bonus + ' · ' : ''}${savings ? `Bulk and tier savings: ₹${savings}` : 'Quantity pricing is included in this total.'}`; } }
   function nameIs(name) { return selectedOption?.name === name; }
   function updateOptionsPrice() {
     const needsQuote = Boolean(selectedOption?.requiresQuote);
-    document.getElementById('optionsPriceLabel').textContent = needsQuote ? 'Finish pricing' : 'Package price';
-    document.getElementById('optionsPrice').textContent = needsQuote ? 'Confirm by WhatsApp' : `₹${selectedOption?.price || 0}`;
+    const isBusinessCard = selectedOption?.name === 'Business Cards';
+    const isBrochure = selectedOption?.name === 'Brochures';
+    const invalidPrice = selectedOption?.price === null || !Number.isFinite(Number(selectedOption?.price));
+    const finishRate = isBusinessCard ? window.PrintFinishPricing.businessCardSurchargesPerHundred[selectedOption.finishKind] : undefined;
+    const finishQuantity = Number(selectedOption?.businessCardQuantity || 0);
+    const finishSurcharge = Number.isFinite(finishRate) ? Math.round(finishRate * finishQuantity / 100) : 0;
+    document.getElementById('optionsPriceLabel').textContent = needsQuote ? 'Finish pricing' : isBrochure ? 'Total including ₹100 margin' : isBusinessCard ? 'Package total' : 'Package price';
+    document.getElementById('optionsPrice').textContent = needsQuote ? 'Confirm by WhatsApp' : invalidPrice ? isBrochure ? 'Check quantity / options' : 'Enter custom dimensions' : `₹${Number(selectedOption?.price || 0).toLocaleString('en-IN')}`;
     const description = document.getElementById('cardFinishDescription');
-    if (description) description.textContent = needsQuote ? `${selectedOption.finish} pricing depends on the artwork and quantity. Our team will confirm the final price before checkout.` : 'Standard finish is included in the listed package price.';
+    if (description) description.textContent = needsQuote ? `${selectedOption.finish} pricing depends on the artwork and quantity. Our team will confirm the final price before checkout.` : isBusinessCard && finishRate === 0 ? `Standard finish is included. Package total: ₹${Number(selectedOption.price).toLocaleString('en-IN')}.` : isBusinessCard ? `${selectedOption.finish} add-on: ₹${finishSurcharge} for ${finishQuantity} cards (₹${finishRate} per 100). Package total: ₹${Number(selectedOption.price).toLocaleString('en-IN')}.` : isBrochure ? 'Standard delivery is free (₹0); out-of-stock or incompatible options cannot be ordered.' : 'Standard finish is included in the listed package price.';
     const confirmButton = document.getElementById('optionsConfirmButton');
-    confirmButton.innerHTML = needsQuote ? '<i class="fab fa-whatsapp" aria-hidden="true"></i> Request a finish quote' : '<i class="fas fa-cart-plus" aria-hidden="true"></i> Confirm &amp; Add to Cart';
+    confirmButton.disabled = invalidPrice;
+    confirmButton.innerHTML = needsQuote ? '<i class="fab fa-whatsapp" aria-hidden="true"></i> Request a finish quote' : invalidPrice ? 'Check quantity and options' : '<i class="fas fa-cart-plus" aria-hidden="true"></i> Confirm &amp; Add to Cart';
   }
   function confirmConfiguredProductOption() { if (!selectedOption || !Number.isFinite(selectedOption.price)) return; const config = selectedOption.config; const values = readConfiguredValues(); const designer = values.design === 'designer'; const customization = { hasDesign: !designer, addExtraAsset: Boolean(document.getElementById('extraFileData')?.value), fontStyle: document.getElementById('fontStyle')?.value || 'Arial', printText: [document.getElementById('printText')?.value, designer ? `Company: ${document.getElementById('companyName')?.value || ''}; Theme: ${document.getElementById('colorTheme')?.value || ''}; ${document.getElementById('designInstructions')?.value || ''}` : ''].filter(Boolean).join(' ').slice(0, 2000), designFile: document.getElementById('designFileData')?.value || '', designPlacement: document.getElementById('designPlacement')?.value.trim() || '', extraAsset: document.getElementById('extraFileData')?.value || '', extraAssetPlacement: document.getElementById('extraAssetPlacement')?.value.trim() || '', options: values, tierDiscount: 0 }; addToCart(selectedOption.name, selectedOption.price, selectedOption.finish ? `${selectedOption.bundle} · ${selectedOption.finish}` : selectedOption.bundle, customization); closeProductOptions(); }
   function confirmProductOption() { if (selectedOption?.config) return confirmConfiguredProductOption(); if (!selectedOption) return; if (selectedOption.requiresQuote) { const message = `Hello SK Graphics, please quote ${selectedOption.bundle} business cards with ${selectedOption.finish} finish. Please confirm the final price and availability.`; window.open(window.SKGraphicsWhatsApp.getUrl(message), '_blank', 'noopener,noreferrer'); closeProductOptions(); return; } const customization = { hasDesign: document.getElementById('hasDesign')?.checked || false, addExtraAsset: document.getElementById('addExtraAsset')?.checked || false, fontStyle: document.getElementById('fontStyle')?.value || 'Arial', printText: document.getElementById('printText')?.value.trim() || '', designFile: document.getElementById('designFileData')?.value || '', designPlacement: document.getElementById('designPlacement')?.value.trim() || '', extraAsset: document.getElementById('extraFileData')?.value || '', extraAssetPlacement: document.getElementById('extraAssetPlacement')?.value.trim() || '' }; addToCart(selectedOption.name, selectedOption.price, selectedOption.finish ? `${selectedOption.bundle} · ${selectedOption.finish}` : selectedOption.bundle, customization); closeProductOptions(); }
@@ -1490,7 +1531,10 @@ function clearCustomizationFile(inputId, outputId, previewId) { const preview=do
     const itemLines = items.map(item => {
       const customization = item.customization || {};
       const options = Object.entries(customization.options || {}).filter(([key, value]) => value && !['quantity', 'design', 'sizeBreakdown'].includes(key)).map(([key, value]) => `  ${key}: ${Array.isArray(value) ? value.join(', ') : value}`);
-      const lines = [`• ${item.name} × ${item.qty} — ₹${Number(item.price) * Number(item.qty)}`];
+      const brochureQuantity = Number(customization.options?.quantity);
+      const isBrochure = item.name.startsWith('Brochures —') && Number.isInteger(brochureQuantity) && brochureQuantity >= 25;
+      const perBrochure = isBrochure ? Number(item.price) / brochureQuantity : 0;
+      const lines = [`• ${item.name} × ${item.qty} — ₹${Number(item.price) * Number(item.qty)}${isBrochure ? ` (${brochureQuantity.toLocaleString('en-IN')} copies · ₹${perBrochure.toFixed(2)} each)` : ''}`];
       if (options.length) lines.push(...options);
       if (customization.fontStyle) lines.push(`  Font: ${customization.fontStyle}`);
       if (customization.printText) lines.push(`  Print instructions: ${customization.printText}`);
@@ -1513,7 +1557,7 @@ function clearCustomizationFile(inputId, outputId, previewId) { const preview=do
       '', '*Pricing:*', `Item subtotal: ₹${breakdown.subtotal}`,
       `Bulk discount: −₹${breakdown.tierDiscount}`,
       `Coupon discount: −₹${breakdown.couponDiscount} (${couponLines})`,
-      'Delivery: FREE', `*Grand total: ₹${breakdown.total}*`,
+      'Delivery: FREE (₹0)', `*Grand total: ₹${breakdown.total}*`,
       `Payment: ${paymentMethod} (${paymentStatus})`,
       ...(paymentId ? [`*Razorpay payment ID:* ${paymentId}`] : []),
       `*Notes:* ${notes || 'None'}`
