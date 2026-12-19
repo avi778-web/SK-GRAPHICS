@@ -22,7 +22,8 @@ function getCanonicalPackagePrice(item) {
   const options = item?.customization?.options && typeof item.customization.options === "object"
     ? item.customization.options
     : {};
-  if (options.quantity !== undefined && (!Number.isInteger(Number(options.quantity)) || Number(options.quantity) < 1 || Number(options.quantity) > 9999)) return null;
+  const maximumQuantity = productName === "Brochures" ? 100000 : 9999;
+  if (options.quantity !== undefined && (!Number.isInteger(Number(options.quantity)) || Number(options.quantity) < 1 || Number(options.quantity) > maximumQuantity)) return null;
 
   if (productName === "Business Cards") {
     const bundle = options.businessCardBundle || item.name.split(" — ").slice(1).join(" — ");

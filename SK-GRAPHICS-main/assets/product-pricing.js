@@ -4,7 +4,7 @@
   else root.ProductPricing = api;
 })(typeof globalThis === "undefined" ? this : globalThis, function createProductPricing() {
   const products = {
-    "Brochures": { base: 4, qty: [100, 250, 500, 1000, 2500, 5000] },
+    "Brochures": { base: 455, qty: [25, 50, 100, 250, 500, 1000, 1500, 2000, 2500, 5000, 10000], maxQuantity: 100000 },
     "Posters & Banners": { base: 35, qty: [1, 2, 5, 10, 50], dimensions: { unit: "ft", referenceArea: 6 } },
     "Custom Mugs": { base: 199, qty: [1, 10, 50, 100, 500] },
     "Stickers & Labels": { base: 1.49, qty: [100, 500, 1000, 5000], dimensions: { unit: "in", referenceArea: 4 } },
@@ -18,6 +18,43 @@
     "Custom Stand-Up Zip Lock Pouches": { base: 8.5, qty: [300, 500, 1000], tierPrices: { 300: 8.5, 500: 6.8, 1000: 5.2 } },
     "Custom Branded Packaging Tape": { base: 180, qty: [24, 48, 96], tierPrices: { 24: 180, 48: 150, 96: 115 } }
   };
+
+  const brochureTierRates = [
+    [25, 455, 430, 440], [50, 735, 660, 675], [100, 1350, 1180, 1195],
+    [250, 3250, 2830, 2870], [500, 6225, 5055, 5175], [1000, 10500, 9685, 10150],
+    [1500, 15750, 14525, 15225], [2000, 21000, 19365, 20300],
+    [2500, 26250, 24206, 25375], [5000, 52500, 48412, 50750],
+    [10000, 101500, 101500, 101500]
+  ];
+  const brochureSizeIndex = { A6: 1, A5: 2, DL: 3 };
+  const brochurePaperFactor = { "90 GSM Uncoated": 1, "120 GSM Uncoated": 1.08, "170 GSM Glossy Paper": 1.18 };
+  const brochureFoldFactor = { "Bi-fold": 1, "Tri-fold": 1.1, "Z-fold": 1.12 };
+
+  function brochureTierPrice(size, quantity) {
+    const index = brochureSizeIndex[size];
+    if (quantity > 10000) return 101500 * quantity / 10000;
+    const upperIndex = brochureTierRates.findIndex(([tier]) => tier >= quantity);
+    if (upperIndex <= 0) return brochureTierRates[0][index];
+    const [upperQty, upperPrice] = [brochureTierRates[upperIndex][0], brochureTierRates[upperIndex][index]];
+    const [lowerQty, lowerPrice] = [brochureTierRates[upperIndex - 1][0], brochureTierRates[upperIndex - 1][index]];
+    return lowerPrice + (upperPrice - lowerPrice) * (quantity - lowerQty) / (upperQty - lowerQty);
+  }
+
+  function calculateBrochure(values) {
+    const quantity = Number(values.quantity);
+    const size = String(values.size || "");
+    const paper = String(values.paper || "");
+    const fold = String(values.fold || "");
+    const delivery = String(values.delivery || "");
+    if (!Number.isInteger(quantity) || quantity < 25 || quantity > 100000 || !brochureSizeIndex[size] || !brochurePaperFactor[paper] || !brochureFoldFactor[fold] || delivery !== "Standard") return null;
+    const baseTierPrice = Math.round(brochureTierPrice(size, quantity));
+    const variantTotal = Math.round(baseTierPrice * brochurePaperFactor[paper] * brochureFoldFactor[fold]);
+    const margin = 100;
+    const designFee = values.design === "designer" ? 199 : 0;
+    const deliveryCharge = 0;
+    const total = variantTotal + margin + designFee + deliveryCharge;
+    return { total, quantity, unitPrice: total / quantity, baseTierPrice, variantAdjustment: variantTotal - baseTierPrice, margin, designFee, deliveryCharge, bulkDiscount: 0 };
+  }
 
   function getArea(productName, values, dimensions) {
     if (!dimensions) return 1;
@@ -40,6 +77,7 @@
   function calculate(productName, values = {}) {
     const config = products[productName];
     if (!config) return null;
+    if (productName === "Brochures") return calculateBrochure(values);
     const quantity = Math.max(1, Math.min(9999, Math.floor(Number(values.quantity) || config.qty[0] || 1)));
     const areaMultiplier = getArea(productName, values, config.dimensions);
     if (areaMultiplier === null) return null;

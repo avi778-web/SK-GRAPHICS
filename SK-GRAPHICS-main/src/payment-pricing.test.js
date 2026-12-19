@@ -1,6 +1,7 @@
 const test = require("node:test");
 const assert = require("node:assert/strict");
 const printFinishPricing = require("../assets/print-finish-pricing");
+const productPricing = require("../assets/product-pricing");
 const { calculateOrderPricing, getCanonicalPackagePrice } = require("./payment-pricing");
 
 test("ID card finish prices use the configured quantity and finish surcharge", () => {
@@ -29,11 +30,31 @@ test("custom T-shirt base price is ₹399 and stays consistent with the catalog"
   assert.equal(getCanonicalPackagePrice({ name: "Custom T-Shirts — 1 units", price: 299, qty: 1, customization: { options: { quantity: 1 } } }), 399);
 });
 
-test("server totals reject client prices that differ from the catalog", () => {
-  const item = { name: "Brochures — 100 units", price: 400, qty: 1, customization: { options: { quantity: 100 } } };
-  assert.equal(getCanonicalPackagePrice(item), 400);
-  assert.equal(calculateOrderPricing([item]).total, 400);
+test("brochure tier pricing includes the margin and server rejects client price changes", () => {
+  const options = { quantity: 25, size: "A6", paper: "90 GSM Uncoated", fold: "Bi-fold", delivery: "Standard" };
+  const item = { name: "Brochures — 25 brochures · A6 · 90 GSM Uncoated · Bi-fold", price: 555, qty: 1, customization: { options } };
+  assert.equal(getCanonicalPackagePrice(item), 555);
+  assert.equal(calculateOrderPricing([item]).total, 555);
   assert.equal(calculateOrderPricing([{ ...item, price: 1 }]), null);
+});
+
+test("brochure variants preserve the margin and optional design add-on", () => {
+  const result = productPricing.calculate("Brochures", { quantity: 25, size: "A6", paper: "120 GSM Uncoated", fold: "Tri-fold", delivery: "Standard", design: "designer" });
+  assert.equal(result.baseTierPrice, 455);
+  assert.equal(result.designFee, 199);
+  assert.equal(result.margin, 100);
+  assert.equal(result.deliveryCharge, 0);
+  assert.equal(result.total, 840);
+});
+
+test("brochure custom quantities interpolate and unavailable choices fail closed", () => {
+  const base = { size: "A6", paper: "90 GSM Uncoated", fold: "Bi-fold", delivery: "Standard" };
+  assert.equal(getCanonicalPackagePrice({ name: "Brochures", price: 1143, qty: 1, customization: { options: { ...base, quantity: 75 } } }), 1143);
+  assert.equal(getCanonicalPackagePrice({ name: "Brochures", price: 1, qty: 1, customization: { options: { ...base, quantity: 25, paper: "148gsm Glossy Paper" } } }), null);
+  assert.equal(getCanonicalPackagePrice({ name: "Brochures", price: 1, qty: 1, customization: { options: { ...base, quantity: 25, delivery: "Same Day Delivery - Mumbai" } } }), null);
+  assert.equal(getCanonicalPackagePrice({ name: "Brochures", price: 101600, qty: 1, customization: { options: { ...base, quantity: 10000 } } }), 101600);
+  assert.equal(getCanonicalPackagePrice({ name: "Brochures", price: 1, qty: 1, customization: { options: { ...base, quantity: 24 } } }), null);
+  assert.equal(getCanonicalPackagePrice({ name: "Brochures", price: 1, qty: 1, customization: { options: { ...base, quantity: 100001 } } }), null);
 });
 
 test("configured sizes use the same server-authoritative area pricing", () => {
@@ -44,9 +65,9 @@ test("configured sizes use the same server-authoritative area pricing", () => {
 });
 
 test("server pricing applies only validated, bounded coupon reductions", () => {
-  const item = { name: "Brochures — 100 units", price: 400, qty: 1, customization: { options: { quantity: 100 } } };
+  const item = { name: "Brochures — 25 brochures", price: 555, qty: 1, customization: { options: { quantity: 25, size: "A6", paper: "90 GSM Uncoated", fold: "Bi-fold", delivery: "Standard" } } };
   const result = calculateOrderPricing([item], ["SAVE"], code => code === "SAVE" ? 50 : 0);
-  assert.equal(result.itemTotal, 400);
+  assert.equal(result.itemTotal, 555);
   assert.equal(result.couponDiscount, 50);
-  assert.equal(result.total, 350);
+  assert.equal(result.total, 505);
 });
