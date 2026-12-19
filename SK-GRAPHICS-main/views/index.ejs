@@ -1201,27 +1201,28 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
   let orderToken = createOrderToken();
  let couponReservationToken = orderToken;
  function rotateCheckoutIntent() { if (!paymentInProgress && !pendingPayment && !orderSubmissionInProgress) orderToken = createOrderToken(); }
-  const PRODUCT_CATALOG_WITH_SYNONYMS = [
-    { id:'business-cards', name:'Business Cards', description:'Standard, UV spot, foil, and premium finish options for lasting impressions.', synonyms:['visiting card','card','visting card','identity card','id card','name card','contact card','personal card','corporate card'] },
-    { id:'color-pamphlets', name:'Color Pamphlets', description:'Full-colour, double-sided flyers in A4, A5, A6 and custom sizes.', synonyms:['pamphlet','flyer','parcha','ad paper','leaflet','paper ad','handbill','marketing paper'] },
-    { id:'brochures', name:'Brochures', description:'Bi-fold, tri-fold and Z-fold brochures on premium art paper.', synonyms:['pamphlet folder','company profile','catalog booklet','bifold','trifold','booklet'] },
-    { id:'posters-banners', name:'Posters & Banners', description:'Vibrant large-format vinyl banners, posters, and flex prints for every event.', synonyms:['flex','flex printing','hoarding','banner','poster','wall poster','vinyl print','event banner'] },
-    { id:'custom-mugs', name:'Custom Mugs', description:'Personalized ceramic mugs — ideal corporate gifts with your logo or photo.', synonyms:['cup','coffee mug','photo mug','gift mug','personalized cup','printed mug'] },
-    { id:'stickers-labels', name:'Stickers & Labels', description:'Die-cut, roll, and sheet stickers in any shape — waterproof options available.', synonyms:['sticker','label','packaging sticker','product label','waterproof sticker','logo sticker','adhesive sheet'] },
-    { id:'custom-tshirts', name:'Custom T-Shirts', description:'Sublimation, DTG, and screen-printed t-shirts for events, teams, and gifting.', synonyms:['tshirt','t shirt','tee','printed shirt','custom shirt','team tshirt','event tshirt','kapda print'] },
-    { id:'roll-up-banners', name:'Roll-Up Banners', description:'Retractable standees for exhibitions, retail, and corporate events.', synonyms:['standee','flex standee','rollup','display stand','exhibition banner','vertical banner'] },
-    { id:'diaries-notebooks', name:'Diaries & Notebooks', description:'Custom-branded hardcover and softcover diaries, notepads, and planners.', synonyms:['diary','notebook','pad','register','planner','office diary','custom notepad'] },
-    { id:'presentation-folders', name:'Presentation Folders', description:'Premium printed folders for presentations, proposals, and corporate kits.', synonyms:['file folder','doc folder','paper file','presentation file','office folder','proposal file'] },
-    { id:'canvas-printing', name:'Canvas Printing', description:'Photo-quality canvas prints on stretched frames for homes, offices, and gifts.', synonyms:['photo frame','wall frame','canvas photo','wall art','painting print','stretched canvas'] },
-    { id:'fancy-boxes-packaging', name:'Fancy Boxes & Packaging', description:'Custom packaging, gift boxes, and carry bags with premium finishing options.', synonyms:['box','gift box','carry bag','paper bag','packaging box','sweet box','custom bag'] },
-    { id:'heat-shrink-sleeves', name:'Heat Shrink Sleeve Labels', description:'PVC and PETG shrink labels for water bottles, pickle jars, sauces, and cosmetics.', synonyms:['shrink sleeve','pinni','bottle label','pvc label','petg label','jar label'] },
-    { id:'stand-up-pouches', name:'Stand-Up Zip Lock Pouches', description:'Printed pouches for dry fruits, spices, tea, and snack packaging.', synonyms:['pouch','zip lock pouch','kraft pouch','spice pouch','tea pouch','snack pouch'] },
-    { id:'branded-packaging-tape', name:'Branded Packaging Tape', description:'Logo-printed cello tape for ecommerce shipping boxes and carton sealing.', synonyms:['packing tape','cello tape','carton tape','logo tape','shipping tape'] }
+  const PRODUCT_CATALOG = [
+  { id:'id-card-lanyard', name:'Custom ID Card + Lanyard', description:'Personalized team ID cards with branded lanyards.', searchKeywords:['id card','icard','identity card','lanyard','staff card','office card','employee card','school card','card','ribbon card','gale ka card','पहचान पत्र','आईडी कार्ड'] },
+  { id:'business-cards', name:'Business Cards', description:'Standard, UV spot, foil, and premium finish options for lasting impressions.', searchKeywords:['business card','visiting card','card','name card','contact card','office card','uv card','foil card','company card','विजिटिंग कार्ड','बिजनेस कार्ड'] },
+  { id:'color-pamphlets', name:'Color Pamphlets', description:'Flyers and leaflets, full-colour and double-sided in A4, A5, A6 and custom sizes.', searchKeywords:['flyer','pamphlet','leaflet','parcha','handbill','a4 flyer','a5 flyer','advertising sheet','color pamphlet','पर्चा','पैम्फलेट'] },
+  { id:'brochures', name:'Brochures', description:'Bi-fold, tri-fold and Z-fold brochures on premium art paper.', searchKeywords:['brochure','catalogue','catalog','booklet','tri-fold','bi-fold','menu card','company profile','folder','ब्रोशर','कैटलॉग'] },
+  { id:'posters-banners', name:'Posters & Banners', description:'Vibrant large-format vinyl banners, posters, and flex prints for every event.', searchKeywords:['poster','banner','flex','vinyl banner','hoarding','wall poster','event banner','flex print','bada banner','पोस्टर','बैनर','फ्लेक्स'] },
+  { id:'custom-mugs', name:'Custom Mugs', description:'Personalized ceramic mugs — ideal corporate gifts with your logo or photo.', searchKeywords:['mug','cup','coffee mug','photo mug','printed mug','gift mug','ceramic mug','logo mug','tea cup','मग','कप','फोटो वाला कप'] },
+  { id:'stickers-labels', name:'Stickers & Labels', description:'Die-cut, roll, and sheet stickers in any shape — waterproof options available.', searchKeywords:['sticker','label','decal','waterproof sticker','logo sticker','die cut','roll sticker','product label','bottle label','स्टीकर','लेबल'] },
+  { id:'custom-tshirts', name:'Custom T-Shirts', description:'Sublimation, DTG, and screen-printed t-shirts for events, teams, and gifting.', searchKeywords:['tshirt','t-shirt','shirt','printed tshirt','custom tee','logo tshirt','sublimation','team tshirt','jersey','टीशर्ट','छपी हुई टीशर्ट'] },
+  { id:'roll-up-banners', name:'Roll-Up Banners', description:'Retractable standees for exhibitions, retail, and corporate events.', searchKeywords:['roll up','standee','rollup standee','standing banner','exhibition stand','display stand','retractable banner','khada banner','स्टैंडी','रोल अप बैनर'] },
+  { id:'diaries-notebooks', name:'Diaries & Notebooks', description:'Custom-branded hardcover and softcover diaries, notepads, and planners.', searchKeywords:['diary','notebook','notepad','planner','register','copy','journal','hardcover diary','office diary','डायरी','नोटबुक','कॉपी'] },
+  { id:'presentation-folders', name:'Presentation Folders', description:'Premium printed folders for presentations, proposals, and corporate kits.', searchKeywords:['folder','file','presentation folder','document folder','office file','proposal folder','paper folder','corporate kit','फ़ोल्डर','फाइल'] },
+  { id:'canvas-printing', name:'Canvas Printing', description:'Photo-quality canvas prints on stretched frames for homes, offices, and gifts.', searchKeywords:['canvas','photo frame','wall frame','painting','stretched canvas','wall art','photo print','canvas frame','कैनवास','फोटो फ्रेम'] },
+  { id:'fancy-boxes-packaging', name:'Fancy Boxes & Packaging', description:'Custom packaging, gift boxes, and carry bags with premium finishing options.', searchKeywords:['box','packaging','gift box','carry bag','shopping bag','paper bag','custom box','dabba','sweet box','डिब्बा','पैकेजिंग','गिफ्ट बॉक्स'] },
+  { id:'heat-shrink-sleeves', name:'Heat Shrink Sleeve Labels', description:'PVC and PETG shrink labels for water bottles, pickle jars, sauces, and cosmetics.', searchKeywords:['shrink sleeve','bottle label','pvc sleeve','petg label','jar label','shrink wrap','cosmetic label','bottle wrapper','श्रिंक स्लीव','बोतल लेबल'] },
+  { id:'stand-up-pouches', name:'Stand-Up Zip Lock Pouches', description:'Printed pouches for dry fruits, spices, tea, and snack packaging.', searchKeywords:['pouch','zip lock','ziplock','stand up pouch','food pouch','dry fruit pouch','masala pouch','packet','packing bag','पाउच','ज़िप लॉक'] },
+  { id:'branded-packaging-tape', name:'Branded Packaging Tape', description:'Logo-printed cello tape for ecommerce shipping boxes and carton sealing.', searchKeywords:['tape','cello tape','packaging tape','logo tape','packing tape','printed tape','bopp tape','carton tape','टेप','सेलो टेप'] }
   ];
   const SEARCH_HISTORY_KEY = 'sk_graphics_search_history';
   let searchHistory = [];
   try { const storedHistory = JSON.parse(localStorage.getItem(SEARCH_HISTORY_KEY) || '[]'); searchHistory = Array.isArray(storedHistory) ? storedHistory.filter(item => typeof item === 'string' && item.trim()).slice(0, 8) : []; } catch (_) { searchHistory = []; }
-  const normalizeSearch = value => String(value || '').toLowerCase().trim().replace(/&/g, 'and').replace(/[^a-z0-9]+/g, ' ');
+  const normalizeSearch = value => String(value || '').normalize('NFKC').toLowerCase().trim().replace(/&/g, 'and').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
   function persistSearchHistory() { try { localStorage.setItem(SEARCH_HISTORY_KEY, JSON.stringify(searchHistory)); } catch (_) {} }
   function rememberSearch(query) { const value = String(query || '').trim().replace(/\s+/g, ' '); if (!value) return; searchHistory = [value, ...searchHistory.filter(item => normalizeSearch(item) !== normalizeSearch(value))].slice(0, 8); persistSearchHistory(); }
   function removeSearchHistory(query) { searchHistory = searchHistory.filter(item => item !== query); persistSearchHistory(); renderSearchSuggestions(document.getElementById('productSearch')?.value || ''); document.getElementById('productSearch')?.focus(); }
@@ -1239,27 +1240,35 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
     return row[right.length];
   }
   function fuzzyMatches(query, haystack) {
-    const normalizedQuery = normalizeSearch(query);
-    if (!normalizedQuery) return true;
-    const words = normalizeSearch(haystack).split(' ').filter(Boolean);
-    return normalizedQuery.split(' ').every(queryWord => words.some(word => word.includes(queryWord) || editDistance(queryWord, word) <= (queryWord.length > 5 ? 2 : 1)));
+  const normalizedQuery = normalizeSearch(query);
+  const normalizedHaystack = normalizeSearch(haystack);
+  if (!normalizedQuery) return true;
+  if (normalizedHaystack.includes(normalizedQuery)) return true;
+  const words = normalizedHaystack.split(' ').filter(Boolean);
+  return normalizedQuery.split(' ').every(queryWord => words.some(word => word.includes(queryWord) || editDistance(queryWord, word) <= (queryWord.length > 5 ? 2 : 1)));
   }
   function filterProductCatalog(query) {
     const normalizedQuery = normalizeSearch(query);
     const cards = [...document.querySelectorAll('#productGrid .cat-card')];
     const note = document.getElementById('searchResultsNote');
     let matches = 0;
-    cards.forEach((card, index) => {
-      const product = PRODUCT_CATALOG_WITH_SYNONYMS[index];
-      const haystack = product ? [product.name, product.description, ...product.synonyms].map(normalizeSearch).join(' ') : normalizeSearch(card.textContent);
-      const matched = fuzzyMatches(normalizedQuery, haystack);
-      card.classList.toggle('search-hidden', !matched);
-      if (matched) matches += 1;
-    });
-    if (note) {
-      note.textContent = normalizedQuery ? `${matches} product${matches === 1 ? '' : 's'} found` : '';
-      note.classList.toggle('visible', Boolean(normalizedQuery));
-    }
+  cards.forEach(card => {
+  const title = card.querySelector('.cat-body h5')?.textContent || '';
+  const product = PRODUCT_CATALOG.find(item => normalizeSearch(item.name) === normalizeSearch(title));
+  const haystack = product ? [product.name, product.description, ...product.searchKeywords].join(' ') : `${title} ${card.querySelector('.cat-body p')?.textContent || ''}`;
+  const matched = fuzzyMatches(normalizedQuery, haystack);
+  card.classList.toggle('search-hidden', !matched);
+  if (matched) matches += 1;
+  });
+  if (normalizedQuery && matches === 0) {
+  cards.forEach(card => card.classList.remove('search-hidden'));
+  }
+  if (note) {
+  note.textContent = normalizedQuery
+  ? matches === 0 ? 'Yeh product abhi available nahi hai — hamare baaki products dekhein:' : `${matches} product${matches === 1 ? '' : 's'} found`
+  : '';
+  note.classList.toggle('visible', Boolean(normalizedQuery));
+  }
   }
   function setSearchMode(active) {
     document.body.classList.toggle('search-mode', active);
@@ -1276,8 +1285,8 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
     const normalizedQuery = normalizeSearch(query);
     if (!normalizedQuery) { box.innerHTML = ''; return; }
     const history = searchHistory.filter(item => !normalizedQuery || fuzzyMatches(normalizedQuery, item));
-    const results = PRODUCT_CATALOG_WITH_SYNONYMS.filter(product => {
-      const haystack = [product.name, product.description, ...product.synonyms].map(normalizeSearch).join(' ');
+    const results = PRODUCT_CATALOG.filter(product => {
+      const haystack = [product.name, product.description, ...product.searchKeywords].map(normalizeSearch).join(' ');
       return fuzzyMatches(normalizedQuery, haystack);
     }).slice(0, 6);
     const historyMarkup = history.length ? `<div class="search-history-heading search-history-heading-row"><span>Recent searches</span><button type="button" class="search-history-clear" data-clear-history>Clear History</button></div>${history.map(item => `<div class="search-history-item" role="option"><button type="button" class="search-history-query" data-history-query="${escapeHtml(item)}"><i class="fas fa-clock" aria-hidden="true"></i><span>${escapeHtml(item)}</span></button><button type="button" class="search-history-remove" data-remove-history="${escapeHtml(item)}" aria-label="Remove ${escapeHtml(item)} from search history"><i class="fas fa-times" aria-hidden="true"></i></button></div>`).join('')}` : '';
@@ -1286,11 +1295,11 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
     box.querySelector('.search-no-result-clear')?.addEventListener('click', clearProductSearch);
     box.querySelector('[data-clear-history]')?.addEventListener('click', clearSearchHistory);
     box.querySelectorAll('[data-product-id]').forEach(button => button.addEventListener('click', () => selectSearchProduct(button.dataset.productId)));
-    box.querySelectorAll('[data-history-query]').forEach(button => button.addEventListener('click', () => { const value = button.dataset.historyQuery || ''; const match = PRODUCT_CATALOG_WITH_SYNONYMS.find(product => fuzzyMatches(value, [product.name, ...product.synonyms].join(' '))); if (match) selectSearchProduct(match.id); else { const input = document.getElementById('productSearch'); if (input) { input.value = value; filterProductCatalog(value); } } }));
+    box.querySelectorAll('[data-history-query]').forEach(button => button.addEventListener('click', () => { const value = button.dataset.historyQuery || ''; const match = PRODUCT_CATALOG.find(product => fuzzyMatches(value, [product.name, ...product.searchKeywords].join(' '))); if (match) selectSearchProduct(match.id); else { const input = document.getElementById('productSearch'); if (input) { input.value = value; filterProductCatalog(value); } } }));
     box.querySelectorAll('[data-remove-history]').forEach(button => button.addEventListener('click', event => { event.stopPropagation(); removeSearchHistory(button.dataset.removeHistory || ''); }));
   }
   function selectSearchProduct(productId) {
-    const product = PRODUCT_CATALOG_WITH_SYNONYMS.find(item => item.id === productId);
+    const product = PRODUCT_CATALOG.find(item => item.id === productId);
     const input = document.getElementById('productSearch');
     const note = document.getElementById('searchResultsNote');
     if (!product || !input) return;
@@ -1321,9 +1330,9 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
     const submit = document.querySelector('.search-submit');
     input.addEventListener('input', () => { search?.classList.toggle('has-query', Boolean(input.value)); filterProductCatalog(input.value); renderSearchSuggestions(input.value); });
     input.addEventListener('focus', () => { search?.classList.add('search-active'); setSearchMode(true); renderSearchSuggestions(input.value); });
-    input.addEventListener('keydown', event => { if (event.key === 'Escape') clearProductSearch(); if (event.key === 'Enter') { event.preventDefault(); const match = PRODUCT_CATALOG_WITH_SYNONYMS.find(product => normalizeSearch(product.name) === normalizeSearch(input.value)) || PRODUCT_CATALOG_WITH_SYNONYMS.find(product => [product.name, ...product.synonyms].some(term => normalizeSearch(term) === normalizeSearch(input.value))); if (match) selectSearchProduct(match.id); } });
+    input.addEventListener('keydown', event => { if (event.key === 'Escape') clearProductSearch(); if (event.key === 'Enter' && !event.isComposing && event.keyCode !== 229) { event.preventDefault(); const query = input.value.trim(); if (query) { rememberSearch(query); filterProductCatalog(query); setSearchMode(false); input.blur(); document.getElementById('products')?.scrollIntoView({ behavior:'smooth', block:'start' }); } } });
     document.querySelector('.search-clear')?.addEventListener('click', clearProductSearch);
-    submit?.addEventListener('click', (event) => { event.preventDefault(); event.stopPropagation(); if (input.value.trim()) { const match = PRODUCT_CATALOG_WITH_SYNONYMS.find(product => fuzzyMatches(input.value, [product.name, ...product.synonyms].join(' '))); if (match) selectSearchProduct(match.id); else { input.value = ''; clearProductSearch(); } } else input.focus(); });
+    submit?.addEventListener('click', (event) => { event.preventDefault(); event.stopPropagation(); const query = input.value.trim(); if (query) { rememberSearch(query); filterProductCatalog(query); setSearchMode(false); input.blur(); document.getElementById('products')?.scrollIntoView({ behavior:'smooth', block:'start' }); } else input.focus(); });
     document.getElementById('searchBackdrop')?.addEventListener('click', () => { clearProductSearch(); });
   }
   function addToCart(name, price, bundle = '', customization = null) {
