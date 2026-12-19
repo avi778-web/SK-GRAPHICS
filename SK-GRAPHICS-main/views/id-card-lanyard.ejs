@@ -45,10 +45,12 @@
     .finish-dialog-actions [hidden],#finishQuoteButton[hidden]{display:none!important}
     @media(max-width:700px){.whatsapp-link{padding:7px 9px;font-size:11px}.finish-dialog{width:100%;max-height:90vh;margin:auto 0 0;border-radius:18px 18px 0 0}.finish-dialog-header{padding:18px 16px 14px}.finish-options{padding:14px 16px 6px}.finish-price{margin:10px 16px 14px}.finish-dialog-actions{padding:0 16px 16px;flex-direction:column}}
   </style>
+  <% if (process.env.VERCEL === '1') { %>
   <script>
     window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
   </script>
   <script defer src="/_vercel/insights/script.js"></script>
+  <% } %>
  </head>
 <body>
   <header class="site-header"><div class="shell header-inner"><a class="brand" href="/" aria-label="SK Graphics home"><strong>SK Graphics</strong></a><nav class="nav-actions" aria-label="Contact"><a class="whatsapp-link" href="https://wa.me/918447459316" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp support at +91 84474 59316">WhatsApp</a></nav></div></header>

@@ -7,10 +7,12 @@
 .topbar-actions{display:flex;align-items:center;gap:10px}.topbar-actions .support-action{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 13px;border-radius:10px;background:var(--purple);color:#fff;font-size:13px;font-weight:800;text-decoration:none}.topbar-actions .whatsapp-action{background:#168c57}.topbar-actions .back-link{font-weight:700}@media(max-width:640px){.shell{padding:20px 16px 40px}.topbar{align-items:flex-start;flex-wrap:wrap}.topbar-actions{flex-wrap:wrap;justify-content:flex-end}.topbar-actions .support-action{padding:7px 9px;font-size:12px}}
 html,body{max-width:100%;overflow-x:clip}.layout,.panel,.summary,.topbar,.topbar-actions{min-width:0}@media(max-width:380px){.shell{padding-left:12px;padding-right:12px}.panel,.summary{padding:14px}.choice{padding:8px 10px;font-size:12px}.topbar-actions{gap:6px}.topbar-actions .support-action{padding:7px 8px}}
 </style>
+<% if (process.env.VERCEL === '1') { %>
 <script>
   window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
 </script>
 <script defer src="/_vercel/insights/script.js"></script>
+<% } %>
 </head>
 <body><main class="shell">
 <header class="topbar"><div class="brand">SK <span>Graphics</span></div><nav class="topbar-actions" aria-label="Support and navigation"><a class="support-action" href="/" onclick="try { sessionStorage.setItem('sk-graphics-open-support-chat', '1'); } catch (_) {}">AI Support</a><a class="support-action whatsapp-action" href="https://wa.me/918447459316" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp support at +91 84474 59316">WhatsApp</a><a class="back-link" href="/">Back to website</a></nav></header>
