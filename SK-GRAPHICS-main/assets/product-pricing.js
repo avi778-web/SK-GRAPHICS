@@ -3,6 +3,7 @@
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.ProductPricing = api;
 })(typeof globalThis === "undefined" ? this : globalThis, function createProductPricing() {
+  const FIRST_ORDER_DELIVERY_FEE = 50;
   const products = {
     "Brochures": { base: 455, qty: [25, 50, 100, 250, 500, 1000, 1500, 2000, 2500, 5000, 10000], maxQuantity: 100000 },
     "Posters & Banners": { base: 35, qty: [1, 2, 5, 10, 50], dimensions: { unit: "ft", referenceArea: 6 } },
@@ -98,5 +99,5 @@
     return { total, quantity, areaMultiplier, unitPrice, bulkDiscount: Math.max(0, referenceTotal - total) };
   }
 
-  return { products, calculate };
+  return { products, calculate, FIRST_ORDER_DELIVERY_FEE };
 });

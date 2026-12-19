@@ -586,12 +586,12 @@ app.set("views", viewsDirectory);
    HOME PAGE
 ========================= */
 
-app.get('/configurator', (req, res) => res.render('configurator'));
-app.get('/products/id-card-with-lanyard', (req, res) => res.render('id-card-lanyard'));
+app.get('/configurator', (req, res) => res.render('configurator', { firstOrderDeliveryFee: productPricing.FIRST_ORDER_DELIVERY_FEE }));
+app.get('/products/id-card-with-lanyard', (req, res) => res.render('id-card-lanyard', { firstOrderDeliveryFee: productPricing.FIRST_ORDER_DELIVERY_FEE }));
 
 app.get("/", (req, res, next) => {
   try {
-    return res.render("index");
+    return res.render("index", { firstOrderDeliveryFee: productPricing.FIRST_ORDER_DELIVERY_FEE });
   } catch (error) {
     console.error("HOME PAGE ERROR:", error);
     return next(error);

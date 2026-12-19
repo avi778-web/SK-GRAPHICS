@@ -4,6 +4,13 @@ const printFinishPricing = require("../assets/print-finish-pricing");
 const productPricing = require("../assets/product-pricing");
 const { calculateOrderPricing, getCanonicalPackagePrice } = require("./payment-pricing");
 
+test("first-order delivery reference fee is centralized without changing free delivery totals", () => {
+  assert.equal(productPricing.FIRST_ORDER_DELIVERY_FEE, 50);
+  const result = productPricing.calculate("Brochures", { quantity: 25, size: "A6", paper: "90 GSM Uncoated", fold: "Bi-fold", delivery: "Standard" });
+  assert.equal(result.deliveryCharge, 0);
+  assert.equal(result.total, result.baseTierPrice + result.margin);
+});
+
 test("ID card finish prices use the configured quantity and finish surcharge", () => {
   assert.deepEqual(printFinishPricing.calculateIdCard(10, "standard"), {
     quantity: 10, unitPrice: 70, basePrice: 70, surchargePerSet: 0, total: 700, finish: "standard"

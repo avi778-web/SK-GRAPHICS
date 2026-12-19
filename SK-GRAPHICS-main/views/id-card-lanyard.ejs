@@ -63,7 +63,7 @@
           <p class="product-intro">Give your team a polished, consistent look with personalized ID cards and a lanyard branded for your business.</p>
           <div class="price-panel"><div><div class="price-main"><strong id="heroUnitPrice">₹70</strong><span id="heroUnitLabel">per set</span></div></div><div class="minimum-note" id="minimumNote">Minimum order<br><strong>10 pieces · ₹700</strong></div></div>
           <div class="quantity-row"><div class="quantity-copy"><strong>Choose your quantity</strong><span>Live price updates as you order</span></div><div class="stepper" role="group" aria-label="Quantity selector"><button type="button" id="quantityDown" aria-label="Decrease quantity">−</button><input id="quantity" type="number" min="10" max="5000" step="1" value="10" aria-label="Quantity in pieces"><button type="button" id="quantityUp" aria-label="Increase quantity">+</button></div></div>
-          <div class="shipping-line"><span>Shipping</span><del>₹750</del><span class="free-pill">FREE DELIVERY</span><span>across India</span></div>
+          <div class="shipping-line"><span>Shipping</span><del>₹<%= firstOrderDeliveryFee %></del><span class="free-pill">FREE DELIVERY</span><span>across India</span></div>
           <button class="primary-button hero-cta" id="openCustomization" type="button">Customize your order <span aria-hidden="true">→</span></button>
           <div class="secure-note"><span aria-hidden="true">▣</span><span>Secure payment powered by Razorpay · No payment details stored here</span></div>
         </div>
@@ -97,7 +97,7 @@
           <div class="field upload-text"><label for="lanyardText">Lanyard text (optional)</label><input id="lanyardText" name="lanyardText" type="text" maxlength="160" placeholder="Add a company name or short line"></div>
           <div class="field"><label for="instructions">Special instructions for printing *</label><textarea id="instructions" name="instructions" maxlength="1000" placeholder="Share any color, layout, or print preferences." required></textarea><small>Artwork proof approval is confirmed with you before production begins.</small></div>
           <div class="privacy-note"><span class="privacy-mark" aria-hidden="true">▣</span><span>Your artwork is uploaded to private storage and linked to this order only. Please upload files you have permission to use.</span></div>
-          <div class="summary-box" aria-label="Order price summary"><div class="summary-line"><span><span id="summaryQuantity">10</span> ID card sets × <span id="summaryUnitPrice">₹70</span></span><strong id="summaryItems">₹700</strong></div><div class="summary-line"><span>Delivery</span><strong>FREE <del style="color:#8b96a2;font-weight:500">₹750</del></strong></div><div class="summary-line summary-total"><span>Total to pay</span><strong id="summaryTotal">₹700</strong></div></div>
+          <div class="summary-box" aria-label="Order price summary"><div class="summary-line"><span><span id="summaryQuantity">10</span> ID card sets × <span id="summaryUnitPrice">₹70</span></span><strong id="summaryItems">₹700</strong></div><div class="summary-line"><span>Delivery</span><strong>FREE <del style="color:#8b96a2;font-weight:500">₹<%= firstOrderDeliveryFee %></del></strong></div><div class="summary-line summary-total"><span>Total to pay</span><strong id="summaryTotal">₹700</strong></div></div>
           <button class="primary-button pay-button" id="payButton" type="submit" disabled>Pay ₹700 securely with Razorpay <span aria-hidden="true">→</span></button>
           <button class="secondary-button retry-payment-button" id="retryPaymentVerification" type="button" hidden>Retry payment confirmation</button>
           <a class="secondary-button" id="finishQuoteButton" href="https://wa.me/918447459316" target="_blank" rel="noopener noreferrer" hidden>Request a finish quote on WhatsApp</a>
@@ -148,6 +148,7 @@
   <script type="module">
     import { upload } from '/assets/blob-client.js';
     (() => {
+      const FIRST_ORDER_DELIVERY_FEE = <%= firstOrderDeliveryFee %>;
       const idCardPricing = window.PrintFinishPricing.idCard;
       const pricePerPiece = idCardPricing.basePrice;
       const minimumQuantity = idCardPricing.minimumQuantity;
@@ -475,7 +476,7 @@
           ...(privateRosterCount ? ['', `Staff photos / roster: ${privateRosterCount} private upload(s) attached to the order; no public links shared.`] : []),
           `Lanyard text: ${document.getElementById('lanyardText').value.trim() || 'None'}`,
           '', '*Verified payment receipt:*', `Unit price: ${money(finish.unitPrice)} per set`, `Items: ${money(total)}`,
-          'Delivery: FREE', `*Total paid: ${money(total)}*`, 'Payment status: Captured and verified', `Verified: ${confirmedAt}`,
+          `Delivery: FREE (~₹${FIRST_ORDER_DELIVERY_FEE}~ waived)`, `*Total paid: ${money(total)}*`, 'Payment status: Captured and verified', `Verified: ${confirmedAt}`,
           `*Print instructions:* ${document.getElementById('instructions').value.trim()}`,
           result.deliveryMessage || 'Artwork review and proof confirmation required before printing.'
         ].join('\n');
@@ -485,7 +486,7 @@
         [
           ['Order ID', orderId], ['Payment ID', paymentId], ['Customer', name], ['Mobile', phone],
           ['Organization', organization || 'Not provided'], ['Product', `ID card + branded lanyard · ${quantity} sets`],
-          ['Finish', finish.label], ['Unit price', `${money(finish.unitPrice)} per set`], ['Total paid', money(total)],
+          ['Finish', finish.label], ['Unit price', `${money(finish.unitPrice)} per set`], ['Delivery', `FREE (₹${FIRST_ORDER_DELIVERY_FEE} waived)`], ['Total paid', money(total)],
           ['Payment status', 'Captured and verified'], ['Verified at', confirmedAt]
         ].forEach(([label, value]) => {
           const row = document.createElement('div');
