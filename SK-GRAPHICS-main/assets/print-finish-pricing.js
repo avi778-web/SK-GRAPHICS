@@ -4,7 +4,7 @@
   else root.PrintFinishPricing = api;
 })(typeof globalThis === "undefined" ? this : globalThis, function createPrintFinishPricing() {
   const idCard = {
-    basePrice: 70,
+    basePrice: 95,
     minimumQuantity: 10,
     maximumQuantity: 5000,
     finishes: {
@@ -25,14 +25,7 @@
     "glossy-foil": 800,
     "holographic-foil": 900
   });
-
-  const businessCardPackages = Object.freeze({
-    "single:50": 399,
-    "single:100": 599,
-    "single:200": 999,
-    "double:100": 799,
-    "double:200": 1399
-  });
+  const businessCardPackages = Object.freeze({ pvcSingle: 349, normalHundred: 849 });
 
   function calculateIdCard(quantity, finishKey) {
     const count = Number(quantity);
@@ -44,13 +37,11 @@
 
   function calculateBusinessCardPackage(bundle, finishKey = "standard") {
     const value = String(bundle || "").toLowerCase();
-    const match = value.match(/\b(50|100|200)\b/);
-    if (!match) return null;
-    const quantity = Number(match[1]);
-    const sides = /double/.test(value) ? "double" : "single";
-    const basePrice = businessCardPackages[`${sides}:${quantity}`];
     const surchargePerHundred = businessCardSurchargesPerHundred[finishKey];
-    if (!basePrice || surchargePerHundred === undefined) return null;
+    if (surchargePerHundred === undefined) return null;
+    const quantity = /normal|100\s*pcs|100\s*cards/.test(value) ? 100 : /pvc|single card/.test(value) ? 1 : 0;
+    if (!quantity) return null;
+    const basePrice = quantity === 1 ? businessCardPackages.pvcSingle : businessCardPackages.normalHundred;
     return basePrice + Math.round(surchargePerHundred * quantity / 100);
   }
 

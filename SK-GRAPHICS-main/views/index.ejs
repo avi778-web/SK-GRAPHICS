@@ -304,6 +304,18 @@
       transition: transform .35s ease, filter .35s ease;
     }
     .cat-card:hover .cat-img img { transform: scale(1.06); filter: saturate(1.08); }
+    .product-gallery { width:100%; height:100%; position:relative; overflow:hidden; }
+    .product-gallery-track { display:flex; height:100%; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; touch-action:pan-x; }
+    .product-gallery-track::-webkit-scrollbar { display:none; }
+    .product-gallery-slide { min-width:100%; height:100%; aspect-ratio:1; position:relative; scroll-snap-align:start; display:grid; place-items:center; background:#f4f7f9; }
+    .product-gallery-slide img { width:100%; height:100%; aspect-ratio:1; object-fit:cover; }
+    .product-gallery-fallback { padding:20px; color:var(--text-light); text-align:center; font-size:13px; }
+    .product-gallery-controls { position:absolute; inset:auto 8px 8px; display:flex; align-items:center; justify-content:center; gap:7px; pointer-events:none; }
+    .product-gallery-controls button { pointer-events:auto; border:0; cursor:pointer; }
+    .product-gallery-arrow { width:28px; height:28px; border-radius:50%; background:rgba(255,255,255,.92); color:var(--text); box-shadow:0 1px 5px rgba(0,0,0,.18); }
+    .product-gallery-dots { display:flex; gap:5px; }
+    .product-gallery-dot { width:8px; height:8px; padding:0; border-radius:50%; background:rgba(255,255,255,.65); }
+    .product-gallery-dot[aria-current="true"] { background:#fff; outline:1px solid var(--primary); }
 
     .cat-body { padding: 15px 17px 17px; }
     .cat-body h5 { font-size: 15px; font-weight: 700; margin-bottom: 6px; color: var(--text); }
@@ -379,8 +391,6 @@
  .f-soc-icon:hover, .f-soc-icon:focus-visible, .f-soc-icon:active { color:#fff; transform:scale(1.1); outline:none; }
  .f-soc-icon.whatsapp-link:hover, .f-soc-icon.whatsapp-link:focus-visible, .f-soc-icon.whatsapp-link:active { background:#25D366; box-shadow:0 0 18px rgba(37,211,102,.38); }
  .f-soc-icon.instagram-link:hover, .f-soc-icon.instagram-link:focus-visible, .f-soc-icon.instagram-link:active { background:radial-gradient(circle at 30% 107%, #fdf497 0%, #fdf497 5%, #fd5949 45%, #d6249f 60%, #285AEB 90%); box-shadow:0 0 18px rgba(214,36,159,.4); }
- .f-soc-icon.facebook-link:hover, .f-soc-icon.facebook-link:focus-visible, .f-soc-icon.facebook-link:active { background:#1877F2; box-shadow:0 0 18px rgba(24,119,242,.4); }
- .f-soc-icon.youtube-link:hover, .f-soc-icon.youtube-link:focus-visible, .f-soc-icon.youtube-link:active { background:#FF0000; box-shadow:0 0 18px rgba(255,0,0,.4); }
     .f-col h6 { font-size: 13.5px; font-weight: 800; color: #fff; margin-bottom: 18px; text-transform: uppercase; letter-spacing: .8px; }
     .f-col ul li { margin-bottom: 9px; }
     .f-col ul li a { font-size: 13.5px; color: rgba(255,255,255,.62); transition: all .2s; display: flex; align-items: center; gap: 7px; }
@@ -629,8 +639,7 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
     <button type="button" class="mobile-nav-close" aria-label="Close navigation menu" onclick="toggleMobileNav()">×</button>
     <a href="#products" onclick="toggleMobileNav()">Our Products</a>
     <a href="#products" onclick="toggleMobileNav()">All Products</a>
-    <a href="https://instagram.com/hey.avipal" target="_blank" rel="noopener noreferrer">Instagram</a>
-    <a href="https://youtube.com/@surajpal-1518u" target="_blank" rel="noopener noreferrer">YouTube</a>
+    <a href="https://instagram.com/sk_graphics_offficial" target="_blank" rel="noopener noreferrer">Open in Insta</a>
     <a href="#contact" onclick="toggleMobileNav()">Contact / Support</a>
   </nav>
 </div>
@@ -708,8 +717,7 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
     </div>
 
     <div class="hdr-social" aria-label="Social media links">
-      <a class="social-link instagram-link" href="https://instagram.com/hey.avipal" target="_blank" rel="noopener noreferrer" aria-label="Instagram @avi.pal"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.7 2h8.6A5.7 5.7 0 0 1 22 7.7v8.6a5.7 5.7 0 0 1-5.7 5.7H7.7A5.7 5.7 0 0 1 2 16.3V7.7A5.7 5.7 0 0 1 7.7 2Zm0 2A3.7 3.7 0 0 0 4 7.7v8.6A3.7 3.7 0 0 0 7.7 20h8.6a3.7 3.7 0 0 0 3.7-3.7V7.7A3.7 3.7 0 0 0 16.3 4H7.7Zm8.8 1.5a1.3 1.3 0 1 1 0 2.6 1.3 1.3 0 0 1 0-2.6ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0-3-3Z"/></svg><span>Instagram</span></a>
-      <a class="social-link" href="https://youtube.com/@surajpal-1518u" target="_blank" rel="noopener noreferrer" aria-label="YouTube @surajpal-1518u"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23.5 6.2a3 3 0 0 0-2.1-2.1C19.5 3.5 12 3.5 12 3.5s-7.5 0-9.4.6A3 3 0 0 0 .5 6.2 31.8 31.8 0 0 0 0 12a31.8 31.8 0 0 0 .5 5.8 3 3 0 0 0 2.1 2.1c1.9.6 9.4.6 9.4.6s7.5 0 9.4-.6a3 3 0 0 0 2.1-2.1A31.8 31.8 0 0 0 24 12a31.8 31.8 0 0 0-.5-5.8ZM9.6 15.5v-7l6.2 3.5-6.2 3.5Z"/></svg><span>YouTube</span></a>
+      <a class="social-link instagram-link" href="https://instagram.com/sk_graphics_offficial" target="_blank" rel="noopener noreferrer" aria-label="Open in Insta @sk_graphics_offficial"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.7 2h8.6A5.7 5.7 0 0 1 22 7.7v8.6a5.7 5.7 0 0 1-5.7 5.7H7.7A5.7 5.7 0 0 1 2 16.3V7.7A5.7 5.7 0 0 1 7.7 2Zm0 2A3.7 3.7 0 0 0 4 7.7v8.6A3.7 3.7 0 0 0 7.7 20h8.6a3.7 3.7 0 0 0 3.7-3.7V7.7A3.7 3.7 0 0 0 16.3 4H7.7Zm8.8 1.5a1.3 1.3 0 1 1 0 2.6 1.3 1.3 0 0 1 0-2.6ZM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0-3-3Z"/></svg><span>Open in Insta</span></a>
     </div>
 
     <div class="hdr-icons">
@@ -762,16 +770,16 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
     <div class="cats-grid" id="productGrid">
       <a class="cat-card id-card-lanyard-card" href="/products/id-card-with-lanyard" style="color:inherit;text-decoration:none">
         <div class="cat-img"><img decoding="async" src="/assets/sk-id-card-lanyard.png" alt="Custom ID card with branded lanyard" loading="lazy"></div>
-        <div class="cat-body"><h5>Custom ID Card + Lanyard</h5><p>Personalized team ID cards with a custom branded lanyard, from ₹70 per set.</p><span class="cat-link"><i class="fas fa-shopping-bag" aria-hidden="true"></i><span> Customize &amp; Order</span></span></div>
+        <div class="cat-body"><h5>Custom ID Card + Lanyard</h5><p>Personalized team ID cards with a custom branded lanyard, from ₹95 per set.</p><span class="cat-link"><i class="fas fa-shopping-bag" aria-hidden="true"></i><span> Customize &amp; Order</span></span></div>
       </a>
       <!-- 1. Business Cards -->
       <div class="cat-card" onclick="openProductOptions('Business Cards')">
         <div class="cat-img">
-          <img decoding="async" src="/assets/sk-business-cards.png" alt="Business Cards" loading="lazy"><div class="cat-circle-badge"><img decoding="async" src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-6B9VsEQX1C1XedOB5Z0l6grVD479ub.png" alt="SK Graphics logo"></div>
+          <img decoding="async" src="/assets/sk-business-cards.png" alt="Business Cards" loading="lazy"><div class="cat-circle-badge"><img decoding="async" src="/assets/sk-graphics-logo.png" alt="SK Graphics logo"></div>
  </div>
  <div class="cat-body">
           <h5>Business Cards</h5>
-          <p>Standard, UV spot, foil, and premium finish options for lasting impressions.</p><button type="button" class="cat-link"><i class="fas fa-shopping-bag" aria-hidden="true"></i><span> Add to Cart +</span></button>
+          <p>PVC single card ₹349 / pc · Normal card ₹849 / 100 pcs.</p><button type="button" class="cat-link"><i class="fas fa-shopping-bag" aria-hidden="true"></i><span> Add to Cart +</span></button>
         </div>
       </div>
 
@@ -779,11 +787,11 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
       <div class="cat-card" onclick="openProductOptions('Color Pamphlets')">
         <div class="cat-img">
           <img decoding="async" src="/assets/sk-flyers-clean.png" alt="Flyers & Leaflets" loading="lazy" onerror="this.onerror=null;this.src='/assets/sk-flyers-leaflets.png'">
- <div class="cat-circle-badge"><img decoding="async" src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-6B9VsEQX1C1XedOB5Z0l6grVD479ub.png" alt="SK Graphics logo"></div>
+ <div class="cat-circle-badge"><img decoding="async" src="/assets/sk-graphics-logo.png" alt="SK Graphics logo"></div>
  </div>
  <div class="cat-body">
           <h5>Color Pamphlets</h5>
-          <p>Full-colour, double-sided flyers in A4, A5, A6 and custom sizes.</p>
+          <p>Full-colour pamphlets and flyers · ₹949 / 100 pcs.</p>
           <button type="button" class="cat-link"><i class="fas fa-shopping-bag" aria-hidden="true"></i><span> Add to Cart +</span></button>
         </div>
       </div>
@@ -792,11 +800,11 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
       <div class="cat-card" onclick="openConfiguredProductOptions('Brochures')">
         <div class="cat-img">
           <img decoding="async" src="/assets/sk-brochures.png" alt="Brochures" loading="lazy">
- <div class="cat-circle-badge"><img decoding="async" src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-6B9VsEQX1C1XedOB5Z0l6grVD479ub.png" alt="SK Graphics logo"></div>
+ <div class="cat-circle-badge"><img decoding="async" src="/assets/sk-graphics-logo.png" alt="SK Graphics logo"></div>
  </div>
  <div class="cat-body">
           <h5>Brochures</h5>
-          <p>Bi-fold, tri-fold and Z-fold brochures on premium art paper.</p>
+          <p>Bi-fold, tri-fold and Z-fold brochures · ₹539–₹1,399+ by size, stock and quantity.</p>
           <button type="button" class="cat-link"><i class="fas fa-shopping-bag" aria-hidden="true"></i><span> Add to Cart +</span></button>
         </div>
       </div>
@@ -805,11 +813,11 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
       <div class="cat-card" onclick="openConfiguredProductOptions('Posters & Banners')">
         <div class="cat-img">
           <img decoding="async" src="/assets/sk-banners.png" alt="Posters & Banners" loading="lazy">
- <div class="cat-circle-badge"><img decoding="async" src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-6B9VsEQX1C1XedOB5Z0l6grVD479ub.png" alt="SK Graphics logo"></div>
+ <div class="cat-circle-badge"><img decoding="async" src="/assets/sk-graphics-logo.png" alt="SK Graphics logo"></div>
  </div>
  <div class="cat-body">
           <h5>Posters &amp; Banners</h5>
-          <p>Vibrant large-format vinyl banners, posters, and flex prints for every event.</p>
+          <p>Large-format prints · ₹42 per sq. ft.</p>
           <button type="button" class="cat-link"><i class="fas fa-shopping-bag" aria-hidden="true"></i><span> Add to Cart +</span></button>
         </div>
       </div>
@@ -818,11 +826,11 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
       <div class="cat-card" onclick="openConfiguredProductOptions('Custom Mugs')">
         <div class="cat-img">
           <img decoding="async" src="/assets/sk-mugs.png" alt="Custom Mugs" loading="lazy">
- <div class="cat-circle-badge"><img decoding="async" src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-6B9VsEQX1C1XedOB5Z0l6grVD479ub.png" alt="SK Graphics logo"></div>
+ <div class="cat-circle-badge"><img decoding="async" src="/assets/sk-graphics-logo.png" alt="SK Graphics logo"></div>
  </div>
  <div class="cat-body">
           <h5>Custom Mugs</h5>
-          <p>Personalized ceramic mugs — ideal corporate gifts with your logo or photo.</p>
+          <p>Personalized ceramic mugs · ₹399 / pc.</p>
           <button type="button" class="cat-link"><i class="fas fa-shopping-bag" aria-hidden="true"></i><span> Add to Cart +</span></button>
         </div>
       </div>
@@ -831,11 +839,11 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
       <div class="cat-card" onclick="openConfiguredProductOptions('Stickers & Labels')">
         <div class="cat-img">
           <img decoding="async" src="/assets/sk-stickers.png" alt="Stickers & Labels" loading="lazy">
- <div class="cat-circle-badge"><img decoding="async" src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-6B9VsEQX1C1XedOB5Z0l6grVD479ub.png" alt="SK Graphics logo"></div>
+ <div class="cat-circle-badge"><img decoding="async" src="/assets/sk-graphics-logo.png" alt="SK Graphics logo"></div>
  </div>
  <div class="cat-body">
           <h5>Stickers &amp; Labels</h5>
-          <p>Die-cut, roll, and sheet stickers in any shape — waterproof options available.</p>
+          <p>Custom stickers and labels · ₹499 / 100 pcs.</p>
           <button type="button" class="cat-link"><i class="fas fa-shopping-bag" aria-hidden="true"></i><span> Add to Cart +</span></button>
         </div>
       </div>
@@ -844,11 +852,11 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
       <div class="cat-card" onclick="openConfiguredProductOptions('Custom T-Shirts')">
         <div class="cat-img">
           <img decoding="async" src="/assets/sk-tshirt.png" alt="Custom T-Shirts" loading="lazy">
- <div class="cat-circle-badge"><img decoding="async" src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-6B9VsEQX1C1XedOB5Z0l6grVD479ub.png" alt="SK Graphics logo"></div>
+ <div class="cat-circle-badge"><img decoding="async" src="/assets/sk-graphics-logo.png" alt="SK Graphics logo"></div>
  </div>
  <div class="cat-body">
           <h5>Custom T-Shirts</h5>
-          <p>Sublimation, DTG, and screen-printed t-shirts for events, teams, and gifting.</p>
+          <p>Small / logo print ₹499 approx. · Multi-color full print ₹649 / pc.</p>
           <button type="button" class="cat-link"><i class="fas fa-shopping-bag" aria-hidden="true"></i><span> Add to Cart +</span></button>
         </div>
       </div>
@@ -857,11 +865,11 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
       <div class="cat-card" onclick="openConfiguredProductOptions('Roll-Up Banners')">
         <div class="cat-img">
           <img decoding="async" src="/assets/sk-roll-up-banner.png" alt="Roll-Up Banners" loading="lazy">
- <div class="cat-circle-badge"><img decoding="async" src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-6B9VsEQX1C1XedOB5Z0l6grVD479ub.png" alt="SK Graphics logo"></div>
+ <div class="cat-circle-badge"><img decoding="async" src="/assets/sk-graphics-logo.png" alt="SK Graphics logo"></div>
  </div>
  <div class="cat-body">
           <h5>Roll-Up Banners</h5>
-          <p>Retractable standees for exhibitions, retail, and corporate events.</p>
+          <p>Roll-up banner (6 × 3 ft) · ₹1,799 / pc.</p>
           <button type="button" class="cat-link"><i class="fas fa-shopping-bag" aria-hidden="true"></i><span> Add to Cart +</span></button>
         </div>
       </div>
@@ -870,11 +878,11 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
       <div class="cat-card" onclick="openConfiguredProductOptions('Diaries & Notebooks')">
         <div class="cat-img">
           <img decoding="async" src="/assets/sk-notebooks.png" alt="Diaries & Notebooks" loading="lazy">
- <div class="cat-circle-badge"><img decoding="async" src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-6B9VsEQX1C1XedOB5Z0l6grVD479ub.png" alt="SK Graphics logo"></div>
+ <div class="cat-circle-badge"><img decoding="async" src="/assets/sk-graphics-logo.png" alt="SK Graphics logo"></div>
  </div>
  <div class="cat-body">
           <h5>Diaries &amp; Notebooks</h5>
-          <p>Custom-branded hardcover and softcover diaries, notepads, and planners.</p>
+          <p>Notebook ₹349 / pc · Diary ₹399 / pc.</p>
           <button type="button" class="cat-link"><i class="fas fa-shopping-bag" aria-hidden="true"></i><span> Add to Cart +</span></button>
         </div>
       </div>
@@ -883,11 +891,11 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
       <div class="cat-card" onclick="openConfiguredProductOptions('Presentation Folders')">
         <div class="cat-img">
           <img decoding="async" src="/assets/sk-presentation-folders.png" alt="Presentation Folders" loading="lazy">
- <div class="cat-circle-badge"><img decoding="async" src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-6B9VsEQX1C1XedOB5Z0l6grVD479ub.png" alt="SK Graphics logo"></div>
+ <div class="cat-circle-badge"><img decoding="async" src="/assets/sk-graphics-logo.png" alt="SK Graphics logo"></div>
  </div>
  <div class="cat-body">
           <h5>Presentation Folders</h5>
-          <p>Premium printed folders for presentations, proposals, and corporate kits.</p>
+          <p>Presentation folders · ₹59 / pc.</p>
           <button type="button" class="cat-link"><i class="fas fa-shopping-bag" aria-hidden="true"></i><span> Add to Cart +</span></button>
         </div>
       </div>
@@ -896,11 +904,11 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
       <div class="cat-card" onclick="openConfiguredProductOptions('Canvas Printing')">
         <div class="cat-img">
           <img decoding="async" src="/assets/sk-canvas-printing.png" alt="Canvas Printing" loading="lazy">
- <div class="cat-circle-badge"><img decoding="async" src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-6B9VsEQX1C1XedOB5Z0l6grVD479ub.png" alt="SK Graphics logo"></div>
+ <div class="cat-circle-badge"><img decoding="async" src="/assets/sk-graphics-logo.png" alt="SK Graphics logo"></div>
  </div>
  <div class="cat-body">
           <h5>Canvas Printing</h5>
-          <p>Photo-quality canvas prints on stretched frames for homes, offices, and gifts.</p>
+          <p>Canvas printing (12 × 18 in) · ₹999 / pc.</p>
           <button type="button" class="cat-link"><i class="fas fa-shopping-bag" aria-hidden="true"></i><span> Add to Cart +</span></button>
         </div>
       </div>
@@ -909,18 +917,18 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
       <div class="cat-card" onclick="openConfiguredProductOptions('Fancy Boxes & Packaging')">
         <div class="cat-img">
           <img decoding="async" src="/assets/sk-fancy-boxes.png" alt="Fancy Boxes & Packaging" loading="lazy">
- <div class="cat-circle-badge"><img decoding="async" src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-6B9VsEQX1C1XedOB5Z0l6grVD479ub.png" alt="SK Graphics logo"></div>
+ <div class="cat-circle-badge"><img decoding="async" src="/assets/sk-graphics-logo.png" alt="SK Graphics logo"></div>
  </div>
  <div class="cat-body">
           <h5>Fancy Boxes &amp; Packaging</h5>
-          <p>Custom packaging, gift boxes, and carry bags with premium finishing options.</p>
+          <p>Fancy boxes and packaging · ₹49 / pc.</p>
           <button type="button" class="cat-link"><i class="fas fa-shopping-bag" aria-hidden="true"></i><span> Add to Cart +</span></button>
         </div>
       </div>
       <!-- Startup packaging products -->
-      <div class="cat-card" onclick="openConfiguredProductOptions('Custom Heat Shrink Sleeve Labels')"><div class="cat-img"><img decoding="async" src="/assets/sk-shrink-sleeve.png" alt="Custom heat shrink sleeve labels" loading="lazy"><div class="cat-circle-badge"><img decoding="async" src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-6B9VsEQX1C1XedOB5Z0l6grVD479ub.png" alt="SK Graphics logo"></div></div><div class="cat-body"><h5>Heat Shrink Sleeve Labels</h5><p>PVC and PETG shrink labels for bottles, jars and cosmetics.</p><button type="button" class="cat-link"><i class="fas fa-shopping-bag" aria-hidden="true"></i><span> Add to Cart +</span></button></div></div>
-      <div class="cat-card" onclick="openConfiguredProductOptions('Custom Stand-Up Zip Lock Pouches')"><div class="cat-img"><img decoding="async" src="/assets/sk-standup-pouches.png" alt="Custom stand-up zip lock pouches" loading="lazy"><div class="cat-circle-badge"><img decoding="async" src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-6B9VsEQX1C1XedOB5Z0l6grVD479ub.png" alt="SK Graphics logo"></div></div><div class="cat-body"><h5>Stand-Up Zip Lock Pouches</h5><p>Printed pouches for dry fruits, spices, tea and snacks.</p><button type="button" class="cat-link"><i class="fas fa-shopping-bag" aria-hidden="true"></i><span> Add to Cart +</span></button></div></div>
-      <div class="cat-card" onclick="openConfiguredProductOptions('Custom Branded Packaging Tape')"><div class="cat-img"><img decoding="async" src="/assets/sk-branded-tape.png" alt="Custom branded packaging tape" loading="lazy"><div class="cat-circle-badge"><img decoding="async" src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-6B9VsEQX1C1XedOB5Z0l6grVD479ub.png" alt="SK Graphics logo"></div></div><div class="cat-body"><h5>Branded Packaging Tape</h5><p>Logo-printed cello tape for ecommerce cartons and shipping boxes.</p><button type="button" class="cat-link"><i class="fas fa-shopping-bag" aria-hidden="true"></i><span> Add to Cart +</span></button></div></div>
+      <div class="cat-card" onclick="openConfiguredProductOptions('Custom Heat Shrink Sleeve Labels')"><div class="cat-img"><img decoding="async" src="/assets/sk-shrink-sleeve.png" alt="Custom heat shrink sleeve labels" loading="lazy"><div class="cat-circle-badge"><img decoding="async" src="/assets/sk-graphics-logo.png" alt="SK Graphics logo"></div></div><div class="cat-body"><h5>Heat Shrink Sleeve Labels</h5><p>Heat-shrink labels · Bottle ₹9.99 / pc · Jar ₹16.30 / pc.</p><button type="button" class="cat-link"><i class="fas fa-shopping-bag" aria-hidden="true"></i><span> Add to Cart +</span></button></div></div>
+      <div class="cat-card" onclick="openConfiguredProductOptions('Custom Stand-Up Zip Lock Pouches')"><div class="cat-img"><img decoding="async" src="/assets/sk-standup-pouches.png" alt="Custom stand-up zip lock pouches" loading="lazy"><div class="cat-circle-badge"><img decoding="async" src="/assets/sk-graphics-logo.png" alt="SK Graphics logo"></div></div><div class="cat-body"><h5>Stand-Up Zip Lock Pouches</h5><p>Stand-up zip-lock pouches · ₹9.99 / pc.</p><button type="button" class="cat-link"><i class="fas fa-shopping-bag" aria-hidden="true"></i><span> Add to Cart +</span></button></div></div>
+      <div class="cat-card" onclick="openConfiguredProductOptions('Custom Branded Packaging Tape')"><div class="cat-img"><img decoding="async" src="/assets/sk-branded-tape.png" alt="Custom branded packaging tape" loading="lazy"><div class="cat-circle-badge"><img decoding="async" src="/assets/sk-graphics-logo.png" alt="SK Graphics logo"></div></div><div class="cat-body"><h5>Branded Packaging Tape</h5><p>Logo + contact details · 2 in ₹48 / pc · 3 in ₹42 / pc.</p><button type="button" class="cat-link"><i class="fas fa-shopping-bag" aria-hidden="true"></i><span> Add to Cart +</span></button></div></div>
     </div>
 
     <div style="text-align:center;margin-top:36px">
@@ -1021,9 +1029,7 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
           <p class="f-desc">One-stop shop for business cards, brochures, flyers, banners, cups, t-shirts, packaging & more.</p>
           <div class="f-social" aria-label="Social media links">
             <a href="https://wa.me/918447459316" target="_blank" rel="noopener noreferrer" class="social-link f-soc-icon whatsapp-link" aria-label="Contact on WhatsApp"><i class="fab fa-whatsapp"></i></a>
-            <a href="https://instagram.com/hey.avipal" target="_blank" rel="noopener noreferrer" class="social-link f-soc-icon instagram-link" aria-label="Follow on Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.7 2h8.6A5.7 5.7 0 0 1 22 7.7v8.6a5.7 5.7 0 0 1-5.7 5.7H7.7A5.7 5.7 0 0 1 2 16.3V7.7A5.7 5.7 0 0 1 7.7 2Zm0 2A3.7 3.7 0 0 0 4 7.7v8.6A3.7 3.7 0 0 0 7.7 20h8.6a3.7 3.7 0 0 0 3.7-3.7V7.7A3.7 3.7 0 0 0 16.3 4H7.7Zm4.3 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0-3-3Z"/></svg></a>
-            <a href="https://facebook.com" target="_blank" rel="noopener noreferrer" class="social-link f-soc-icon facebook-link" aria-label="Visit Facebook"><i class="fab fa-facebook-f"></i></a>
- <a href="https://youtube.com/@surajpal-1518u" target="_blank" rel="noopener noreferrer" class="social-link f-soc-icon youtube-link" aria-label="Visit YouTube"><i class="fab fa-youtube"></i></a>
+            <a href="https://instagram.com/sk_graphics_offficial" target="_blank" rel="noopener noreferrer" class="social-link f-soc-icon instagram-link" aria-label="Open in Insta @sk_graphics_offficial"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.7 2h8.6A5.7 5.7 0 0 1 22 7.7v8.6a5.7 5.7 0 0 1-5.7 5.7H7.7A5.7 5.7 0 0 1 2 16.3V7.7A5.7 5.7 0 0 1 7.7 2Zm0 2A3.7 3.7 0 0 0 4 7.7v8.6A3.7 3.7 0 0 0 7.7 20h8.6a3.7 3.7 0 0 0 3.7-3.7V7.7A3.7 3.7 0 0 0 16.3 4H7.7Zm4.3 3a5 5 0 1 1 0 10 5 5 0 0 1 0-10Zm0 2a3 3 0 1 0 0 6 3 3 0 0 0-3-3Z"/></svg></a>
           </div>
         </div>
         <div class="f-col">
@@ -1063,7 +1069,7 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
   <div class="options-modal" role="dialog" aria-modal="true" aria-labelledby="optionsTitle">
     <div class="om-hdr"><h3 id="optionsTitle">Select options</h3><button class="om-close" type="button" aria-label="Close product options" onclick="closeProductOptions()">×</button></div>
     <div class="options-body" id="optionsBody"></div>
-    <div class="brochure-price-summary" id="brochurePriceSummary" hidden aria-live="polite"><div class="brochure-price-row"><span>Per brochure</span><strong id="brochureUnitPrice">₹0.00 each</strong></div><div class="brochure-price-row"><span>Total (includes ₹100 margin)</span><strong id="brochureTotalPrice">₹0</strong></div><div class="brochure-price-row"><span>Delivery</span><strong id="brochureDeliveryPrice">FREE (<del>₹<%= firstOrderDeliveryFee %></del>)</strong></div></div>
+    <div class="brochure-price-summary" id="brochurePriceSummary" hidden aria-live="polite"><div class="brochure-price-row"><span>Per brochure</span><strong id="brochureUnitPrice">₹0.00 each</strong></div><div class="brochure-price-row"><span>Total (includes ₹99 margin)</span><strong id="brochureTotalPrice">₹0</strong></div><div class="brochure-price-row"><span>Delivery</span><strong id="brochureDeliveryPrice">FREE (₹0)</strong></div></div>
     <div class="options-total"><span id="optionsPriceLabel">Price</span><strong id="optionsPrice">₹0</strong></div>
     <button class="btn btn-primary options-confirm" id="optionsConfirmButton" onclick="confirmProductOption()"><i class="fas fa-cart-plus"></i> Confirm &amp; Add to Cart</button>
   </div>
@@ -1086,7 +1092,7 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
     </div>
     <div class="cart-footer" id="cartFooter" style="display:none">
       <div class="cart-total"><span>Total:</span><span id="cartTotalAmt">₹0</span></div>
-      <div class="delivery-summary"><span>Delivery</span><strong>FREE (<del>₹<%= firstOrderDeliveryFee %></del>)</strong></div>
+      <div class="delivery-summary"><span>Delivery</span><strong>FREE (₹0)</strong></div>
       <button class="btn btn-primary" onclick="openOrderModal()"><i class="fas fa-credit-card"></i> Proceed to Checkout</button>
     </div>
   </div>
@@ -1124,7 +1130,7 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
           <div class="billing-line"><span>Item total</span><strong id="checkoutSubtotal">₹0</strong></div>
           <div class="billing-line" id="bulkDiscountRow" hidden><span>Bulk discount</span><strong id="checkoutTierDiscount">−₹0</strong></div>
           <div id="couponBreakdown" class="coupon-breakdown" aria-live="polite"></div>
-          <div class="billing-line"><span>Delivery</span><strong class="free-delivery-badge">FREE (<del>₹<%= firstOrderDeliveryFee %></del>)</strong></div>
+          <div class="billing-line"><span>Delivery</span><strong class="free-delivery-badge">FREE (₹0)</strong></div>
           <div class="billing-line billing-grand-total"><span>Grand total</span><strong id="checkoutTotal">₹0</strong></div>
         </section>
         <div class="form-group">
@@ -1150,16 +1156,20 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
 <section class="support-chat-panel" id="supportChatPanel" role="dialog" aria-modal="false" aria-labelledby="supportChatTitle" hidden>
   <header class="support-chat-header">
     <div class="support-chat-brand">
-      <img class="support-chat-mark" src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-6B9VsEQX1C1XedOB5Z0l6grVD479ub.png" alt="SK Graphics logo" width="42" height="42">
+      <img class="support-chat-mark" src="/assets/sk-graphics-logo.png" alt="SK Graphics logo" width="42" height="42">
       <div><h2 id="supportChatTitle">SK Graphics AI Support</h2><p>AI help for orders, products &amp; printing</p></div>
     </div>
     <button class="support-chat-close" id="supportChatClose" type="button" aria-label="Close support chat">×</button>
   </header>
   <div class="support-chat-log" id="supportChatLog" role="log" aria-live="polite" aria-relevant="additions text"></div>
   <form class="support-chat-order-form" id="supportOrderForm" hidden>
+    <label for="supportOrderName">Name used at checkout</label>
+    <input id="supportOrderName" name="name" type="text" autocomplete="name" maxlength="120" placeholder="Your checkout name" required>
     <label for="supportOrderPhone">Phone number used for your order</label>
+    <input id="supportOrderPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="e.g. 98765 43210" required>
+    <label for="supportOrderId">Verified Order ID</label>
+    <input id="supportOrderId" name="orderId" type="text" inputmode="text" maxlength="32" placeholder="e.g. SK-ABC123" required>
     <div class="support-chat-input-row">
-      <input id="supportOrderPhone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="e.g. 98765 43210" required>
       <button type="submit" id="supportOrderSubmit">Check status</button>
     </div>
     <p class="support-chat-form-status" id="supportOrderStatus" aria-live="polite"></p>
@@ -1180,7 +1190,7 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
 
 <!-- FLOATING BUTTONS -->
 <button type="button" class="wp-float support-chat-toggle" id="supportChatToggle" aria-label="Open SK Graphics support chat" aria-controls="supportChatPanel" aria-expanded="false" title="Open support chat">
-  <img src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-6B9VsEQX1C1XedOB5Z0l6grVD479ub.png" alt="" width="42" height="42">
+  <img src="/assets/sk-graphics-logo.png" alt="" width="42" height="42">
 </button>
   <button type="button" class="btt-btn" aria-label="Back to top" onclick="window.scrollTo({top:0,behavior:'smooth'})">
 
@@ -1190,6 +1200,7 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
  <script src="/assets/print-finish-pricing.js"></script>
  <script src="/assets/product-pricing.js"></script>
  <script src="/assets/whatsapp-order.js"></script>
+ <script src="/assets/product-media.js"></script>
   <script src="/assets/artwork-upload.js"></script>
  <script>
 
@@ -1359,7 +1370,7 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
       const brochureQuantity = Number(options.quantity);
       const isBrochure = item.name.startsWith('Brochures —') && Number.isInteger(brochureQuantity) && brochureQuantity >= 25;
       const unitPrice = isBrochure ? Number(item.price) / brochureQuantity : Number(item.price);
-      const priceDetails = isBrochure ? `${brochureQuantity.toLocaleString('en-IN')} copies · ₹${unitPrice.toFixed(2)} each · ₹${Number(item.price).toLocaleString('en-IN')} per set · Delivery: FREE (₹${window.ProductPricing.FIRST_ORDER_DELIVERY_FEE} waived)` : `₹${Number(item.price).toLocaleString('en-IN')} each · ₹${Number(item.price) * item.qty}`;
+      const priceDetails = isBrochure ? `${brochureQuantity.toLocaleString('en-IN')} copies · ₹${unitPrice.toFixed(2)} each · ₹${Number(item.price).toLocaleString('en-IN')} per set · Delivery: FREE (₹0)` : `₹${Number(item.price).toLocaleString('en-IN')} each · ₹${Number(item.price) * item.qty}`;
       div.innerHTML = `<div><strong>${escapeHtml(item.name)}</strong><div class="cart-line-meta">${priceDetails}</div></div><div class="cart-line-actions"><button class="qty-btn" onclick="changeCartQty(${index},-1)" aria-label="Decrease quantity">−</button><span>${item.qty}</span><button class="qty-btn" onclick="changeCartQty(${index},1)" aria-label="Increase quantity">+</button><button class="remove-btn" onclick="removeCartItem(${index})" aria-label="Remove ${escapeHtml(item.name)}"><i class="fas fa-trash"></i></button></div>`;
       body.appendChild(div);
     });
@@ -1378,12 +1389,12 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
   let optionChoices = [];
   function openProductOptions(name) {
     const isCards = name === 'Business Cards';
-    selectedOption = isCards ? { name, price: 399, basePrice: 399, bundle: '50 single-sided cards', finish: 'Standard', finishKind: 'standard', requiresQuote: false } : { name, price: 600, basePrice: 600, bundle: '100 pamphlets' };
-    const singleChoices = [{label:'50 Cards', price:399, bundle:'50 single-sided cards'}, {label:'100 Cards', price:599, bundle:'100 single-sided cards'}, {label:'200 Cards', price:999, bundle:'200 single-sided cards'}];
-    const doubleChoices = [{label:'100 Cards (Double-sided)', price:799, bundle:'100 double-sided cards'}, {label:'200 Cards (Double-sided)', price:1399, bundle:'200 double-sided cards'}];
-    optionChoices = isCards ? singleChoices : [{label:'100 Pamphlets', price:600, bundle:'100 pamphlets'}];
+    selectedOption = isCards ? { name, price: 349, basePrice: 349, bundle: 'PVC Single Card', finish: 'Standard', finishKind: 'standard', requiresQuote: false } : { name, price: 949, basePrice: 949, bundle: '100 pamphlets' };
+    const singleChoices = [{label:'PVC Single Card', price:349, bundle:'PVC Single Card'}, {label:'Normal Card (100 pcs)', price:849, bundle:'Normal Card (100 pcs)'}];
+    const doubleChoices = [];
+    optionChoices = isCards ? singleChoices : [{label:'100 Pamphlets / Flyers', price:949, bundle:'100 pamphlets'}];
     document.getElementById('optionsTitle').textContent = `${name} options`;
-    const dropdowns = isCards ? `<div class="option-group"><label for="singleOption">Single-sided options</label><select class="option-select" id="singleOption" onchange="selectProductOption('single', this.value)">${singleChoices.map((choice, index) => `<option value="${index}">${choice.label} - ₹${choice.price}</option>`).join('')}</select></div><div class="option-group"><label for="doubleOption">Double-sided options</label><select class="option-select" id="doubleOption" onchange="selectProductOption('double', this.value)"><option value="">Choose double-sided package</option>${doubleChoices.map((choice, index) => `<option value="${index}">${choice.label} - ₹${choice.price}</option>`).join('')}</select></div>` : `<div class="option-group"><label for="singleOption">Quantity</label><select class="option-select" id="singleOption" onchange="selectProductOption('single', this.value)">${optionChoices.map((choice, index) => `<option value="${index}">${choice.label} - ₹${choice.price}</option>`).join('')}</select></div>`;
+    const dropdowns = `<div class="option-group"><label for="singleOption">${isCards ? 'Business card option' : 'Quantity'}</label><select class="option-select" id="singleOption" onchange="selectProductOption('single', this.value)">${(isCards ? singleChoices : optionChoices).map((choice, index) => `<option value="${index}">${choice.label} — ₹${choice.price}</option>`).join('')}</select></div>`;
     optionChoices = { single: singleChoices, double: doubleChoices };
     const finishRates = window.PrintFinishPricing.businessCardSurchargesPerHundred;
     const finishOptions = isCards ? `<div class="option-group"><label for="cardFinish">Card finish</label><select class="option-select" id="cardFinish" onchange="selectCardFinish(this.value)"><option value="standard">Standard finish · included</option><option value="uv-spot">UV Spot · +₹${finishRates['uv-spot']} / 100 cards</option><option value="gold-foil">Gold Foil · +₹${finishRates['gold-foil']} / 100 cards</option><option value="silver-foil">Silver Foil · +₹${finishRates['silver-foil']} / 100 cards</option><option value="glossy-foil">Glossy Foil · +₹${finishRates['glossy-foil']} / 100 cards</option><option value="holographic-foil">Holographic Foil · +₹${finishRates['holographic-foil']} / 100 cards</option><option value="custom">Other finish · request quote</option></select><p class="option-description" id="cardFinishDescription" aria-live="polite">Standard finish is included in the listed package price.</p></div>` : '';
@@ -1403,7 +1414,7 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
   function updateOptionsPrice() {
     const needsQuote = Boolean(selectedOption?.requiresQuote);
     const missingDimensions = selectedOption?.price === null;
-    document.getElementById('optionsPriceLabel').textContent = needsQuote ? 'Finish pricing' : selectedOption?.name === 'Brochures' ? 'Total including ₹100 margin' : 'Package price';
+    document.getElementById('optionsPriceLabel').textContent = needsQuote ? 'Finish pricing' : selectedOption?.name === 'Brochures' ? 'Total including ₹99 margin' : 'Package price';
     document.getElementById('optionsPrice').textContent = needsQuote ? 'Confirm by WhatsApp' : missingDimensions ? selectedOption?.name === 'Brochures' ? 'Check quantity / options' : 'Enter custom dimensions' : `₹${Number(selectedOption?.price || 0).toLocaleString('en-IN')}`;
     const description = document.getElementById('cardFinishDescription');
     if (description) {
@@ -1478,37 +1489,37 @@ function clearCustomizationFile(inputId, outputId, previewId) { const preview=do
   function closeOrderModal() { document.getElementById('orderOverlay').classList.remove('open'); syncOverlayScrollLock(); }
 
   const PRODUCT_CONFIGS = {
-    'Brochures': { base: 455, qty: [25,50,100,250,500,1000,1500,2000,2500,5000,10000], fields: [['size','Style / size',['A6','A5','DL']],['paper','Paper stock',['90 GSM Uncoated','120 GSM Uncoated','148gsm Glossy Paper','170 GSM Glossy Paper']],['fold','Fold',['Bi-fold','Tri-fold','Z-fold']],['delivery','Delivery',['Standard','Same Day Delivery - Mumbai']]] },
-    'Posters & Banners': { base: 35, qty: [1,2,5,10,50], fields: [['material','Material',['Star Flex','Normal Flex','Vinyl Print','Backlit Film']],['size','Size',['2x3 ft','3x6 ft','4x8 ft','Custom size']],['finish','Finishing',['Eyelets / Grommets','Mounting','Stitched edges','None']] ] },
-    'Custom Mugs': { base: 199, qty: [1,10,50,100,500], fields: [['mug','Mug Type',['White Ceramic','Magic Color Changing','Inner Color Accent','Handle Accent']],['printArea','Print Area',['Single Side Logo','Both Sides','360 Full Wrap']],['packaging','Packaging',['Standard White Box','Gift Box Packaging']] ] },
-    'Stickers & Labels': { base: 1.49, qty: [100,500,1000,5000], fields: [['sticker','Sticker Type',['Vinyl Waterproof','Paper Gloss','Transparent','Metallic Foil']],['shape','Cut Shape',['Die-cut Custom','Round','Square','Rectangle','Roll Form']],['size','Size',['2x2 in','3x3 in','4x6 in','Custom size']] ] },
-    'Custom T-Shirts': { base: 399, qty: [1,5,10,25,50,100,500], fields: [['fabric','Fabric Material',['100% Cotton','Polyester','Dry-fit','Bio-wash Cotton']],['placement','Print Placement',['Front Left Chest','Front Full','Back Full','Both Sides']],['color','Color',['White','Black','Navy Blue','Red','Yellow']] ], matrix: true },
-    'Roll-Up Banners': { base: 1299, qty: [1,2,5,10], fields: [['standee','Standee Type',['Standard Aluminum Base','Heavy Luxury Base','Table-top Standee']],['media','Media Material',['Flex','Star Flex','Non-curl Satin Fabric','High-Res Vinyl']],['size','Size',['2x5 ft','2.5x6 ft','3x6 ft']] ] },
-    'Diaries & Notebooks': { base: 299, qty: [25,50,100,500], fields: [['cover','Cover Type',['Leatherette Hardcover','Premium Softcover','Wiro Bound']],['inner','Inner Pages',['Rule / Line','Blank','Grid','Custom Watermark Logo Pages']],['branding','Branding Type',['Debossing','Gold / Silver Foil Stamping','Full UV Print']] ] },
-    'Presentation Folders': { base: 349, qty: [100,250,500,1000], fields: [['stock','Paper Stock',['300 GSM','350 GSM Art Card']],['pocket','Pocket Style',['Single Pocket','Double Pocket','Business Card Slot Included']],['lamination','Lamination',['Gloss','Velvet Soft-touch','Matt Lamination']] ] },
-    'Canvas Printing': { base: 799, qty: [1,2,5,10], fields: [['quality','Canvas Quality',['Cotton Canvas','Poly-Canvas','Museum Grade']],['mounting','Frame / Mounting',['0.75in Gallery Wrap','1.5in Deep Wrap','Unstretched Roll']],['size','Size',['8x10 in','12x18 in','18x24 in','24x36 in','Custom size']] ] },
-    'Fancy Boxes & Packaging': { base: 499, qty: [100,500,1000,5000], fields: [['material','Material',['Rigid Box','Corrugated Board','Kraft Eco-Paper','Art Paper Bag']],['finish','Finish Options',['Spot UV','Metallic Foiling','Embossing','Window Cutout']],['dimensions','Dimensions',['6x6x3 in','8x8x4 in','10x8x4 in','Custom dimensions']] ] },
-    'Custom Heat Shrink Sleeve Labels': { base: 2.5, setupFee: 50, qty: [300,500,1000,5000], tierPrices: {300:2.5,500:1.8,1000:1.2,5000:.75}, bonus:'First Order Bonus Applied', fields: [['material','Material',['PVC Shrink 30 Micron','PETG Eco-Shrink Film']],['finish','Finish',['Gloss Finish','Matte Finish']],['size','Size',['200ml Bottle','500ml Bottle','1 Litre Bottle','Custom Jar Diameter']] ] },
-    'Custom Stand-Up Zip Lock Pouches': { base: 8.5, qty: [300,500,1000], tierPrices: {300:8.5,500:6.8,1000:5.2}, fields: [['material','Material',['Brown Kraft Paper','Matte Black Foil','Metallic Silver']],['application','Application',['Dry Fruits','Spices','Tea','Snacks Packaging']] ] },
-    'Custom Branded Packaging Tape': { base: 180, qty: [24,48,96], tierPrices: {24:180,48:150,96:115}, unitLabel:'rolls', fields: [['width','Width',['2 inch (48mm)','3 inch (72mm)']],['print','Print coverage',['Repeating Logo Pattern','Logo + Contact Details']] ] }
+    'Brochures': { base: 455, qty: [25,50,100,250,500,1000,1500,2000,2500,5000,10000], fields: [['size','Style / size',['A5','DL','A6']],['paper','Paper stock',['90 GSM Uncoated','120 GSM Uncoated','148gsm Glossy Paper','170 GSM Glossy Paper']],['fold','Fold',['Bi-fold','Tri-fold','Z-fold']],['delivery','Delivery',['Standard','Same Day Delivery - Mumbai']]] },
+    'Posters & Banners': { base: 42, qty: [1,2,5,10,50], fields: [['material','Material',['Star Flex','Normal Flex','Vinyl Print','Backlit Film']],['size','Size',['2x3 ft','3x6 ft','4x8 ft','Custom size']],['finish','Finishing',['Eyelets / Grommets','Mounting','Stitched edges','None']] ] },
+    'Custom Mugs': { base: 399, qty: [1,2,5,10,50,100], fields: [['mug','Mug Type',['White Ceramic','Magic Color Changing','Inner Color Accent','Handle Accent']],['printArea','Print Area',['Single Side Logo','Both Sides','360 Full Wrap']],['packaging','Packaging',['Standard White Box','Gift Box Packaging']] ] },
+    'Stickers & Labels': { base: 4.99, qty: [100,200,500,1000,5000], unitLabel:'pieces', fields: [['sticker','Sticker Type',['Vinyl Waterproof','Paper Gloss','Transparent','Metallic Foil']],['shape','Cut Shape',['Die-cut Custom','Round','Square','Rectangle','Roll Form']],['size','Size',['2x2 in','3x3 in','4x6 in','Custom size']] ] },
+    'Custom T-Shirts': { base: 499, qty: [1,2,5,10,25,50,100], unitLabel:'pieces', fields: [['style','Size / print option',['Small / Logo Print','Multi-Color Full Print']],['fabric','Fabric Material',['100% Cotton','Polyester','Dry-fit','Bio-wash Cotton']],['placement','Print Placement',['Front Left Chest','Front Full','Back Full','Both Sides']],['color','Color',['White','Black','Navy Blue','Red','Yellow']] ] },
+    'Roll-Up Banners': { base: 1799, qty: [1,2,5,10], fields: [['standee','Standee Type',['Standard Aluminum Base','Heavy Luxury Base']],['media','Media Material',['Flex','Star Flex','Non-curl Satin Fabric','High-Res Vinyl']],['size','Size',['3x6 ft']] ] },
+    'Diaries & Notebooks': { base: 349, qty: [1,2,5,10,25,50,100,500], unitLabel:'pieces', fields: [['format','Format',['Notebook','Diary']],['cover','Cover Type',['Leatherette Hardcover','Premium Softcover','Wiro Bound']],['inner','Inner Pages',['Rule / Line','Blank','Grid','Custom Watermark Logo Pages']],['branding','Branding Type',['Debossing','Gold / Silver Foil Stamping','Full UV Print']] ] },
+    'Presentation Folders': { base: 59, qty: [1,2,5,10,25,50,100,250,500,1000], unitLabel:'pieces', fields: [['stock','Paper Stock',['300 GSM','350 GSM Art Card']],['pocket','Pocket Style',['Single Pocket','Double Pocket','Business Card Slot Included']],['lamination','Lamination',['Gloss','Velvet Soft-touch','Matt Lamination']] ] },
+    'Canvas Printing': { base: 999, qty: [1,2,5,10], fields: [['quality','Canvas Quality',['Cotton Canvas','Poly-Canvas']],['mounting','Frame / Mounting',['0.75in Gallery Wrap','1.5in Deep Wrap','Unstretched Roll']],['size','Size',['12x18 in']] ] },
+    'Fancy Boxes & Packaging': { base: 49, qty: [1,2,5,10,25,50,100,500,1000,5000], unitLabel:'pieces', fields: [['material','Material',['Rigid Box','Corrugated Board','Kraft Eco-Paper','Art Paper Bag']],['finish','Finish Options',['Spot UV','Metallic Foiling','Embossing','Window Cutout']],['dimensions','Dimensions',['6x6x3 in','8x8x4 in','10x8x4 in','Custom dimensions']] ] },
+    'Custom Heat Shrink Sleeve Labels': { base: 9.99, qty: [1,2,5,10,25,50,100,300,500,1000], unitLabel:'pieces', fields: [['container','Container',['Bottle','Jar']],['material','Material',['PVC Shrink 30 Micron','PETG Eco-Shrink Film']],['finish','Finish',['Gloss Finish','Matte Finish']] ] },
+    'Custom Stand-Up Zip Lock Pouches': { base: 9.99, qty: [1,2,5,10,25,50,100,300,500,1000], unitLabel:'pieces', fields: [['material','Material',['Brown Kraft Paper','Matte Black Foil','Metallic Silver']],['application','Application',['Dry Fruits','Spices','Tea','Snacks Packaging']] ] },
+    'Custom Branded Packaging Tape': { base: 48, qty: [1,2,5,10,24,48,96], unitLabel:'pieces', fields: [['width','Size',['2 inch (48mm)','3 inch (72mm)']],['print','Print coverage',['Logo + Contact Details']] ] }
   };
   const safeOptionLabel = value => String(value).replace(/[<>"']/g, '');
-  function configFieldMarkup([key, label, choices]) { return `<div class="option-group"><label for="config-${key}">${label}</label><select class="option-select config-control" id="config-${key}" data-config-key="${key}">${choices.map(choice => { const disabled = (key === 'paper' && choice === '148gsm Glossy Paper') || (key === 'delivery' && choice === 'Same Day Delivery - Mumbai'); const note = choice === '148gsm Glossy Paper' ? ' — Out of stock' : choice === 'Same Day Delivery - Mumbai' ? ' — Incompatible' : choice === 'Standard' ? ' — FREE (₹<%= firstOrderDeliveryFee %> waived)' : ''; return `<option value="${safeOptionLabel(choice)}"${disabled ? ' disabled' : ''}>${safeOptionLabel(choice + note)}</option>`; }).join('')}</select></div>`; }
+  function configFieldMarkup([key, label, choices]) { return `<div class="option-group"><label for="config-${key}">${label}</label><select class="option-select config-control" id="config-${key}" data-config-key="${key}">${choices.map(choice => { const disabled = (key === 'paper' && choice === '148gsm Glossy Paper') || (key === 'delivery' && choice === 'Same Day Delivery - Mumbai'); const note = choice === '148gsm Glossy Paper' ? ' — Out of stock' : choice === 'Same Day Delivery - Mumbai' ? ' — Incompatible' : choice === 'Standard' ? ' — FREE (₹0)' : ''; return `<option value="${safeOptionLabel(choice)}"${disabled ? ' disabled' : ''}>${safeOptionLabel(choice + note)}</option>`; }).join('')}</select></div>`; }
   function renderConfigFields(config, productName) {
     const fields = config.fields.map(configFieldMarkup).join('');
     const isBrochure = productName === 'Brochures';
     const qty = isBrochure
       ? `<div class="option-group"><label for="config-quantity">Quantity (minimum 25)</label><select class="option-select config-control" id="config-quantity" data-config-key="quantity">${config.qty.map(value => `<option value="${value}"${value === 50 ? ' data-recommended="true"' : ''}>${value.toLocaleString('en-IN')}${value === 50 ? ' — Recommended' : ''}</option>`).join('')}<option value="custom">Custom quantity</option></select><input class="option-select brochure-quantity-input" id="config-customQuantity" type="number" min="25" max="100000" step="1" value="25" inputmode="numeric" aria-label="Enter custom brochure quantity, minimum 25"></div>`
-      : `<div class="option-group"><label for="config-quantity">Quantity</label><select class="option-select config-control" id="config-quantity" data-config-key="quantity">${config.qty.map(value => `<option value="${value}">${value >= 5000 ? `${value}+` : value}</option>`).join('')}</select></div>`;
+      : `<div class="option-group"><label for="config-quantity">Quantity (${config.unitLabel || 'units'})</label><select class="option-select config-control" id="config-quantity" data-config-key="quantity">${config.qty.map(value => `<option value="${value}">${value}</option>`).join('')}<option value="custom">Custom quantity</option></select><input class="option-select custom-piece-quantity" id="config-customQuantity" type="number" min="1" max="9999" step="1" value="1" inputmode="numeric" aria-label="Enter custom quantity" hidden></div>`;
     const matrix = config.matrix ? `<div class="option-group"><label>Size Breakdown (optional)</label><div class="size-matrix">${['S','M','L','XL','XXL'].map(size => `<label>${size}<input class="size-input" type="number" min="0" max="999" value="0" data-size="${size}"></label>`).join('')}</div></div>` : '';
     const unit = window.ProductPricing.products[productName]?.dimensions?.unit;
     const customDimensions = !isBrochure && config.fields.some(([key]) => key === 'size') ? `<div class="option-group custom-size-fields" id="customSizeFields" hidden><label for="config-customWidth">Custom width (${unit || 'units'})</label><input class="option-select custom-size-control" id="config-customWidth" type="number" min="0.1" max="1000" step="0.1" inputmode="decimal"><label for="config-customHeight">Custom height (${unit || 'units'})</label><input class="option-select custom-size-control" id="config-customHeight" type="number" min="0.1" max="1000" step="0.1" inputmode="decimal"></div>` : '';
     return fields + qty + matrix + customDimensions;
   }
   function renderDesignIntake(config) { return `<div class="custom-fields"><div class="option-group"><label for="config-design">Artwork / Design status</label><select class="option-select config-control" id="config-design" data-config-key="design"><option value="upload">Upload ready design</option><option value="designer">Need SK Graphics designer (+₹199)</option></select></div><div id="design-support-fields" hidden><label for="companyName">Company name &amp; slogan</label><input id="companyName" class="text-input" maxlength="160" placeholder="Company name and tagline"><label for="colorTheme">Preferred colour theme</label><input id="colorTheme" class="text-input" maxlength="80" placeholder="e.g. navy, white and gold"><label for="designInstructions">Additional instructions</label><textarea id="designInstructions" maxlength="2000" placeholder="Tell us about your design requirements"></textarea></div><label class="upload-zone" id="designUpload">Upload artwork (PDF, AI, PSD, PNG, JPG, or WebP up to 15 MB)<input type="file" id="designFile" accept=".pdf,.ai,.psd,image/png,image/jpeg,image/webp" onchange="readCustomizationFile('designFile','designFileData','designPreview')"></label><input type="hidden" id="designFileData"><div class="file-preview" id="designPreview"></div><label for="designPlacement"><strong>Design placement / side</strong><input class="text-input" id="designPlacement" maxlength="120" placeholder="Front, back, both sides, or exact location"></label><label class="upload-zone" id="extraUpload">Reference logo / sample (optional)<input type="file" id="extraFile" accept=".pdf,.ai,.psd,image/png,image/jpeg,image/webp" onchange="readCustomizationFile('extraFile','extraFileData','extraPreview')"></label><input type="hidden" id="extraFileData"><div class="file-preview" id="extraPreview"></div><label for="extraAssetPlacement"><strong>Extra photo / logo placement</strong><input class="option-select" id="extraAssetPlacement" maxlength="120" placeholder="Front, back, sleeve, or exact location"></label><label for="fontStyle"><strong>Font style</strong><select id="fontStyle" class="option-select"><option>Arial</option><option>Montserrat</option><option>Poppins</option><option>Roboto</option><option>Great Vibes</option></select></label><label for="printText" style="display:block;margin-top:14px"><strong>Print instructions</strong><textarea id="printText" maxlength="2000" placeholder="Type names, phone numbers, shop name or printing instructions..."></textarea></label></div>`; }
-  function openConfiguredProductOptions(name) { const config = PRODUCT_CONFIGS[name]; if (!config) return openProductOptions(name); selectedOption = { name, price: config.base, bundle: `${config.qty[0]} units`, config }; document.getElementById('optionsTitle').textContent = `${name} options`; document.getElementById('optionsBody').innerHTML = renderConfigFields(config, name) + renderDesignIntake(config) + '<p id="bulkSaving" class="bulk-saving" aria-live="polite"></p>'; document.getElementById('optionsBody').querySelector('[data-config-key="design"]')?.addEventListener('change', event => { document.getElementById('design-support-fields').hidden = event.target.value !== 'designer'; }); document.getElementById('optionsBody').querySelectorAll('.config-control').forEach(control => control.addEventListener('change', updateConfiguredOption)); const quantityControl = document.getElementById('config-quantity'); const customQuantityControl = document.getElementById('config-customQuantity'); customQuantityControl?.addEventListener('input', () => { const quantity = Number(customQuantityControl.value); quantityControl.value = config.qty.includes(quantity) ? String(quantity) : 'custom'; updateConfiguredOption(); }); const sizeControl = document.getElementById('config-size'); const customSizeFields = document.getElementById('customSizeFields'); const updateCustomSizeVisibility = () => { if (customSizeFields && sizeControl) customSizeFields.hidden = !/custom/i.test(sizeControl.value); }; sizeControl?.addEventListener('change', updateCustomSizeVisibility); document.getElementById('optionsBody').querySelectorAll('.custom-size-control').forEach(control => control.addEventListener('input', updateConfiguredOption)); updateCustomSizeVisibility(); updateConfiguredOption(); document.getElementById('optionsOverlay').classList.add('open'); syncOverlayScrollLock(); }
+  function openConfiguredProductOptions(name) { const config = PRODUCT_CONFIGS[name]; if (!config) return openProductOptions(name); selectedOption = { name, price: config.base, bundle: `${config.qty[0]} units`, config }; document.getElementById('optionsTitle').textContent = `${name} options`; document.getElementById('optionsBody').innerHTML = renderConfigFields(config, name) + renderDesignIntake(config) + '<p id="bulkSaving" class="bulk-saving" aria-live="polite"></p>'; document.getElementById('optionsBody').querySelector('[data-config-key="design"]')?.addEventListener('change', event => { document.getElementById('design-support-fields').hidden = event.target.value !== 'designer'; }); document.getElementById('optionsBody').querySelectorAll('.config-control').forEach(control => control.addEventListener('change', updateConfiguredOption)); const quantityControl = document.getElementById('config-quantity'); const customQuantityControl = document.getElementById('config-customQuantity'); quantityControl?.addEventListener('change', () => { if (customQuantityControl && !isBrochure) { customQuantityControl.hidden = quantityControl.value !== 'custom'; if (quantityControl.value === 'custom') customQuantityControl.value = String(config.qty[0]); } }); customQuantityControl?.addEventListener('input', () => { if (isBrochure) { const quantity = Number(customQuantityControl.value); quantityControl.value = config.qty.includes(quantity) ? String(quantity) : 'custom'; } updateConfiguredOption(); }); const sizeControl = document.getElementById('config-size'); const customSizeFields = document.getElementById('customSizeFields'); const updateCustomSizeVisibility = () => { if (customSizeFields && sizeControl) customSizeFields.hidden = !/custom/i.test(sizeControl.value); }; sizeControl?.addEventListener('change', updateCustomSizeVisibility); document.getElementById('optionsBody').querySelectorAll('.custom-size-control').forEach(control => control.addEventListener('input', updateConfiguredOption)); updateCustomSizeVisibility(); updateConfiguredOption(); document.getElementById('optionsOverlay').classList.add('open'); syncOverlayScrollLock(); }
   function readConfiguredValues() { const config = selectedOption?.config; const values = {}; config?.fields.forEach(([key]) => { values[key] = document.getElementById(`config-${key}`)?.value || ''; }); const quantityControl = document.getElementById('config-quantity'); const customQuantity = document.getElementById('config-customQuantity'); values.quantity = quantityControl?.value === 'custom' ? Number(customQuantity?.value) : Number(quantityControl?.value || config?.qty[0] || 1); values.design = document.getElementById('config-design')?.value || 'upload'; values.sizeBreakdown = {}; document.querySelectorAll('[data-size]').forEach(input => { values.sizeBreakdown[input.dataset.size] = Math.max(0, Math.min(999, Number(input.value) || 0)); }); values.customWidth = Number(document.getElementById('config-customWidth')?.value || 0); values.customHeight = Number(document.getElementById('config-customHeight')?.value || 0); const matrixTotal = Object.values(values.sizeBreakdown).reduce((sum, value) => sum + value, 0); if (config?.matrix && matrixTotal > 0) values.quantity = matrixTotal; return values; }
-  function updateConfiguredOption() { if (!selectedOption?.config) return; const values = readConfiguredValues(); const config = selectedOption.config; const isBrochure = selectedOption.name === 'Brochures'; const pricing = window.ProductPricing.calculate(selectedOption.name, values); const brochureSummary = document.getElementById('brochurePriceSummary'); if (brochureSummary) brochureSummary.hidden = !isBrochure; if (!pricing) { selectedOption = { ...selectedOption, price: null, configValues: values }; updateOptionsPrice(); const savingNode = document.getElementById('bulkSaving'); if (savingNode) savingNode.textContent = isBrochure ? 'Enter a whole quantity from 25 to 100,000. Out-of-stock or incompatible options cannot be ordered.' : 'Enter valid custom dimensions to see the total.'; if (isBrochure) { document.getElementById('brochureUnitPrice').textContent = '—'; document.getElementById('brochureTotalPrice').textContent = '—'; document.getElementById('brochureDeliveryPrice').textContent = 'FREE (₹<%= firstOrderDeliveryFee %> waived)'; } return; } selectedOption = { ...selectedOption, price: pricing.total, bundle: isBrochure ? `${values.quantity} brochures · ${values.size} · ${values.paper} · ${values.fold}` : `${values.quantity} ${config.unitLabel || 'units'}`, configValues: values }; updateOptionsPrice(); const savingNode = document.getElementById('bulkSaving'); if (isBrochure) { document.getElementById('brochureUnitPrice').textContent = `₹${pricing.unitPrice.toFixed(2)} each`; document.getElementById('brochureTotalPrice').textContent = `₹${pricing.total.toLocaleString('en-IN')}`; document.getElementById('brochureDeliveryPrice').textContent = 'FREE (₹<%= firstOrderDeliveryFee %> waived)'; if (savingNode) savingNode.textContent = `Base ₹${pricing.baseTierPrice.toLocaleString('en-IN')} · Variant ₹${pricing.variantAdjustment.toLocaleString('en-IN')} · +₹100 margin${pricing.designFee ? ` · Design ₹${pricing.designFee}` : ''} · Delivery FREE (₹<%= firstOrderDeliveryFee %> waived)`; } else { const savings = pricing.bulkDiscount || 0; if (savingNode) savingNode.textContent = `${config.bonus ? config.bonus + ' · ' : ''}${savings ? `Bulk and tier savings: ₹${savings}` : 'Quantity pricing is included in this total.'}`; } }
+  function updateConfiguredOption() { if (!selectedOption?.config) return; const values = readConfiguredValues(); const config = selectedOption.config; const isBrochure = selectedOption.name === 'Brochures'; const pricing = window.ProductPricing.calculate(selectedOption.name, values); const brochureSummary = document.getElementById('brochurePriceSummary'); if (brochureSummary) brochureSummary.hidden = !isBrochure; if (!pricing) { selectedOption = { ...selectedOption, price: null, configValues: values }; updateOptionsPrice(); const savingNode = document.getElementById('bulkSaving'); if (savingNode) savingNode.textContent = isBrochure ? 'Enter a whole quantity from 25 to 100,000. Out-of-stock or incompatible options cannot be ordered.' : 'Enter valid custom dimensions to see the total.'; if (isBrochure) { document.getElementById('brochureUnitPrice').textContent = '—'; document.getElementById('brochureTotalPrice').textContent = '—'; document.getElementById('brochureDeliveryPrice').textContent = 'FREE (₹0)'; } return; } selectedOption = { ...selectedOption, price: pricing.total, bundle: isBrochure ? `${values.quantity} brochures · ${values.size} · ${values.paper} · ${values.fold}` : `${values.quantity} ${config.unitLabel || 'units'}`, configValues: values }; updateOptionsPrice(); const savingNode = document.getElementById('bulkSaving'); if (isBrochure) { document.getElementById('brochureUnitPrice').textContent = `₹${pricing.unitPrice.toFixed(2)} each`; document.getElementById('brochureTotalPrice').textContent = `₹${pricing.total.toLocaleString('en-IN')}`; document.getElementById('brochureDeliveryPrice').textContent = 'FREE (₹0)'; if (savingNode) savingNode.textContent = `Base ₹${pricing.baseTierPrice.toLocaleString('en-IN')} · Variant ₹${pricing.variantAdjustment.toLocaleString('en-IN')} · +₹99 margin${pricing.designFee ? ` · Design ₹${pricing.designFee}` : ''} · Delivery FREE (₹0)`; } else { const savings = pricing.bulkDiscount || 0; if (savingNode) savingNode.textContent = `${config.bonus ? config.bonus + ' · ' : ''}${savings ? `Bulk and tier savings: ₹${savings}` : 'Quantity pricing is included in this total.'}`; } }
   function nameIs(name) { return selectedOption?.name === name; }
   function updateOptionsPrice() {
     const needsQuote = Boolean(selectedOption?.requiresQuote);
@@ -1518,7 +1529,7 @@ function clearCustomizationFile(inputId, outputId, previewId) { const preview=do
     const finishRate = isBusinessCard ? window.PrintFinishPricing.businessCardSurchargesPerHundred[selectedOption.finishKind] : undefined;
     const finishQuantity = Number(selectedOption?.businessCardQuantity || 0);
     const finishSurcharge = Number.isFinite(finishRate) ? Math.round(finishRate * finishQuantity / 100) : 0;
-    document.getElementById('optionsPriceLabel').textContent = needsQuote ? 'Finish pricing' : isBrochure ? 'Total including ₹100 margin' : isBusinessCard ? 'Package total' : 'Package price';
+    document.getElementById('optionsPriceLabel').textContent = needsQuote ? 'Finish pricing' : isBrochure ? 'Total including ₹99 margin' : isBusinessCard ? 'Package total' : 'Package price';
     document.getElementById('optionsPrice').textContent = needsQuote ? 'Confirm by WhatsApp' : invalidPrice ? isBrochure ? 'Check quantity / options' : 'Enter custom dimensions' : `₹${Number(selectedOption?.price || 0).toLocaleString('en-IN')}`;
     const description = document.getElementById('cardFinishDescription');
     if (description) description.textContent = needsQuote ? `${selectedOption.finish} pricing depends on the artwork and quantity. Our team will confirm the final price before checkout.` : isBusinessCard && finishRate === 0 ? `Standard finish is included. Package total: ₹${Number(selectedOption.price).toLocaleString('en-IN')}.` : isBusinessCard ? `${selectedOption.finish} add-on: ₹${finishSurcharge} for ${finishQuantity} cards (₹${finishRate} per 100). Package total: ₹${Number(selectedOption.price).toLocaleString('en-IN')}.` : isBrochure ? 'Standard delivery is free (₹0); out-of-stock or incompatible options cannot be ordered.' : 'Standard finish is included in the listed package price.';
@@ -1582,7 +1593,7 @@ function clearCustomizationFile(inputId, outputId, previewId) { const preview=do
       '', '*Pricing:*', `Item subtotal: ₹${breakdown.subtotal}`,
       `Bulk discount: −₹${breakdown.tierDiscount}`,
       `Coupon discount: −₹${breakdown.couponDiscount} (${couponLines})`,
-      `Delivery: FREE (~₹${window.ProductPricing.FIRST_ORDER_DELIVERY_FEE}~ waived)`, `*Grand total: ₹${breakdown.total}*`,
+      `Delivery: FREE (₹0)`, `*Grand total: ₹${breakdown.total}*`,
       `Payment: ${paymentMethod} (${paymentStatus})`,
       ...(paymentId ? [`*Razorpay payment ID:* ${paymentId}`] : []),
       `*Notes:* ${notes || 'None'}`
@@ -1746,7 +1757,7 @@ function clearCustomizationFile(inputId, outputId, previewId) { const preview=do
   }
   function closeUPIQR() { document.getElementById('qrOverlay').classList.remove('open'); }
   function closeSuccessModal() { document.getElementById('successOverlay').classList.remove('open'); document.getElementById('successOverlay').setAttribute('aria-hidden','true'); syncOverlayScrollLock(); }
-  function showSuccessModal(orderId, total, paymentMethod, items, paymentId = '') { const overlay=document.getElementById('successOverlay'); const breakdown=getCheckoutBreakdown(); document.getElementById('successOrderId').textContent=`Order ID: ${orderId}`; document.getElementById('successSummary').textContent=`${items.map(item=>`${item.name} × ${item.qty}`).join('\n')}\n\nItem total: ₹${breakdown.subtotal}\nBulk discount: −₹${breakdown.tierDiscount}\nCoupon discount: −₹${breakdown.couponDiscount}\nDelivery: FREE (₹${window.ProductPricing.FIRST_ORDER_DELIVERY_FEE} waived)\nGrand total: ₹${total}\nPayment: ${paymentMethod}${paymentId ? `\nPayment ID: ${paymentId}\nStatus: Paid and verified` : '\nStatus: Cash on delivery'}`; document.getElementById('successWhatsApp').onclick=()=>{ if (latestWhatsAppOrderMessage) window.SKGraphicsWhatsApp.open(latestWhatsAppOrderMessage, null); }; overlay.classList.add('open'); overlay.setAttribute('aria-hidden','false'); syncOverlayScrollLock(); }
+  function showSuccessModal(orderId, total, paymentMethod, items, paymentId = '') { const overlay=document.getElementById('successOverlay'); const breakdown=getCheckoutBreakdown(); document.getElementById('successOrderId').textContent=`Order ID: ${orderId}`; document.getElementById('successSummary').textContent=`${items.map(item=>`${item.name} × ${item.qty}`).join('\n')}\n\nItem total: ₹${breakdown.subtotal}\nBulk discount: −₹${breakdown.tierDiscount}\nCoupon discount: −₹${breakdown.couponDiscount}\nDelivery: FREE (₹0)\nGrand total: ₹${total}\nPayment: ${paymentMethod}${paymentId ? `\nPayment ID: ${paymentId}\nStatus: Paid and verified` : '\nStatus: Cash on delivery'}`; document.getElementById('successWhatsApp').onclick=()=>{ if (latestWhatsAppOrderMessage) window.SKGraphicsWhatsApp.open(latestWhatsAppOrderMessage, null); }; overlay.classList.add('open'); overlay.setAttribute('aria-hidden','false'); syncOverlayScrollLock(); }
   async function submitOrder(e) {
     e.preventDefault();
     const name = document.getElementById('custName').value.trim();
@@ -1789,6 +1800,76 @@ function clearCustomizationFile(inputId, outputId, previewId) { const preview=do
     finally { orderSubmissionInProgress = false; button.disabled = Boolean(pendingPayment); button.textContent = 'Submit Order'; }
   }
 
+  function initProductMedia() {
+    document.querySelectorAll('#productGrid .cat-card').forEach(card => {
+      const title = card.querySelector('.cat-body h5')?.textContent?.trim();
+      const media = window.SKProductMedia?.[title];
+      const image = card.querySelector('.cat-img > img');
+      if (!media || !image) return;
+      const slides = [media.primary, ...(media.gallery || [])].filter(slide => slide?.src && slide?.alt).slice(0, 4);
+      if (!slides.length) return;
+      const gallery = document.createElement('div');
+      gallery.className = 'product-gallery';
+      gallery.setAttribute('role', 'region');
+      gallery.setAttribute('aria-label', `${title} product images`);
+      const track = document.createElement('div');
+      track.className = 'product-gallery-track';
+      slides.forEach(slide => {
+        const frame = document.createElement('div');
+        frame.className = 'product-gallery-slide';
+        const img = document.createElement('img');
+        img.src = slide.src;
+        img.alt = slide.alt;
+        img.loading = 'lazy';
+        img.decoding = 'async';
+        img.addEventListener('error', () => {
+          const fallback = document.createElement('span');
+          fallback.className = 'product-gallery-fallback';
+          fallback.textContent = slide.alt;
+          img.replaceWith(fallback);
+        }, { once: true });
+        frame.append(img);
+        track.append(frame);
+      });
+      gallery.append(track);
+      if (slides.length > 1) {
+        const controls = document.createElement('div');
+        controls.className = 'product-gallery-controls';
+        const previous = document.createElement('button');
+        previous.type = 'button';
+        previous.className = 'product-gallery-arrow';
+        previous.setAttribute('aria-label', `Previous ${title} image`);
+        previous.textContent = '‹';
+        const dots = document.createElement('div');
+        dots.className = 'product-gallery-dots';
+        dots.setAttribute('role', 'group');
+        dots.setAttribute('aria-label', `${title} image slides`);
+        const next = document.createElement('button');
+        next.type = 'button';
+        next.className = 'product-gallery-arrow';
+        next.setAttribute('aria-label', `Next ${title} image`);
+        next.textContent = '›';
+        const slideWidth = () => track.clientWidth;
+        const updateDots = () => dots.querySelectorAll('button').forEach((dot, index) => dot.setAttribute('aria-current', String(Math.round(track.scrollLeft / slideWidth()) === index)));
+        slides.forEach((slide, index) => {
+          const dot = document.createElement('button');
+          dot.type = 'button';
+          dot.className = 'product-gallery-dot';
+          dot.setAttribute('aria-label', `Show ${slide.alt}`);
+          dot.setAttribute('aria-current', String(index === 0));
+          dot.addEventListener('click', event => { event.stopPropagation(); track.scrollTo({ left: slideWidth() * index, behavior: 'smooth' }); });
+          dots.append(dot);
+        });
+        previous.addEventListener('click', event => { event.stopPropagation(); track.scrollBy({ left: -slideWidth(), behavior: 'smooth' }); });
+        next.addEventListener('click', event => { event.stopPropagation(); track.scrollBy({ left: slideWidth(), behavior: 'smooth' }); });
+        track.addEventListener('scroll', updateDots, { passive: true });
+        controls.append(previous, dots, next);
+        gallery.append(controls);
+      }
+      image.replaceWith(gallery);
+    });
+  }
+  initProductMedia();
   initProductSearch();
   updateFirstOrderBadge();
 
@@ -1812,6 +1893,8 @@ function clearCustomizationFile(inputId, outputId, previewId) { const preview=do
     const log = document.getElementById('supportChatLog');
     const orderForm = document.getElementById('supportOrderForm');
     const phoneInput = document.getElementById('supportOrderPhone');
+    const nameInput = document.getElementById('supportOrderName');
+    const orderIdInput = document.getElementById('supportOrderId');
     const orderStatus = document.getElementById('supportOrderStatus');
     const submitButton = document.getElementById('supportOrderSubmit');
     const askForm = document.getElementById('supportAskForm');
@@ -1913,7 +1996,7 @@ function clearCustomizationFile(inputId, outputId, previewId) { const preview=do
         const response = await fetch('/api/support/orders', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ phone })
+          body: JSON.stringify({ phone, name: nameInput.value.trim(), orderId: orderIdInput.value.trim() })
         });
         const result = await response.json();
         if (!response.ok) throw new Error(result.message || 'Could not check order status.');
@@ -1932,6 +2015,8 @@ function clearCustomizationFile(inputId, outputId, previewId) { const preview=do
         }
         orderStatus.textContent = '';
         phoneInput.value = '';
+        nameInput.value = '';
+        orderIdInput.value = '';
       } catch (error) {
         orderStatus.textContent = error.message || 'Could not check order status. Please try again.';
       } finally {

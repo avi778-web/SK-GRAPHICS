@@ -32,7 +32,12 @@ function getCanonicalPackagePrice(item) {
 
   if (productName === "Color Pamphlets" || productName === "Flyers & Leaflets") {
     const bundle = String(options.bundle || item.name).toLowerCase();
-    return /100\s+pamphlets/.test(bundle) ? 600 : null;
+    return /100\s+(pamphlets|pcs|pieces)/.test(bundle) ? 949 : null;
+  }
+
+  if (productName === "Custom ID Card + Lanyard" || productName === "ID Card & Lanyard") {
+    const result = printFinishPricing.calculateIdCard(Number(options.quantity || 10), String(options.finish || "standard"));
+    return result?.total ?? null;
   }
 
   if (!productPricing.products[productName]) return null;
@@ -49,9 +54,9 @@ function calculateOrderPricing(items, couponCodes = [], couponDiscountForCode = 
     const packagePrice = getCanonicalPackagePrice(item);
     const quantity = Number(item?.qty);
     const clientPrice = Number(item?.price);
-    if (!Number.isFinite(packagePrice) || packagePrice < 1 || !Number.isInteger(quantity) || quantity < 1 || quantity > 999 || !Number.isFinite(clientPrice) || Math.round(clientPrice) !== packagePrice) return null;
-    const lineTotal = packagePrice * quantity;
-    itemTotal += lineTotal;
+    if (!Number.isFinite(packagePrice) || packagePrice < 0.01 || !Number.isInteger(quantity) || quantity < 1 || quantity > 999 || !Number.isFinite(clientPrice) || Math.round(clientPrice * 100) !== Math.round(packagePrice * 100)) return null;
+    const lineTotal = Math.round(packagePrice * quantity * 100) / 100;
+    itemTotal = Math.round((itemTotal + lineTotal) * 100) / 100;
     canonicalItems.push({ ...item, price: packagePrice, qty: quantity, lineTotal });
   }
 
