@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" data-active-lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <% if (locals.canonicalUrl) { %><link rel="canonical" href="<%= canonicalUrl %>"><% } %>
+  <meta name="theme-color" content="#2b6ea3">
+  <meta property="og:type" content="website"><meta property="og:site_name" content="SK Graphics"><meta property="og:title" content="<%= typeof pageTitle !== 'undefined' ? pageTitle : 'SK Graphics - Custom Printing & Branding' %>">
+  <% if (locals.canonicalUrl) { %><meta property="og:url" content="<%= canonicalUrl %>"><meta property="og:image" content="<%= siteOrigin %>/assets/sk-graphics-logo.png"><% } %>
+<title><%= doc.title.en %> | SK Graphics</title>
+<meta name="description" content="<%= doc.title.en %> of SK Graphics custom printing store, in English and Hindi.">
+<link rel="icon" href="/assets/sk-graphics-logo.png">
+<style>
+  :root { --bg:#f6f8fb; --card:#fff; --ink:#172033; --muted:#5b667a; --line:#e2e8f0; --brand:#0a5c8a; --warnbg:#fff7ed; --warn:#9a3412; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#10141c; --card:#181e2a; --ink:#eef2f8; --muted:#a4afc2; --line:#2a3345; --brand:#6bc1f0; --warnbg:#2b1d10; --warn:#fdba74; } }
+  *, *::before, *::after { box-sizing:border-box; } html { overflow-x:clip; }
+  body { margin:0; overflow-x:clip; background:var(--bg); color:var(--ink); font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Devanagari","Mangal",sans-serif; }
+  .wrap { width:100%; max-width:780px; margin:0 auto; padding:20px 16px calc(40px + env(safe-area-inset-bottom)); }
+  .top { display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; margin-bottom:18px; }
+  .brand { display:flex; align-items:center; gap:10px; font-weight:800; color:var(--ink); text-decoration:none; }
+  .brand img { width:36px; height:36px; border-radius:50%; object-fit:cover; border:1px solid var(--line); }
+  .seg { display:inline-flex; border:1px solid var(--line); border-radius:999px; background:var(--card); padding:3px; }
+  .seg button { min-height:44px; min-width:44px; padding:0 18px; border:0; border-radius:999px; background:transparent; color:var(--muted); font:inherit; font-weight:700; cursor:pointer; }
+  .seg button[aria-pressed="true"] { background:var(--brand); color:#fff; }
+  @media (prefers-color-scheme: dark) { .seg button[aria-pressed="true"] { color:#08111b; } }
+  .seg button:focus-visible, .btn:focus-visible { outline:3px solid #2563eb; outline-offset:2px; }
+  h1 { font-size:clamp(1.6rem,5vw,2.1rem); line-height:1.2; margin:6px 0 4px; }
+  .sub { color:var(--muted); margin:0 0 4px; } .meta { color:var(--muted); font-size:.88rem; margin:0 0 20px; }
+  .intro { margin:0 0 18px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px 18px 16px; margin:0 0 14px; }
+  .card.highlight { background:var(--warnbg); border-color:var(--warn); }
+  .card h2 { font-size:1.08rem; margin:0 0 6px; display:flex; gap:10px; align-items:baseline; }
+  .card h2 .n { color:var(--brand); font-weight:800; }
+  .card.highlight h2 { color:var(--warn); }
+  .card p { margin:0; overflow-wrap:anywhere; }
+  .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:22px; }
+  .btn { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:0 20px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink); font-weight:700; text-decoration:none; }
+  .btn.primary { background:var(--brand); border-color:var(--brand); color:#fff; } @media (prefers-color-scheme: dark) { .btn.primary { color:#08111b; } }
+  [data-lang] { display:none; }
+  html[data-active-lang="en"] [data-lang="en"], html[data-active-lang="hi"] [data-lang="hi"] { display:block; }
+  html[data-active-lang="en"] h2 [data-lang="en"], html[data-active-lang="hi"] h2 [data-lang="hi"] { display:inline; }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <div class="top">
+    <a class="brand" href="/"><img src="/assets/sk-graphics-logo.png" alt="" width="36" height="36"><span>SK Graphics</span></a>
+    <div class="seg" role="group" aria-label="Language / भाषा">
+      <button type="button" data-set-lang="en" aria-pressed="true">English</button>
+      <button type="button" data-set-lang="hi" aria-pressed="false">हिंदी</button>
+    </div>
+  </div>
+
+  <h1><span data-lang="en"><%= doc.title.en %></span><span data-lang="hi"><%= doc.title.hi %></span></h1>
+  <p class="sub"><span data-lang="en"><%= doc.subtitle.en %></span><span data-lang="hi"><%= doc.subtitle.hi %></span></p>
+  <p class="meta"><span data-lang="en">Last updated: <%= updated.en %> · Version <%= version %></span><span data-lang="hi">अंतिम अपडेट: <%= updated.hi %> · वर्ज़न <%= version %></span></p>
+  <% if (doc.intro) { %><p class="intro"><span data-lang="en"><%= doc.intro.en %></span><span data-lang="hi"><%= doc.intro.hi %></span></p><% } %>
+
+  <% doc.sections.forEach(function (section, index) { %>
+  <section class="card<%= section.highlight ? ' highlight' : '' %>">
+    <h2><span class="n"><%= index + 1 %>.</span><span><span data-lang="en"><%= section.title.en %></span><span data-lang="hi"><%= section.title.hi %></span></span></h2>
+    <p data-lang="en"><%= section.body.en %></p>
+    <p data-lang="hi"><%= section.body.hi %></p>
+  </section>
+  <% }); %>
+
+  <section class="card">
+    <h2><span><span data-lang="en"><%= doc.footerNote.title.en %></span><span data-lang="hi"><%= doc.footerNote.title.hi %></span></span></h2>
+    <p data-lang="en"><%= doc.footerNote.en %></p>
+    <p data-lang="hi"><%= doc.footerNote.hi %></p>
+  </section>
+
+  <div class="actions">
+    <a class="btn primary" href="/"><span data-lang="en" style="display:inline">← Back to Store</span><span data-lang="hi" style="display:inline">← स्टोर पर वापस जाएँ</span></a>
+    <a class="btn" href="/<%= otherSlug %>"><span data-lang="en" style="display:inline"><%= otherTitle.en %></span><span data-lang="hi" style="display:inline"><%= otherTitle.hi %></span></a>
+  </div>
+</main>
+<script>
+(function () {
+  var root = document.documentElement;
+  function apply(lang) {
+    if (lang !== 'en' && lang !== 'hi') lang = 'en';
+    root.setAttribute('data-active-lang', lang);
+    root.lang = lang === 'hi' ? 'hi' : 'en';
+    document.querySelectorAll('[data-set-lang]').forEach(function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-set-lang') === lang)); });
+    try { localStorage.setItem('sk_policy_lang', lang); } catch (e) {}
+    document.title = (lang === 'hi' ? <%- JSON.stringify(doc.title.hi) %> : <%- JSON.stringify(doc.title.en) %>) + ' | SK Graphics';
+  }
+  var query = new URLSearchParams(location.search).get('lang');
+  var saved = null; try { saved = localStorage.getItem('sk_policy_lang'); } catch (e) {}
+  apply(query || saved || 'en');
+  document.querySelectorAll('[data-set-lang]').forEach(function (b) { b.addEventListener('click', function () { apply(b.getAttribute('data-set-lang')); }); });
+})();
+</script>
+</body>
+</html>

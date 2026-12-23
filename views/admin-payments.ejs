@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Payments admin | SK Graphics</title>
+<style>
+  :root { --bg:#f6f7fb; --card:#fff; --ink:#1b1f2a; --muted:#667085; --line:#e4e7ec; --ok:#067647; --okbg:#ecfdf3; --warn:#b54708; --warnbg:#fffaeb; --bad:#b42318; --badbg:#fef3f2; --info:#175cd3; --infobg:#eff8ff; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#12141a; --card:#1b1e27; --ink:#eef0f4; --muted:#9aa3b2; --line:#2b3040; --ok:#75e0a7; --okbg:#0b2a1b; --warn:#fec84b; --warnbg:#2b2008; --bad:#fda29b; --badbg:#2e1311; --info:#84caff; --infobg:#0f2238; } }
+  * { box-sizing:border-box; } body { margin:0; font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+  main { max-width:1100px; margin:0 auto; padding:20px 16px 60px; } h1 { font-size:1.3rem; margin:0; }
+  .bar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; margin-bottom:14px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:14px; }
+  input, select, textarea, button { font:inherit; color:inherit; background:var(--card); border:1px solid var(--line); border-radius:8px; padding:8px 10px; }
+  button { cursor:pointer; font-weight:600; } button.primary { background:var(--ink); color:var(--bg); border-color:var(--ink); } button.danger { background:var(--bad); color:#fff; border-color:var(--bad); } button:disabled { opacity:.5; cursor:not-allowed; }
+  .row { display:flex; gap:8px; flex-wrap:wrap; align-items:center; } .grow { flex:1; min-width:180px; }
+  .table-wrap { overflow-x:auto; } table { width:100%; border-collapse:collapse; } th, td { text-align:left; padding:9px 10px; border-top:1px solid var(--line); white-space:nowrap; font-size:.9rem; } th { color:var(--muted); font-weight:600; border-top:0; }
+  .pill { padding:2px 10px; border-radius:999px; font-size:.78rem; font-weight:700; } .ok { background:var(--okbg); color:var(--ok); } .warn { background:var(--warnbg); color:var(--warn); } .bad { background:var(--badbg); color:var(--bad); } .info { background:var(--infobg); color:var(--info); }
+  .muted { color:var(--muted); } .notice { background:var(--warnbg); color:var(--warn); border-radius:10px; padding:10px 12px; font-size:.88rem; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; } .chip { padding:4px 10px; border-radius:999px; border:1px solid var(--line); background:var(--card); cursor:pointer; font-size:.82rem; } .chip.on { background:var(--ink); color:var(--bg); }
+  .overlay { position:fixed; inset:0; background:rgba(0,0,0,.5); display:none; align-items:center; justify-content:center; padding:16px; z-index:20; } .overlay.open { display:flex; }
+  .modal { background:var(--card); border-radius:14px; padding:20px; width:min(560px,100%); max-height:90vh; overflow:auto; } .modal h2 { margin:0 0 10px; font-size:1.1rem; }
+  label { display:block; margin:10px 0 4px; font-weight:600; font-size:.88rem; } label input, label select, label textarea { width:100%; }
+  pre { background:var(--bg); border:1px solid var(--line); border-radius:8px; padding:10px; overflow:auto; font-size:.8rem; max-height:320px; }
+  #msg { min-height:1.2em; font-size:.88rem; }
+</style>
+</head>
+<body>
+<main>
+  <div class="bar"><h1>Payments <span id="mode" class="pill info">…</span></h1><div class="row"><span id="who" class="muted"></span><button id="logout" type="button" hidden>Sign out</button></div></div>
+
+  <section id="login" class="card">
+    <p class="muted" style="margin-top:0">Enter your admin or viewer access token. It is kept only in this browser tab's session storage and cleared when you sign out.</p>
+    <div class="row"><input id="token" class="grow" type="password" autocomplete="off" placeholder="Access token" aria-label="Access token"><button id="signin" class="primary" type="button">Sign in</button></div>
+    <p id="loginMsg" class="muted"></p>
+  </section>
+
+  <section id="app" hidden>
+    <div class="notice" role="note"><strong>Before you refund:</strong> when a debit fails, the bank or payment gateway usually reverses it automatically; timing varies by bank (often 5–7 working days). A <em>duplicate</em> charge should be reviewed first — confirm in the Razorpay Dashboard that both payments were really captured and that the customer was not charged on two different orders. Refunds cannot be undone.</div>
+    <div class="card" style="margin-top:14px">
+      <div id="chips" class="chips"></div>
+      <div class="row"><input id="q" class="grow" placeholder="Search by order id (24 hex), order_… or pay_…" aria-label="Search"><button id="search" type="button">Search</button><button id="reload" type="button">Reload</button></div>
+      <p id="msg" class="muted" aria-live="polite"></p>
+      <div class="table-wrap"><table><thead><tr><th>Order</th><th>Created</th><th>Amount</th><th>State</th><th>Payment ID</th><th>Refunded</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+    </div>
+  </section>
+</main>
+
+<div id="inspect" class="overlay" role="dialog" aria-modal="true" aria-labelledby="inspectTitle"><div class="modal"><h2 id="inspectTitle">Inspect</h2><div id="inspectBody"></div><div class="row" style="margin-top:12px;justify-content:flex-end"><button id="closeInspect" type="button">Close</button></div></div></div>
+
+<div id="refund" class="overlay" role="dialog" aria-modal="true" aria-labelledby="refundTitle"><div class="modal">
+  <h2 id="refundTitle">Issue refund</h2>
+  <p id="refundFor" class="muted" style="margin-top:0"></p>
+  <label for="rPayment">Payment to refund</label><select id="rPayment"></select>
+  <label for="rAmount">Amount in ₹ (leave empty for the full refundable balance)</label><input id="rAmount" type="number" min="1" step="0.01" inputmode="decimal">
+  <label for="rReason">Reason</label>
+  <select id="rReason"><option value="duplicate_payment">Duplicate payment</option><option value="customer_request">Customer request</option><option value="order_cancelled">Order cancelled</option></select>
+  <label for="rNote">Internal note (optional)</label><textarea id="rNote" rows="2" maxlength="500"></textarea>
+  <label style="display:flex;gap:8px;align-items:flex-start;font-weight:500"><input id="rConfirm" type="checkbox" style="width:auto;margin-top:3px"><span>I reviewed this payment in the Razorpay Dashboard. I understand the refund goes to the customer's original payment method and cannot be undone.</span></label>
+  <p class="muted" style="font-size:.8rem">Idempotency key: <code id="rKey"></code> — if the request times out, press the button again; the same key will never refund twice.</p>
+  <p id="rMsg" class="muted" aria-live="polite"></p>
+  <div class="row" style="justify-content:flex-end"><button id="rCancel" type="button">Cancel</button><button id="rSubmit" class="danger" type="button" disabled>Issue refund</button></div>
+</div></div>
+
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var token = sessionStorage.getItem('sk_admin_token') || '';
+  var role = '', stateFilter = '', current = null, idemKey = '';
+  var STATES = ['', 'CREATED', 'PENDING', 'VERIFICATION_PENDING', 'PAID', 'FAILED', 'DUPLICATE_PAYMENT_REVIEW', 'PAYMENT_REVIEW', 'PARTIALLY_REFUNDED', 'REFUNDED'];
+  var TONE = { PAID: 'ok', FAILED: 'bad', DUPLICATE_PAYMENT_REVIEW: 'warn', PAYMENT_REVIEW: 'warn', REFUNDED: 'info', PARTIALLY_REFUNDED: 'info', PENDING: 'info', VERIFICATION_PENDING: 'warn', CREATED: 'info' };
+  var rupee = function (p) { return '₹' + (p / 100).toLocaleString('en-IN', { maximumFractionDigits: 2 }); };
+  var el = function (tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined && text !== null) n.textContent = text; return n; };
+  var pill = function (s) { return el('span', 'pill ' + (TONE[s] || 'info'), String(s || '—').replace(/_/g, ' ')); };
+  var uuid = function () { return (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)).replace(/[^A-Za-z0-9_-]/g, ''); };
+
+  function api(path, opts) {
+    opts = opts || {}; opts.headers = Object.assign({ Authorization: 'Bearer ' + token, Accept: 'application/json' }, opts.headers || {});
+    return fetch(path, opts).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j._status = r.status; return j; }); });
+  }
+  function signedIn(on) { $('login').hidden = on; $('app').hidden = !on; $('logout').hidden = !on; $('who').textContent = on ? 'Signed in as ' + role : ''; }
+  function sessionFail(msg) { token = ''; sessionStorage.removeItem('sk_admin_token'); signedIn(false); $('loginMsg').textContent = msg || 'Sign-in failed.'; }
+
+  function load() {
+    $('msg').textContent = 'Loading…';
+    var qs = new URLSearchParams(); if (stateFilter) qs.set('state', stateFilter); if ($('q').value.trim()) qs.set('q', $('q').value.trim());
+    api('/api/admin/payments?' + qs.toString()).then(function (d) {
+      if (d._status === 401 || d._status === 429) return sessionFail(d.message);
+      if (!d.ok) { $('msg').textContent = d.message || 'Could not load payments.'; return; }
+      $('mode').textContent = d.mode + ' mode'; $('mode').className = 'pill ' + (d.mode === 'live' ? 'bad' : 'info');
+      var chips = $('chips'); chips.replaceChildren();
+      STATES.forEach(function (s) { var c = el('button', 'chip' + (s === stateFilter ? ' on' : ''), (s ? s.replace(/_/g, ' ') : 'ALL') + (s && d.counts[s] ? ' (' + d.counts[s] + ')' : '')); c.type = 'button'; c.onclick = function () { stateFilter = s; load(); }; chips.appendChild(c); });
+      var body = $('rows'); body.replaceChildren();
+      d.orders.forEach(function (o) {
+        var tr = el('tr');
+        tr.appendChild(el('td', '', '…' + String(o._id).slice(-6).toUpperCase()));
+        tr.appendChild(el('td', '', new Date(o.createdAt).toLocaleString('en-IN')));
+        tr.appendChild(el('td', '', '₹' + Number(o.total).toLocaleString('en-IN')));
+        var s = el('td'); s.appendChild(pill(o.paymentState)); tr.appendChild(s);
+        tr.appendChild(el('td', '', o.transactionId || '—'));
+        tr.appendChild(el('td', '', o.refundedAmountPaise ? rupee(o.refundedAmountPaise) : '—'));
+        var act = el('td'); var ins = el('button', '', 'Inspect'); ins.type = 'button'; ins.onclick = function () { inspect(o._id); }; act.appendChild(ins);
+        var rf = el('button', '', ' Issue Refund'); rf.type = 'button'; rf.style.marginLeft = '6px'; rf.textContent = 'Issue Refund';
+        if (role !== 'admin' || ['PAID', 'DUPLICATE_PAYMENT_REVIEW', 'PARTIALLY_REFUNDED'].indexOf(o.paymentState) === -1) rf.disabled = true;
+        rf.onclick = function () { openRefund(o._id); }; act.appendChild(rf); tr.appendChild(act); body.appendChild(tr);
+      });
+      $('msg').textContent = d.orders.length ? d.orders.length + ' order(s)' : (d.note || 'No orders found.');
+    });
+  }
+
+  function inspect(id) {
+    api('/api/admin/payments/' + id).then(function (d) {
+      if (!d.ok) { alert(d.message || 'Could not load order.'); return; }
+      $('inspectTitle').textContent = 'Order …' + String(id).slice(-6).toUpperCase();
+      var b = $('inspectBody'); b.replaceChildren();
+      var sec = function (title, obj) { b.appendChild(el('h3', '', title)).style.cssText = 'font-size:.95rem;margin:14px 0 6px'; b.appendChild(el('pre', '', JSON.stringify(obj, null, 2))); };
+      sec('Order', d.order); sec('Payment attempts', d.attempts); sec('Refund log', d.refunds); sec('Webhook events', d.webhookEvents);
+      $('inspect').classList.add('open');
+    });
+  }
+
+  function openRefund(id) {
+    api('/api/admin/payments/' + id).then(function (d) {
+      if (!d.ok) { alert(d.message || 'Could not load order.'); return; }
+      current = d; idemKey = 'rf_' + uuid().slice(0, 32);
+      $('refundFor').textContent = 'Order …' + String(id).slice(-6).toUpperCase() + ' · ' + pill(d.order.paymentState).textContent;
+      var sel = $('rPayment'); sel.replaceChildren();
+      d.attempts.filter(function (a) { return a.razorpayPaymentId && ['PAID', 'DUPLICATE', 'PARTIALLY_REFUNDED'].indexOf(a.status) !== -1; }).forEach(function (a) {
+        var refunded = d.refunds.filter(function (r) { return r.razorpayPaymentId === a.razorpayPaymentId && ['initiated', 'pending', 'processed'].indexOf(r.status) !== -1; }).reduce(function (n, r) { return n + r.amountPaise; }, 0);
+        var o = el('option', '', a.razorpayPaymentId + (a.isDuplicate ? ' (DUPLICATE)' : ' (original)') + ' · ' + rupee(a.amountPaise) + (refunded ? ' · refunded ' + rupee(refunded) : ''));
+        o.value = a.razorpayPaymentId; o.dataset.dup = a.isDuplicate ? '1' : ''; sel.appendChild(o);
+      });
+      if (!sel.options.length && d.order.transactionId) { var legacy = el('option', '', d.order.transactionId + ' (original)'); legacy.value = d.order.transactionId; sel.appendChild(legacy); }
+      var firstDup = [].find.call(sel.options, function (o) { return o.dataset.dup; });
+      if (firstDup) { sel.value = firstDup.value; $('rReason').value = 'duplicate_payment'; } else { $('rReason').value = 'customer_request'; }
+      $('rAmount').value = ''; $('rNote').value = ''; $('rConfirm').checked = false; $('rSubmit').disabled = true; $('rMsg').textContent = ''; $('rKey').textContent = idemKey;
+      $('refund').classList.add('open');
+    });
+  }
+
+  $('rConfirm').addEventListener('change', function () { $('rSubmit').disabled = !this.checked; });
+  $('rSubmit').addEventListener('click', function () {
+    var btn = this; btn.disabled = true; $('rMsg').textContent = 'Sending refund request…';
+    var amount = $('rAmount').value.trim();
+    api('/api/admin/payments/refund', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ orderId: current.order._id, paymentId: $('rPayment').value, amount: amount ? Number(amount) : undefined, reason: $('rReason').value, note: $('rNote').value.trim() || undefined, idempotencyKey: idemKey, confirm: true }) })
+      .then(function (d) {
+        if (d.ok) { $('rMsg').textContent = (d.replayed ? 'Already submitted earlier. ' : '') + 'Refund ' + (d.refund && d.refund.status || 'requested') + '. Final status arrives by webhook.'; load(); return; }
+        $('rMsg').textContent = d.message || 'Refund failed.'; btn.disabled = d._status === 409 && !/same idempotency key/i.test(d.message || '') ? !$('rConfirm').checked : false;
+      }).catch(function () { $('rMsg').textContent = 'Network error. Press again to retry with the same key; no double refund is possible.'; btn.disabled = false; });
+  });
+  $('rCancel').onclick = function () { $('refund').classList.remove('open'); };
+  $('closeInspect').onclick = function () { $('inspect').classList.remove('open'); };
+  $('search').onclick = load; $('reload').onclick = load; $('q').addEventListener('keydown', function (e) { if (e.key === 'Enter') load(); });
+  $('logout').onclick = function () { sessionFail('Signed out.'); };
+  $('signin').onclick = function () {
+    token = $('token').value.trim(); if (token.length < 32) { $('loginMsg').textContent = 'Token must be at least 32 characters.'; return; }
+    api('/api/admin/payments?limit=1').then(function (d) {
+      if (!d.ok) return sessionFail(d._status === 401 ? 'Invalid token.' : (d.message || 'Sign-in failed.'));
+      sessionStorage.setItem('sk_admin_token', token); $('token').value = '';
+      api('/api/admin/me').then(function (m) { role = m.role || 'viewer'; signedIn(true); load(); });
+    });
+  };
+  if (token) { $('token').value = ''; api('/api/admin/me').then(function (m) { if (!m.ok) return sessionFail(); role = m.role; signedIn(true); load(); }); }
+})();
+</script>
+</body>
+</html>

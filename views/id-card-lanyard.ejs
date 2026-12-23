@@ -1,0 +1,843 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <% if (locals.canonicalUrl) { %><link rel="canonical" href="<%= canonicalUrl %>"><% } %>
+  <meta name="theme-color" content="#102b49">
+  <meta name="description" content="Create custom ID cards with branded lanyards from SK Graphics. Upload your artwork, choose quantity from 10 pieces, and pay securely online.">
+  <meta property="og:title" content="Custom ID Card with Branded Lanyard | SK Graphics">
+  <meta property="og:description" content="Custom printed ID cards and branded lanyards, ₹95 per piece with free delivery.">
+  <meta property="og:image" content="/assets/sk-id-card-lanyard.webp">
+  <title>Custom ID Card with Branded Lanyard | SK Graphics</title>
+  <link rel="preconnect" href="https://checkout.razorpay.com" crossorigin>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{color-scheme:light;--ink:#102b49;--muted:#607184;--blue:#2167b2;--blue-dark:#174e8d;--cyan:#35b6d2;--line:#dce5ed;--surface:#f5f8fb;--white:#fff;--green:#13835b;--gold:#f2a93b;--shadow:0 16px 48px rgba(16,43,73,.11);font-family:"Noto Sans Devanagari",Arial,sans-serif}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;color:var(--ink);background:#fff;line-height:1.5}a{color:inherit}button,input,textarea{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid rgba(53,182,210,.42);outline-offset:2px}.shell{width:min(1160px,calc(100% - 40px));margin:auto}.topline{background:var(--ink);color:#e9f4fc;font-size:12px}.topline-inner{min-height:36px;display:flex;align-items:center;justify-content:space-between;gap:12px}.topline a{color:#fff;text-decoration:none;font-weight:700}.site-header{border-bottom:1px solid var(--line);background:#fff}.header-inner{min-height:76px;display:flex;align-items:center;justify-content:space-between;gap:20px}.brand{display:inline-flex;flex-direction:column;text-decoration:none;line-height:1.1}.brand strong{font-size:21px;letter-spacing:-.6px}.brand span{margin-top:5px;color:var(--muted);font-size:10px;letter-spacing:1.7px;text-transform:uppercase}.nav-actions{display:flex;align-items:center;gap:20px}.nav-actions a{font-size:13px;font-weight:700;text-decoration:none}.nav-actions .contact-link{color:var(--blue)}.nav-actions .support-link{padding:0;border:0;background:transparent;color:var(--blue);font-size:13px;font-weight:700}.support-inline-button{width:100%;min-height:40px;margin-top:14px;font-size:11px}.floating-support[hidden]{display:none}.hero{padding:40px 0 46px;background:linear-gradient(180deg,#f6f9fc 0%,#fff 88%)}.breadcrumbs{margin-bottom:18px;color:#77889a;font-size:12px}.breadcrumbs a{text-decoration:none}.hero-grid{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(350px,.94fr);gap:48px;align-items:center}.product-visual{position:relative;overflow:hidden;aspect-ratio:4/3;min-height:0;padding:12px;display:flex;align-items:center;justify-content:center;border:1px solid #e2eaf0;border-radius:22px;background:#f4f7f9;box-shadow:var(--shadow);touch-action:auto}.product-visual img{display:block;width:100%;height:100%;min-height:0;max-width:100%;max-height:100%;object-fit:contain;object-position:center;border-radius:12px}.visual-label{position:absolute;left:16px;top:16px;padding:8px 12px;border:1px solid rgba(255,255,255,.72);border-radius:999px;background:rgba(255,255,255,.91);color:var(--ink);font-size:11px;font-weight:800;backdrop-filter:blur(8px)}.trust-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}.trust-item{display:flex;align-items:center;gap:9px;min-height:55px;padding:10px 11px;border:1px solid var(--line);border-radius:12px;background:#fff;color:#42576c;font-size:11px;font-weight:700}.trust-check{display:grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;background:#e8f6f0;color:var(--green);font-size:14px}.eyebrow{margin:0 0 10px;color:var(--blue);font-size:11px;font-weight:800;letter-spacing:1.7px;text-transform:uppercase}.product-copy h1{max-width:590px;margin:0;color:var(--ink);font-size:clamp(33px,4.4vw,52px);line-height:1.06;letter-spacing:-1.8px}.product-intro{max-width:510px;margin:15px 0 22px;color:#5b6d80;font-size:15px;line-height:1.7}.price-panel{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;padding:17px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.price-main{display:flex;align-items:baseline;gap:8px}.price-main strong{font-size:36px;letter-spacing:-1.5px}.price-main span{color:var(--muted);font-size:13px}.minimum-note{color:#6e7c8b;font-size:11px;text-align:right}.quantity-row{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:18px 0}.quantity-copy strong{display:block;font-size:14px}.quantity-copy span{color:var(--muted);font-size:11px}.stepper{display:flex;align-items:center;height:42px;border:1px solid #cad8e5;border-radius:11px;background:#fff}.stepper button{width:40px;height:40px;border:0;background:transparent;color:var(--ink);font-size:20px}.stepper input{width:54px;height:38px;border:0;border-left:1px solid #e1e8ee;border-right:1px solid #e1e8ee;border-radius:0;text-align:center;font-weight:800;appearance:textfield}.stepper input::-webkit-inner-spin-button,.stepper input::-webkit-outer-spin-button{margin:0;appearance:none}.shipping-line{display:flex;align-items:center;gap:9px;margin:5px 0 18px;color:#697a8c;font-size:12px}.shipping-line del{color:#8995a2}.free-pill{padding:4px 8px;border-radius:999px;background:#e5f7ef;color:#11734f;font-size:10px;font-weight:900;letter-spacing:.5px}.primary-button,.secondary-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:50px;padding:0 18px;border:0;border-radius:11px;text-decoration:none;font-size:14px;font-weight:800;transition:transform .15s,background .15s,box-shadow .15s}.primary-button{color:#fff;background:var(--blue);box-shadow:0 8px 20px rgba(33,103,178,.2)}.primary-button:hover{background:var(--blue-dark);transform:translateY(-1px)}.secondary-button{border:1px solid var(--line);color:var(--ink);background:#fff}.hero-cta{width:100%}.secure-note{display:flex;justify-content:center;gap:7px;margin-top:10px;color:#748395;font-size:10px}.section{padding:62px 0}.section-muted{background:var(--surface)}.section-heading{max-width:680px;margin:0 auto 30px;text-align:center}.section-heading .eyebrow{margin-bottom:8px}.section-heading h2{margin:0;color:var(--ink);font-size:clamp(27px,3vw,36px);line-height:1.15;letter-spacing:-.9px}.section-heading p{margin:11px 0 0;color:var(--muted);font-size:14px}.details-grid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(320px,.9fr);gap:28px;align-items:start}.order-card,.info-card,.track-card{border:1px solid var(--line);border-radius:18px;background:#fff;box-shadow:0 9px 28px rgba(16,43,73,.06)}.order-card{padding:26px}.card-heading{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:22px}.card-heading h3{margin:0;font-size:21px;letter-spacing:-.5px}.card-heading p{margin:5px 0 0;color:var(--muted);font-size:12px}.step-chip{flex:none;padding:6px 10px;border-radius:999px;background:#eaf3fb;color:var(--blue);font-size:10px;font-weight:800}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.field{display:flex;flex-direction:column;gap:6px;margin-bottom:15px}.field label,.field-label{color:#2f4357;font-size:12px;font-weight:800}.field input,.field textarea{width:100%;min-height:45px;padding:11px 12px;border:1px solid #ccd8e3;border-radius:10px;background:#fff;color:var(--ink);font-size:13px}.field textarea{min-height:94px;resize:vertical}.field input::placeholder,.field textarea::placeholder{color:#99a5b0}.field small{color:#7b8996;font-size:10px}.upload-heading{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin:5px 0 8px}.upload-heading span:last-child{color:#83909c;font-size:10px}.upload-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}.upload-card{position:relative;display:flex;min-height:142px;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:17px 12px;border:1.5px dashed #aec1d2;border-radius:13px;background:#f8fbfd;text-align:center;cursor:pointer;transition:border-color .15s,background .15s}.upload-card:hover,.upload-card.dragging{border-color:var(--blue);background:#eef6fd}.upload-card input{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;clip-path:inset(50%)}.upload-card:focus-within{outline:3px solid rgba(53,182,210,.4);outline-offset:2px}.upload-icon{display:grid;place-items:center;width:32px;height:32px;border-radius:10px;background:#eaf3fb;color:var(--blue);font-size:18px;font-weight:900}.upload-card strong{color:var(--ink);font-size:11px}.upload-card small{max-width:210px;color:#7b8996;font-size:9px;line-height:1.45}.upload-status{min-height:15px;color:#718092;font-size:10px;overflow-wrap:anywhere}.upload-status.ready{color:var(--green);font-weight:700}.upload-status.error{color:#b42318}.field .upload-text{margin-bottom:14px}.privacy-note{display:flex;gap:9px;align-items:flex-start;margin:4px 0 18px;padding:11px 12px;border-radius:10px;background:#f1f7fb;color:#54697d;font-size:11px;line-height:1.5}.privacy-mark{flex:none;color:var(--blue);font-size:14px}.summary-box{margin:4px 0 17px;padding:15px;border:1px solid #e3ebf1;border-radius:12px;background:#f8fafc}.summary-line{display:flex;justify-content:space-between;gap:12px;margin:4px 0;color:#617286;font-size:12px}.summary-line strong{color:var(--ink)}.summary-total{margin-top:10px;padding-top:10px;border-top:1px solid #dce5ed;color:var(--ink);font-size:14px;font-weight:800}.pay-button{width:100%;min-height:54px}.pay-button:disabled{cursor:not-allowed;opacity:.55;transform:none}.form-status{min-height:18px;margin:9px 0 0;color:#b42318;font-size:12px;text-align:center}.form-status.success{color:var(--green)}.supporting-column{display:grid;gap:16px}.info-card{padding:20px}.info-card h3{margin:0 0 12px;font-size:16px}.benefit-list{display:grid;gap:12px;margin:0;padding:0;list-style:none}.benefit-list li{display:flex;gap:10px;color:#53677a;font-size:12px;line-height:1.55}.benefit-list li span:first-child{display:grid;place-items:center;flex:none;width:22px;height:22px;border-radius:50%;background:#e8f6f0;color:var(--green);font-size:12px;font-weight:900}.track-card{padding:19px}.track-card h3{margin:0;font-size:16px}.track-card p{margin:5px 0 12px;color:var(--muted);font-size:11px}.track-row{display:flex;gap:8px}.track-row input{min-width:0;flex:1;height:42px;padding:0 11px;border:1px solid #ccd8e3;border-radius:9px;font-size:12px}.track-row button{padding:0 13px;border:0;border-radius:9px;background:var(--ink);color:#fff;font-size:11px;font-weight:800}.history-results{display:grid;gap:9px;margin-top:12px}.history-result{padding:11px;border:1px solid #e0e8ee;border-radius:10px;background:#fbfdff}.history-result strong{display:block;font-size:12px}.history-result p{margin:4px 0 0;color:#64768a;font-size:10px;line-height:1.5}.history-message{margin-top:10px;color:#627387;font-size:11px}.faq-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}.faq-grid details{padding:15px 16px;border:1px solid var(--line);border-radius:12px;background:#fff}.faq-grid summary{color:var(--ink);font-size:12px;font-weight:800;cursor:pointer}.faq-grid p{margin:9px 0 0;color:#64768a;font-size:12px;line-height:1.6}.site-footer{padding:24px 0;border-top:1px solid var(--line);color:#728195;font-size:11px}.footer-inner{display:flex;justify-content:space-between;gap:15px}.footer-inner a{color:var(--blue);font-weight:700;text-decoration:none}.floating-support{position:fixed;z-index:40;right:22px;bottom:22px;width:56px;height:56px;border:0;border-radius:18px;background:var(--blue);color:#fff;box-shadow:0 10px 28px rgba(23,78,141,.28);font-size:21px}.support-panel{position:fixed;z-index:50;right:22px;bottom:90px;display:flex;width:min(390px,calc(100vw - 28px));height:min(580px,calc(100dvh - 120px));min-height:360px;flex-direction:column;overflow:hidden;border:1px solid #d8e2ea;border-radius:18px;background:#fff;box-shadow:0 24px 70px rgba(16,43,73,.25)}.support-panel[hidden]{display:none}.support-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 16px;background:var(--ink);color:#fff}.support-head strong{display:block;font-size:13px}.support-head span{display:block;margin-top:2px;color:#c3d8ea;font-size:10px}.support-head button{width:32px;height:32px;border:0;border-radius:9px;background:rgba(255,255,255,.12);color:#fff;font-size:19px}.support-log{display:flex;flex:1;flex-direction:column;gap:8px;overflow:auto;padding:14px;background:#f4f8fb}.chat-message{max-width:92%;align-self:flex-start;padding:9px 11px;border:1px solid #e0e8ee;border-radius:4px 12px 12px 12px;background:#fff;color:#30475d;font-size:12px;line-height:1.55;white-space:pre-line;overflow-wrap:anywhere}.chat-message.user{align-self:flex-end;border-color:#d3e4f2;border-radius:12px 4px 12px 12px;background:#e8f3fb}.support-order-form,.support-ask-form{padding:10px 12px;border-top:1px solid #e7edf2;background:#fff}.support-order-form[hidden],.support-ask-form[hidden]{display:none}.support-order-form label,.support-ask-form label{display:block;margin-bottom:5px;color:#41566a;font-size:10px;font-weight:800}.chat-input-row{display:flex;gap:7px}.chat-input-row input{min-width:0;flex:1;height:40px;padding:0 10px;border:1px solid #cbd8e3;border-radius:9px;font-size:12px}.chat-input-row button{padding:0 12px;border:0;border-radius:9px;background:var(--blue);color:#fff;font-size:11px;font-weight:800}.chat-input-row button:disabled{opacity:.55}.chat-form-status{min-height:14px;margin:4px 0 0;color:#64768a;font-size:10px}.support-menu{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px 12px;background:#fff}.support-menu button{min-height:36px;padding:6px 8px;border:1px solid #dbe4eb;border-radius:8px;background:#fff;color:#334b62;font-size:10px;font-weight:700;text-align:left}.support-menu button:hover{border-color:#96b9d7;background:#f2f8fc}.support-contact{padding:0 12px 10px;background:#fff;color:#778596;font-size:10px;text-align:center}.support-contact a{color:var(--blue);font-weight:800}.modal-backdrop{position:fixed;z-index:70;inset:0;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(10,29,48,.62)}.modal-backdrop.open{display:flex}.success-modal{width:min(470px,100%);padding:28px;border-radius:18px;background:#fff;box-shadow:0 25px 80px rgba(0,0,0,.25);text-align:center}.success-mark{display:grid;place-items:center;width:56px;height:56px;margin:0 auto 12px;border-radius:50%;background:#e7f6ef;color:var(--green);font-size:26px;font-weight:900}.success-modal h2{margin:0;font-size:25px;letter-spacing:-.7px}.success-modal p{margin:8px 0;color:#64768a;font-size:12px}.success-details{margin:16px 0;padding:13px;border-radius:11px;background:#f5f8fb;color:#43586e;font-size:12px;line-height:1.7;text-align:left;white-space:pre-line}.success-actions{display:flex;gap:8px}.success-actions>*{flex:1}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+    @media(max-width:900px){.hero-grid{grid-template-columns:1fr 1fr;gap:28px}.product-visual,.product-visual img{min-height:0}.trust-item{padding:8px;font-size:10px}.details-grid{grid-template-columns:minmax(0,1fr) 300px;gap:18px}.order-card{padding:20px}}
+    @media(max-width:700px){.shell{width:min(100% - 28px,560px)}.topline-inner{justify-content:center}.topline-inner span:last-child{display:none}.header-inner{min-height:64px}.nav-actions{gap:12px}.nav-actions a{font-size:11px}.nav-actions a:first-child{display:none}.brand strong{font-size:19px}.hero{padding:24px 0 34px}.hero-grid{grid-template-columns:1fr;gap:22px}.hero-grid>div:first-child{grid-row:1}.product-copy{grid-row:2}.product-visual,.product-visual img{min-height:0}.trust-row{gap:7px}.trust-item{justify-content:center;flex-direction:column;min-height:70px;text-align:center;font-size:9px}.trust-check{width:20px;height:20px}.product-copy h1{font-size:38px}.product-intro{margin:11px 0 16px;font-size:13px}.section{padding:46px 0}.details-grid{grid-template-columns:1fr}.supporting-column{grid-row:1}.order-card{grid-row:2}.faq-grid{grid-template-columns:1fr}.track-card{padding:16px}.form-grid{gap:10px}.order-card{padding:17px}.card-heading h3{font-size:19px}}
+    @media(max-width:420px){.shell{width:calc(100% - 24px)}.nav-actions .contact-link{display:none}.product-copy h1{font-size:34px}.price-main strong{font-size:32px}.upload-grid{grid-template-columns:1fr}.upload-card{min-height:125px}.form-grid{grid-template-columns:1fr;gap:0}.quantity-row{align-items:flex-start}.stepper{flex:none}.footer-inner{flex-direction:column}.success-actions{flex-direction:column}.floating-support{right:14px;bottom:15px;width:52px;height:52px}.support-panel{right:10px;bottom:76px;width:calc(100vw - 20px);height:min(580px,calc(100dvh - 92px))}}
+    @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important}}
+    .bulk-upload-card{grid-column:1/-1}
+    .whatsapp-link{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:8px 12px;border-radius:9px;background:#168c57;color:#fff!important;text-decoration:none;font-weight:700}
+    .upload-entry{display:grid;align-content:start;gap:8px;min-width:0}.upload-preview{display:flex;align-items:center;gap:10px;min-width:0;padding:9px;border:1px solid var(--line);border-radius:10px;background:#fff;font-size:12px}.upload-preview img{width:56px;height:56px;flex:none;object-fit:contain;background:#f4f7f9;border-radius:7px}.upload-preview span{min-width:0;overflow-wrap:anywhere}.upload-remove,.retry-payment-button{min-height:40px;padding:8px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);font-weight:700}.upload-remove[hidden],.upload-preview[hidden],#retryPaymentVerification[hidden]{display:none!important}.success-receipt{margin:16px 0;padding:16px;border:1px solid var(--line);border-radius:12px;background:#fff}.receipt-kicker{margin-bottom:2px;color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}.receipt-line{display:flex;justify-content:space-between;gap:14px;padding:6px 0;border-bottom:1px solid var(--line);font-size:13px}.receipt-line:last-child{border-bottom:0}.receipt-line strong{text-align:right;overflow-wrap:anywhere}.success-actions{flex-wrap:wrap}.success-actions>*{flex:1 1 180px}
+    @media print{body *{visibility:hidden!important}#successOverlay.open,#successOverlay.open *{visibility:visible!important}#successOverlay.open{position:absolute;inset:0;display:block;padding:0;background:#fff}#successOverlay .success-modal{width:100%;max-width:none;margin:0;padding:24px;border:0;border-radius:0;box-shadow:none}#successOverlay .success-actions{display:none!important}#successOverlay .success-receipt{break-inside:avoid}}
+    .finish-dialog:not([open]){display:none!important}.finish-dialog[open]{display:flex}
+    .finish-dialog{flex-direction:column;overflow:hidden;width:min(620px,calc(100vw - 24px));max-width:none;max-height:min(88vh,760px);margin:auto;padding:0;border:0;border-radius:20px;color:var(--ink);box-shadow:0 24px 80px rgba(10,27,46,.28)}
+    .finish-dialog::backdrop{background:rgba(10,27,46,.58)}
+    .finish-dialog-header{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;padding:22px 24px 16px;border-bottom:1px solid var(--line)}
+    .finish-dialog-header h2{margin:2px 0 6px;font-size:24px;line-height:1.2}
+    .finish-dialog-header p{margin:0;color:var(--muted);font-size:13px}
+    .finish-dialog-close{width:38px;height:38px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);font-size:23px;line-height:1}
+    .finish-options{display:grid;gap:9px;min-height:0;max-height:min(40vh,233px);overflow-y:auto;overscroll-behavior:contain;width:100%;min-inline-size:0;margin:0;border:0;padding:18px 24px 8px}
+    .finish-option{display:flex;align-items:flex-start;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;cursor:pointer;transition:border-color .15s,background .15s}
+    .finish-option.selected{border-color:var(--blue);background:#f2f8fd}
+    .finish-option input{margin:4px 0 0;accent-color:var(--blue)}
+    .finish-option-copy{display:grid;gap:2px}
+    .finish-option-copy strong{font-size:13px}
+    .finish-option-copy small{color:var(--muted);font-size:11px;line-height:1.4}
+    .finish-description{margin:0 24px 10px;color:var(--muted);font-size:13px;line-height:1.5}
+    .finish-price{display:flex;justify-content:space-between;gap:12px;margin:10px 24px 18px;padding:13px;border-radius:11px;background:var(--surface);font-size:13px}
+    .finish-price strong{text-align:right}
+    .finish-dialog-actions{display:flex;gap:10px;padding:0 24px 22px}
+    .finish-dialog-actions>*{flex:1;min-height:46px}
+    .finish-dialog-actions [hidden],#finishQuoteButton[hidden]{display:none!important}
+    @media(max-width:700px){.whatsapp-link{padding:7px 9px;font-size:11px}.finish-dialog{width:100%;max-height:90vh;margin:auto 0 0;border-radius:18px 18px 0 0}.finish-dialog-header{padding:18px 16px 14px}.finish-options{padding:14px 16px 6px}.finish-price{margin:10px 16px 14px}.finish-dialog-actions{padding:0 16px 16px;flex-direction:column}}
+
+    html,body{max-width:100%;overflow-x:clip}img,video,svg{max-width:100%}
+    .brand{display:inline-flex;align-items:center;gap:10px}.brand-logo{width:32px;height:32px;border-radius:50%;object-fit:cover;border:1px solid rgba(0,0,0,.1);flex:none}
+    .text-blue-600{color:#2563eb}.underline{text-decoration:underline}.hover\:text-blue-800:hover{color:#1e40af}
+    .policy-consent{margin:14px 0 6px}.policy-consent label{display:flex;gap:10px;align-items:flex-start;font-size:.92rem;line-height:1.45;cursor:pointer}.policy-consent input{flex:none;width:22px;height:22px;margin-top:1px;accent-color:#2563eb}
+    .payment-banner{margin:12px 0;padding:12px 14px;border-radius:10px;border:1px solid currentColor;font-size:.92rem;line-height:1.45}.payment-banner strong{display:block}.payment-banner.ok{color:#067647;background:rgba(6,118,71,.08)}.payment-banner.bad{color:#b42318;background:rgba(180,35,24,.08)}.payment-banner.warn{color:#b54708;background:rgba(181,71,8,.08)}
+    .payment-banner[hidden]{display:none}.banner-actions{margin-top:8px;display:flex;flex-wrap:wrap;gap:8px}.banner-actions .primary-button,.banner-actions .secondary-button{min-height:44px;width:auto;padding:0 16px}
+    .stepper button{min-width:44px;min-height:44px}.finish-option{min-height:56px}
+    @media(max-width:700px){
+      input,select,textarea{font-size:16px!important}
+      .primary-button,.secondary-button,button{min-height:44px}
+      .finish-dialog{width:100%;max-width:100%;height:100dvh;max-height:100dvh;margin:0;border-radius:0;overflow:auto;-webkit-overflow-scrolling:touch}
+      .finish-dialog-header{position:sticky;top:0;z-index:2;background:#fff;padding-top:max(18px,env(safe-area-inset-top))}
+      .finish-dialog-close{width:48px;height:48px;font-size:30px}
+      .finish-dialog-actions{position:sticky;bottom:0;background:#fff;padding-bottom:max(16px,env(safe-area-inset-bottom))}
+      .pay-bar{position:sticky;bottom:0;z-index:5;background:#fff;margin:0 -16px;padding:10px 16px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -6px 18px rgba(0,0,0,.08)}
+      .pay-bar .pay-button{width:100%}
+    }
+  </style>
+  <% if (process.env.VERCEL === '1') { %>
+  <script>
+    window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };
+  </script>
+  <script defer src="/_vercel/insights/script.js"></script>
+  <% } %>
+ </head>
+<body>
+  <header class="site-header"><div class="shell header-inner"><a class="brand" href="/" aria-label="SK Graphics home"><img loading="lazy" class="brand-logo" src="/assets/sk-graphics-logo.png" alt="" width="32" height="32" decoding="async"><strong>SK Graphics</strong></a><nav class="nav-actions" aria-label="Contact"><a class="whatsapp-link" href="https://wa.me/918447459316" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp support at +91 84474 59316">WhatsApp</a></nav></div></header>
+
+  <main>
+    <section class="hero"><div class="shell">
+      <div class="breadcrumbs"><a href="/">Home</a> / <a href="/#products">ID cards</a> / Custom ID Card with Branded Lanyard</div>
+      <div class="hero-grid">
+        <div>
+          <div class="product-visual"><img src="/assets/sk-id-card-lanyard.webp" alt="Custom ID card and navy branded lanyard arranged as a premium printed product" width="900" height="672" fetchpriority="high"><span class="visual-label">Printed for your team</span></div>
+          <div class="trust-row" aria-label="Product benefits"><div class="trust-item"><span class="trust-check" aria-hidden="true">✓</span><span>Artwork checked<br>before print</span></div><div class="trust-item"><span class="trust-check" aria-hidden="true">✓</span><span>Private file<br>uploads</span></div><div class="trust-item"><span class="trust-check" aria-hidden="true">✓</span><span>Free delivery<br>included</span></div></div>
+        </div>
+        <div class="product-copy">
+          <p class="eyebrow">Custom printed · Team-ready</p>
+          <h1>Custom ID Card with Branded Lanyard</h1>
+          <p class="product-intro">Give your team a polished, consistent look with personalized ID cards and a lanyard branded for your business.</p>
+          <div class="price-panel"><div><div class="price-main"><strong id="heroUnitPrice">₹95</strong><span id="heroUnitLabel">per set</span></div></div><div class="minimum-note" id="minimumNote">Minimum order<br><strong>10 pieces · ₹950</strong></div></div>
+          <div class="quantity-row"><div class="quantity-copy"><strong>Choose your quantity</strong><span>Live price updates as you order</span></div><div class="stepper" role="group" aria-label="Quantity selector"><button type="button" id="quantityDown" aria-label="Decrease quantity">−</button><input id="quantity" type="number" min="10" max="5000" step="1" value="10" aria-label="Quantity in pieces"><button type="button" id="quantityUp" aria-label="Increase quantity">+</button></div></div>
+          <div class="shipping-line"><span>Shipping</span><span class="free-pill">FREE (₹0)</span><span>across India</span></div>
+          <button class="primary-button hero-cta" id="openCustomization" type="button">Customize your order <span aria-hidden="true">→</span></button>
+          <div class="secure-note"><span aria-hidden="true">▣</span><span>Secure payment powered by Razorpay · No payment details stored here</span></div>
+        </div>
+      </div>
+    </div></section>
+
+    <section class="section section-muted" id="custom-order" hidden><div class="shell">
+      <div class="section-heading"><p class="eyebrow">Made to your specifications</p><h2>Personalize your ID card set</h2><p>Share the card details and artwork. We’ll confirm your order after secure payment.</p></div>
+      <div class="details-grid">
+        <form class="order-card" id="idCardOrderForm" novalidate>
+          <div class="card-heading"><div><h3>Your print details</h3><p>All fields marked * are required.</p></div><span class="step-chip">Custom order</span></div>
+          <div class="form-grid">
+            <div class="field"><label for="name">Full name *</label><input id="name" name="name" type="text" maxlength="120" autocomplete="name" placeholder="Name of the order contact" required></div>
+            <div class="field"><label for="organizationName">School / organization name *</label><input id="organizationName" name="organizationName" type="text" maxlength="160" autocomplete="organization" placeholder="School, company, or organization" required></div>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label for="cardHolderText">Name on the ID card *</label><input id="cardHolderText" name="cardHolderText" type="text" maxlength="120" placeholder="Primary card name or sample" required></div>
+            <div class="field"><label for="designation">Designation / department</label><input id="designation" name="designation" type="text" maxlength="80" placeholder="e.g. Operations"></div>
+          </div>
+          <div class="form-grid">
+            <div class="field"><label for="phone">Mobile number *</label><input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="10-digit mobile number" required><small>Use the number you want us to contact about this order.</small></div>
+            <div class="field"><label for="address">Delivery address with PIN code *</label><input id="address" name="address" type="text" maxlength="500" autocomplete="street-address" placeholder="House, street, city, state, PIN" required></div>
+          </div>
+          <div class="upload-heading"><span class="field-label">Artwork files *</span><span>PDF, AI, PSD, PNG, JPG or WEBP · up to 10 MB each</span></div>
+          <div class="upload-grid">
+            <div class="upload-entry"><label class="upload-card" id="cardUploadDrop" for="cardDesignFile"><input id="cardDesignFile" type="file" accept=".pdf,.ai,.psd,.png,.jpg,.jpeg,.webp,application/pdf,image/png,image/jpeg,image/webp" required><span class="upload-icon" aria-hidden="true">↑</span><strong>ID card design or photo *</strong><small>Drop your print-ready file here or browse to choose one</small><span class="upload-status" id="cardUploadStatus" aria-live="polite">No file selected</span></label><div class="upload-preview" id="cardUploadPreview" hidden></div><button class="upload-remove" id="removeCardDesign" type="button" hidden>Remove ID card file</button></div>
+            <div class="upload-entry"><label class="upload-card" id="lanyardUploadDrop" for="lanyardLogoFile"><input id="lanyardLogoFile" type="file" accept=".pdf,.ai,.psd,.png,.jpg,.jpeg,.webp,application/pdf,image/png,image/jpeg,image/webp" required><span class="upload-icon" aria-hidden="true">↑</span><strong>Lanyard logo / artwork *</strong><small>Upload the logo or artwork you want printed on the lanyard</small><span class="upload-status" id="lanyardUploadStatus" aria-live="polite">No file selected</span></label><div class="upload-preview" id="lanyardUploadPreview" hidden></div><button class="upload-remove" id="removeLanyardLogo" type="button" hidden>Remove lanyard file</button></div>
+            <div class="upload-entry bulk-upload-card"><label class="upload-card" id="studentFilesDrop" for="studentFiles"><input id="studentFiles" type="file" accept=".zip,.rar,.png,.jpg,.jpeg,.webp,application/zip,image/png,image/jpeg,image/webp" multiple><span class="upload-icon" aria-hidden="true">↑</span><strong>Student / staff photos or roster (optional)</strong><small>Choose up to 10 images, or upload one ZIP/RAR folder. Up to 250 MB total.</small><span class="upload-status" id="studentFilesStatus" aria-live="polite">No additional files selected</span></label></div>
+          </div>
+          <div class="form-grid"><div class="field"><label for="cardArtworkPlacement">ID card artwork placement / side *</label><input id="cardArtworkPlacement" name="cardArtworkPlacement" type="text" maxlength="120" placeholder="Front, back, or both sides" required></div><div class="field"><label for="lanyardArtworkPlacement">Lanyard artwork placement *</label><input id="lanyardArtworkPlacement" name="lanyardArtworkPlacement" type="text" maxlength="120" placeholder="Exact logo position on the lanyard" required></div></div>
+          <div class="field upload-text"><label for="lanyardText">Lanyard text (optional)</label><input id="lanyardText" name="lanyardText" type="text" maxlength="160" placeholder="Add a company name or short line"></div>
+          <div class="field"><label for="instructions">Special instructions for printing *</label><textarea id="instructions" name="instructions" maxlength="1000" placeholder="Share any color, layout, or print preferences." required></textarea><small>Artwork proof approval is confirmed with you before production begins.</small></div>
+          <div class="privacy-note"><span class="privacy-mark" aria-hidden="true">▣</span><span>Your artwork is uploaded to private storage and linked to this order only. Please upload files you have permission to use.</span></div>
+          <div class="summary-box" aria-label="Order price summary"><div class="summary-line"><span><span id="summaryQuantity">10</span> ID card sets × <span id="summaryUnitPrice">₹95</span></span><strong id="summaryItems">₹950</strong></div><div class="summary-line"><span>Delivery</span><strong>FREE (₹0)</strong></div><div class="summary-line summary-total"><span>Total to pay</span><strong id="summaryTotal">₹950</strong></div></div>
+          <div id="paymentRetryBanner" role="alert" aria-live="polite" hidden><strong id="paymentBannerTitle"></strong><span id="paymentBannerText"></span><div class="banner-actions"><a id="paymentBannerReceipt" class="secondary-button" href="#" target="_blank" rel="noopener" hidden>View receipt</a><button type="button" class="primary-button" id="paymentBannerRetry" hidden>Retry payment</button><button type="button" class="secondary-button" id="paymentBannerDismiss">Dismiss</button></div></div>
+          <div class="policy-consent"><label for="policyConsent"><input type="checkbox" id="policyConsent" name="policyAccepted" required><span>I agree to the <a href="/privacy-policy" target="_blank" rel="noopener noreferrer" class="text-blue-600 underline hover:text-blue-800">Privacy Policy</a> and <a href="/terms-and-conditions" target="_blank" rel="noopener noreferrer" class="text-blue-600 underline hover:text-blue-800">Terms &amp; Conditions</a> (no refund after 24 hours).</span></label></div>
+          <div class="pay-bar"><button class="primary-button pay-button" id="payButton" type="submit" disabled>Pay ₹950 securely with Razorpay <span aria-hidden="true">→</span></button></div>
+          <button class="secondary-button retry-payment-button" id="retryPaymentVerification" type="button" hidden>Retry payment confirmation</button>
+          <a class="secondary-button" id="finishQuoteButton" href="https://wa.me/918447459316" target="_blank" rel="noopener noreferrer" hidden>Request a finish quote on WhatsApp</a>
+          <p class="form-status" id="formStatus" aria-live="polite"></p>
+        </form>
+
+        <aside class="supporting-column">
+          <div class="info-card"><h3>What happens next</h3><ul class="benefit-list"><li><span aria-hidden="true">1</span><span>Upload your ID card artwork, lanyard logo, and optional staff roster/photos.</span></li><li><span aria-hidden="true">2</span><span>Pay securely. Your order is saved after payment is verified.</span></li><li><span aria-hidden="true">3</span><span>Our team reviews the artwork and coordinates the proof.</span></li></ul></div>
+          <div class="info-card"><h3>Need a hand?</h3><ul class="benefit-list"><li><span aria-hidden="true">✓</span><span>Ask our support assistant about artwork, delivery, returns, or printing.</span></li><li><span aria-hidden="true">✓</span><span>Prefer a person? <a href="https://wa.me/918447459316" target="_blank" rel="noopener noreferrer">WhatsApp +91 84474 59316</a> or <a href="tel:+918447459316">call</a>.</span></li></ul><button class="secondary-button support-inline-button" id="supportInlineOpen" type="button">Open AI support</button></div>
+        </aside>
+      </div>
+    </div></section>
+
+    <section class="section"><div class="shell"><div class="section-heading"><p class="eyebrow">Questions, answered</p><h2>Ordering made clear</h2><p>Get the essentials before you send your artwork.</p></div><div class="faq-grid"><details><summary>What is included in the ₹95 price?</summary><p>Each set includes one custom-printed ID card and one branded lanyard. The minimum order is 10 sets.</p></details><details><summary>What file types can I upload?</summary><p>We accept PDF, AI, PSD, PNG, JPG, and WEBP artwork up to 10 MB per file. Add up to 10 staff photos or one ZIP/RAR roster (250 MB maximum). Files are checked on the server before upload.</p></details><details><summary>When will printing begin?</summary><p>Our team reviews the artwork and coordinates a proof before production. We do not begin final printing until the artwork is approved.</p></details><details><summary>How do I ask about an exchange or refund?</summary><p>Contact SK Graphics with your order number and a short description. The team will review the request and confirm the available options.</p></details></div></div></section>
+  </main>
+
+  <dialog class="finish-dialog" id="finishDialog" aria-labelledby="finishDialogTitle">
+    <header class="finish-dialog-header"><div><p class="eyebrow">Customize your order</p><h2 id="finishDialogTitle">Choose your card finish</h2><p>Select a finish to see the available price path.</p></div><button class="finish-dialog-close" id="closeFinishDialog" type="button" aria-label="Close customization">×</button></header>
+    <div class="finish-options" id="finishOptions" role="radiogroup" aria-labelledby="finishOptionsLabel"><span class="sr-only" id="finishOptionsLabel">Card finish options</span>
+      <label class="finish-option"><input type="radio" name="cardFinish" value="standard"><span class="finish-option-copy"><strong>Standard</strong><small>Classic print finish, included at ₹95 per set.</small></span></label>
+      <label class="finish-option"><input type="radio" name="cardFinish" value="uv-spot"><span class="finish-option-copy"><strong>UV Spot · ₹99 per set</strong><small>Gloss highlights on selected areas · ₹4 finish add-on per set.</small></span></label>
+      <label class="finish-option"><input type="radio" name="cardFinish" value="gold-foil"><span class="finish-option-copy"><strong>Gold Foil · ₹102 per set</strong><small>Metallic gold accents · ₹7 finish add-on per set.</small></span></label>
+      <label class="finish-option"><input type="radio" name="cardFinish" value="silver-foil"><span class="finish-option-copy"><strong>Silver Foil · ₹102 per set</strong><small>Metallic silver accents · ₹7 finish add-on per set.</small></span></label>
+      <label class="finish-option"><input type="radio" name="cardFinish" value="glossy-foil"><span class="finish-option-copy"><strong>Glossy Foil · ₹103 per set</strong><small>High-gloss foil accents · ₹8 finish add-on per set.</small></span></label>
+      <label class="finish-option"><input type="radio" name="cardFinish" value="custom"><span class="finish-option-copy"><strong>Other custom finish</strong><small>Tell us what you have in mind and we’ll confirm availability and pricing.</small></span></label>
+    </div>
+    <p class="finish-description" id="finishDescription" aria-live="polite">Standard finish is available for instant checkout at ₹95 per set.</p>
+    <div class="finish-price" aria-live="polite"><span>Price for <span id="finishQuantity">10</span> sets</span><strong id="finishPrice">₹950</strong></div>
+    <div class="finish-dialog-actions"><button class="primary-button" id="finishContinue" type="button" hidden>Choose a finish to continue</button><a class="primary-button whatsapp-link" id="finishQuoteAction" href="https://wa.me/918447459316" target="_blank" rel="noopener noreferrer" hidden>Get a WhatsApp quote</a></div>
+  </dialog>
+
+  <footer class="site-footer"><div class="shell footer-inner"><span>© 2026 SK Graphics · Custom printing &amp; branding</span><span><a href="/">Back to shop</a> · <a href="/track-order">Track order</a> · <a href="/privacy-policy">Privacy Policy</a> · <a href="/terms-and-conditions">Terms &amp; Conditions</a> · <a href="mailto:shubhprinters88@gmail.com">Email support</a></span></div></footer>
+
+  <button class="floating-support" id="supportToggle" type="button" aria-label="Open SK Graphics AI support" aria-controls="supportPanel" aria-expanded="false" title="Ask SK Graphics support">?</button>
+  <section class="support-panel" id="supportPanel" role="dialog" aria-modal="false" aria-labelledby="supportTitle" hidden>
+    <header class="support-head"><div><strong id="supportTitle">SK Graphics support</strong><span>Ask about orders, artwork, or printing</span></div><button id="supportClose" type="button" aria-label="Close support chat">×</button></header>
+    <div class="support-log" id="supportLog" role="log" aria-live="polite" aria-relevant="additions text"></div>
+    <form class="support-order-form" id="supportOrderForm" hidden><label for="supportName">Name used at checkout</label><input id="supportName" type="text" autocomplete="name" maxlength="120" placeholder="Your checkout name" required><label for="supportPhone">Mobile number used at checkout</label><input id="supportPhone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" placeholder="10-digit mobile number" required><label for="supportOrderId">Verified Order ID</label><input id="supportOrderId" type="text" maxlength="32" placeholder="e.g. SK-ABC123" required><div class="chat-input-row"><button type="submit" id="supportOrderButton">Check</button></div><p class="chat-form-status" id="supportOrderStatus" aria-live="polite"></p></form>
+    <form class="support-ask-form" id="supportAskForm" hidden><label for="supportQuestion">Ask us anything</label><div class="chat-input-row"><input id="supportQuestion" type="text" maxlength="600" placeholder="Type your question…" required><button type="submit" id="supportSendButton">Send</button></div><p class="chat-form-status" id="supportAskStatus" aria-live="polite"></p></form>
+    <nav class="support-menu" aria-label="Support topics"><button type="button" data-support-action="track">Track an order</button><button type="button" data-support-action="products">Products &amp; pricing</button><button type="button" data-support-action="delivery">Delivery timing</button><button type="button" data-support-action="artwork">Artwork help</button><button type="button" data-support-action="returns">Returns / refunds</button><button type="button" data-support-action="other">Other question</button></nav>
+    <p class="support-contact">Need a person? <a href="https://wa.me/918447459316" target="_blank" rel="noopener noreferrer">WhatsApp</a> · <a href="tel:+918447459316">Call</a> · <a href="mailto:shubhprinters88@gmail.com">Email</a></p>
+  </section>
+
+  <div class="modal-backdrop" id="successOverlay" role="presentation"><section class="success-modal" role="dialog" aria-modal="true" aria-labelledby="successTitle"><div class="success-mark" aria-hidden="true">✓</div><p class="receipt-kicker">SK Graphics · paid receipt</p><h2 id="successTitle" tabindex="-1">Payment confirmed</h2><p>Your verified payment and order are saved for artwork review.</p><div class="success-details" id="successDetails"></div><div class="success-receipt" id="successReceipt"></div><div class="success-actions"><button class="primary-button" id="successPrint" type="button">Print / save receipt as PDF</button><a class="secondary-button" id="successWhatsApp" href="https://wa.me/918447459316" target="_blank" rel="noopener noreferrer">Share confirmation on WhatsApp</a><button class="secondary-button" id="successClose" type="button">Continue shopping</button></div></section></div>
+
+  <script src="/assets/print-finish-pricing.js"></script>
+  <script src="/assets/whatsapp-order.js"></script>
+  <script type="module">
+    import { upload } from '/assets/blob-client.js';
+    (() => {
+      const FIRST_ORDER_DELIVERY_FEE = <%= firstOrderDeliveryFee %>;
+      const idCardPricing = window.PrintFinishPricing.idCard;
+      const pricePerPiece = idCardPricing.basePrice;
+      const minimumQuantity = idCardPricing.minimumQuantity;
+      const maximumQuantity = idCardPricing.maximumQuantity;
+      const finishCatalog = Object.fromEntries(Object.entries(idCardPricing.finishes).map(([key, finish]) => [key, {
+        label: finish.label,
+        unitPrice: finish.surchargePerSet === null ? null : pricePerPiece + finish.surchargePerSet,
+        description: finish.surchargePerSet === null
+          ? finish.description
+          : `${finish.description} ${finish.surchargePerSet ? `Adds ₹${finish.surchargePerSet} per set` : 'Included'}.`
+      }]));
+      let selectedFinish = 'standard';
+      let finishHasBeenChosen = false;
+      const quantityInput = document.getElementById('quantity');
+      const summaryQuantity = document.getElementById('summaryQuantity');
+      const summaryItems = document.getElementById('summaryItems');
+      const summaryTotal = document.getElementById('summaryTotal');
+      const payButton = document.getElementById('payButton');
+      const form = document.getElementById('idCardOrderForm');
+      const formStatus = document.getElementById('formStatus');
+      const fileRefs = { cardDesign: null, lanyardLogo: null, studentFiles: [] };
+      let paymentInProgress = false;
+      let checkoutToken = null;
+      let pendingPayment = null;
+      let whatsappDraftWindow = null;
+      let razorpayLoaderPromise = null;
+
+      const money = amount => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(amount);
+      const setQuantity = value => {
+        const quantity = Math.max(minimumQuantity, Math.min(maximumQuantity, Math.floor(Number(value) || minimumQuantity)));
+        quantityInput.value = String(quantity);
+        document.getElementById('quantityDown').disabled = quantity <= minimumQuantity;
+        document.getElementById('quantityUp').disabled = quantity >= maximumQuantity;
+        summaryQuantity.textContent = String(quantity);
+        summaryItems.textContent = money(quantity * pricePerPiece);
+        summaryTotal.textContent = money(quantity * pricePerPiece);
+        payButton.innerHTML = `Pay ${money(quantity * pricePerPiece)} securely with Razorpay <span aria-hidden="true">→</span>`;
+        updateFinishPricing();
+      };
+      const finishDialog = document.getElementById('finishDialog');
+      const finishQuoteAction = document.getElementById('finishQuoteAction');
+      const finishQuoteButton = document.getElementById('finishQuoteButton');
+      function getFinishQuoteUrl() {
+        const quantity = Math.max(minimumQuantity, Number(quantityInput.value) || minimumQuantity);
+        const finish = finishCatalog[selectedFinish];
+        const message = `Hello SK Graphics, please quote ${quantity} custom ID card sets with ${finish.label} finish. Please confirm the final price and availability.`;
+        return `https://wa.me/918447459316?text=${encodeURIComponent(message)}`;
+      }
+      function updateFinishPricing() {
+        const finish = finishCatalog[selectedFinish];
+        const hasInstantPrice = Number.isFinite(finish.unitPrice);
+        const quantity = Math.max(minimumQuantity, Number(quantityInput.value) || minimumQuantity);
+        const total = quantity * (finish.unitPrice || 0);
+        document.getElementById('heroUnitPrice').textContent = hasInstantPrice ? money(finish.unitPrice) : 'Quote';
+        document.getElementById('heroUnitLabel').textContent = hasInstantPrice ? 'per set' : 'custom finish';
+        document.getElementById('minimumNote').innerHTML = hasInstantPrice ? `Minimum order<br><strong>${minimumQuantity} sets · ${money(minimumQuantity * finish.unitPrice)}</strong>` : `Minimum order<br><strong>${minimumQuantity} sets · quote required</strong>`;
+        document.getElementById('summaryUnitPrice').textContent = hasInstantPrice ? money(finish.unitPrice) : 'Quote';
+        summaryItems.textContent = hasInstantPrice ? money(total) : 'Quote required';
+        summaryTotal.textContent = hasInstantPrice ? money(total) : 'Quote required';
+        document.getElementById('finishQuantity').textContent = quantity.toLocaleString('en-IN');
+        document.getElementById('finishPrice').textContent = hasInstantPrice ? `${money(finish.unitPrice)} per set · ${money(total)} total` : 'Final price confirmed by our team';
+        document.getElementById('finishDescription').textContent = finish.description;
+        document.querySelectorAll('.finish-option').forEach(option => option.classList.toggle('selected', finishHasBeenChosen && option.querySelector('input')?.value === selectedFinish));
+        const continueButton = document.getElementById('finishContinue');
+        continueButton.hidden = !hasInstantPrice || !finishHasBeenChosen;
+        continueButton.textContent = finishHasBeenChosen ? `Continue with ${finish.label}` : 'Choose a finish to continue';
+        finishQuoteAction.hidden = hasInstantPrice;
+        finishQuoteAction.href = getFinishQuoteUrl();
+        finishQuoteButton.hidden = hasInstantPrice;
+        finishQuoteButton.href = getFinishQuoteUrl();
+        if (hasInstantPrice) payButton.innerHTML = `Pay ${money(total)} securely with Razorpay <span aria-hidden="true">→</span>`;
+        else payButton.textContent = 'Premium finish · quote required';
+        updatePayAvailability();
+      }
+      document.getElementById('openCustomization').addEventListener('click', () => finishDialog.showModal());
+      document.getElementById('closeFinishDialog').addEventListener('click', () => finishDialog.close());
+      finishDialog.addEventListener('click', event => { if (event.target === finishDialog) finishDialog.close(); });
+      let focusOrderFormAfterClose = false;
+      finishDialog.addEventListener('close', () => {
+        if (focusOrderFormAfterClose) {
+          focusOrderFormAfterClose = false;
+          document.getElementById('name').focus({ preventScroll: true });
+          return;
+        }
+        document.getElementById('openCustomization').focus();
+      });
+      document.querySelectorAll('input[name="cardFinish"]').forEach(input => input.addEventListener('change', () => { selectedFinish = input.value; finishHasBeenChosen = true; updateFinishPricing(); }));
+      document.getElementById('finishContinue').addEventListener('click', () => {
+        const customOrder = document.getElementById('custom-order');
+        customOrder.hidden = false;
+        focusOrderFormAfterClose = true;
+        finishDialog.close();
+        customOrder.scrollIntoView({ behavior: 'smooth' });
+      });
+      finishQuoteAction.addEventListener('click', () => finishDialog.close());
+      quantityInput.addEventListener('input', () => {
+        const value = Number(quantityInput.value);
+        if (Number.isInteger(value) && value >= minimumQuantity && value <= maximumQuantity) setQuantity(value);
+      });
+      quantityInput.addEventListener('change', () => setQuantity(quantityInput.value));
+      document.getElementById('quantityDown').addEventListener('click', () => setQuantity(Number(quantityInput.value) - 1));
+      document.getElementById('quantityUp').addEventListener('click', () => setQuantity(Number(quantityInput.value) + 1));
+
+      function formatSize(bytes) { return bytes < 1024 * 1024 ? `${Math.max(1, Math.round(bytes / 1024))} KB` : `${(bytes / (1024 * 1024)).toFixed(1)} MB`; }
+      function createUploadId() {
+        if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+        return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, character => {
+          const random = Math.random() * 16 | 0;
+          return (character === 'x' ? random : (random & 3 | 8)).toString(16);
+        });
+      }
+      const extensionTypes = { pdf: 'application/pdf', ai: 'application/postscript', psd: 'image/vnd.adobe.photoshop', png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', zip: 'application/zip', rar: 'application/vnd.rar' };
+      const allowedExtensions = {
+        'card-design': new Set(['pdf', 'ai', 'psd', 'png', 'jpg', 'jpeg', 'webp']),
+        'lanyard-logo': new Set(['pdf', 'ai', 'psd', 'png', 'jpg', 'jpeg', 'webp']),
+        'student-data': new Set(['zip', 'rar', 'png', 'jpg', 'jpeg', 'webp'])
+      };
+      const bulkFileLimit = 10;
+      const bulkTotalSizeLimit = 250 * 1024 * 1024;
+      let bulkUploadInProgress = false;
+      function getArtworkUploadErrorMessage(error) {
+        const message = String(error?.message || '');
+        if (/private access on a public store|public store.*private/i.test(message)) return 'This Blob store is public, but artwork uploads require private storage. Connect a private Blob store to continue.';
+        if (error?.name === 'AbortError' || error?.name === 'TimeoutError') return 'Artwork upload timed out. Check your connection and try again.';
+        return message || 'Upload failed. Please try again.';
+      }
+      async function uploadPrivateFile(file, category, onProgress) {
+        const extension = file.name.split('.').pop().toLowerCase();
+        const contentType = extensionTypes[extension];
+        if (!contentType || !allowedExtensions[category]?.has(extension)) throw new Error('Use supported artwork, or choose images or one ZIP for staff files.');
+        const isArchive = extension === 'zip' || extension === 'rar';
+        const maxFileSize = category === 'student-data' && isArchive ? 250 * 1024 * 1024 : 10 * 1024 * 1024;
+        if (!file.size || file.size > maxFileSize) throw new Error(isArchive ? 'ZIP/RAR files must be 250 MB or smaller.' : 'Each image or artwork file must be 10 MB or smaller.');
+        const configResponse = await fetch('/api/uploads/config', { cache: 'no-store' });
+        const config = await parseResponse(configResponse);
+        if (!configResponse.ok || !config.ok || !config.directUpload) throw new Error(config.message || 'Private artwork storage is not ready. Please contact SK Graphics.');
+        const pathname = `id-card-lanyard/${category}/${createUploadId()}.${extension}`;
+        const blob = await upload(pathname, file, {
+          access: 'private',
+          handleUploadUrl: '/api/id-card/upload-token',
+          clientPayload: JSON.stringify({ category }),
+          contentType,
+          multipart: file.size > 5 * 1024 * 1024,
+          abortSignal: AbortSignal.timeout(60000),
+          onUploadProgress: progress => onProgress?.(progress)
+        });
+        const signResponse = await fetch('/api/id-card/sign-upload', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pathname: blob.pathname, category }) });
+        const result = await parseResponse(signResponse);
+        if (!signResponse.ok || !result.ok) throw new Error(result.message || 'Upload could not be verified. Please try again.');
+        return { pathname: result.pathname, signature: result.signature, name: file.name.replace(/[\\/\u0000-\u001f\u007f]/g, '_').slice(0, 120), size: Number(result.size) || file.size };
+      }
+      async function deletePrivateUpload(fileRef, category) {
+        if (!fileRef?.pathname || !fileRef?.signature) return;
+        try {
+          await fetch('/api/id-card/delete-upload', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ pathname: fileRef.pathname, signature: fileRef.signature, category }) });
+        } catch (_) {}
+      }
+      function clearArtworkUpload(key, category, inputNode, statusNode, previewNode, removeButton) {
+        const previous = fileRefs[key];
+        fileRefs[key] = null;
+        if (previous?.previewUrl) URL.revokeObjectURL(previous.previewUrl);
+        if (previous) void deletePrivateUpload(previous, category);
+        inputNode.value = '';
+        statusNode.textContent = 'No file selected';
+        statusNode.className = 'upload-status';
+        previewNode.replaceChildren();
+        previewNode.hidden = true;
+        removeButton.hidden = true;
+        updatePayAvailability();
+      }
+      function showArtworkPreview(file, previewNode) {
+        previewNode.replaceChildren();
+        if (file.previewUrl) {
+          const image = document.createElement('img');
+          image.src = file.previewUrl;
+          image.alt = `Preview of ${file.name}`;
+          previewNode.append(image);
+        } else {
+          const documentIcon = document.createElement('span');
+          documentIcon.setAttribute('aria-hidden', 'true');
+          documentIcon.textContent = file.name.split('.').pop().toUpperCase();
+          previewNode.append(documentIcon);
+        }
+        const details = document.createElement('span');
+        details.textContent = `${file.name} · ${formatSize(file.size)}`;
+        previewNode.append(details);
+        previewNode.hidden = false;
+      }
+      async function uploadArtwork(file, category, statusNode, inputNode, previewNode, removeButton) {
+        const key = category === 'card-design' ? 'cardDesign' : 'lanyardLogo';
+        const label = category === 'card-design' ? 'ID card artwork' : 'Lanyard artwork';
+        const previous = fileRefs[key];
+        fileRefs[key] = null;
+        if (previous?.previewUrl) URL.revokeObjectURL(previous.previewUrl);
+        if (previous) void deletePrivateUpload(previous, category);
+        previewNode.replaceChildren();
+        previewNode.hidden = true;
+        removeButton.hidden = true;
+        if (!file) { statusNode.textContent = 'No file selected'; statusNode.className = 'upload-status'; updatePayAvailability(); return; }
+        statusNode.textContent = `Uploading ${label.toLowerCase()} privately…`;
+        statusNode.className = 'upload-status';
+        updatePayAvailability();
+        try {
+          const uploaded = await uploadPrivateFile(file, category, progress => { statusNode.textContent = `Uploading privately… ${Math.round(progress.percentage)}%`; });
+          const previewUrl = file.type.startsWith('image/') ? URL.createObjectURL(file) : '';
+          fileRefs[key] = { ...uploaded, previewUrl };
+          showArtworkPreview(fileRefs[key], previewNode);
+          statusNode.textContent = 'Private upload ready';
+          statusNode.className = 'upload-status ready';
+          removeButton.hidden = false;
+        } catch (error) {
+          statusNode.textContent = getArtworkUploadErrorMessage(error);
+          statusNode.className = 'upload-status error';
+          inputNode.value = '';
+        }
+        updatePayAvailability();
+      }
+      function setupUpload(inputId, dropId, statusId, previewId, removeId, category) {
+        const input = document.getElementById(inputId);
+        const drop = document.getElementById(dropId);
+        const status = document.getElementById(statusId);
+        const preview = document.getElementById(previewId);
+        const removeButton = document.getElementById(removeId);
+        const key = category === 'card-design' ? 'cardDesign' : 'lanyardLogo';
+        input.addEventListener('change', () => uploadArtwork(input.files && input.files[0], category, status, input, preview, removeButton));
+        removeButton.addEventListener('click', () => clearArtworkUpload(key, category, input, status, preview, removeButton));
+        drop.addEventListener('dragover', event => { event.preventDefault(); drop.classList.add('dragging'); });
+        drop.addEventListener('dragleave', () => drop.classList.remove('dragging'));
+        drop.addEventListener('drop', event => {
+          event.preventDefault();
+          drop.classList.remove('dragging');
+          const file = event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0];
+          if (!file) return;
+          const transfer = new DataTransfer();
+          transfer.items.add(file);
+          input.files = transfer.files;
+          uploadArtwork(file, category, status, input, preview, removeButton);
+        });
+      }
+      setupUpload('cardDesignFile', 'cardUploadDrop', 'cardUploadStatus', 'cardUploadPreview', 'removeCardDesign', 'card-design');
+      setupUpload('lanyardLogoFile', 'lanyardUploadDrop', 'lanyardUploadStatus', 'lanyardUploadPreview', 'removeLanyardLogo', 'lanyard-logo');
+      const studentFilesInput = document.getElementById('studentFiles');
+      const studentFilesDrop = document.getElementById('studentFilesDrop');
+      const studentFilesStatus = document.getElementById('studentFilesStatus');
+      studentFilesInput.addEventListener('change', () => uploadStudentFiles(studentFilesInput, studentFilesStatus));
+      studentFilesDrop.addEventListener('dragover', event => { event.preventDefault(); studentFilesDrop.classList.add('dragging'); });
+      studentFilesDrop.addEventListener('dragleave', () => studentFilesDrop.classList.remove('dragging'));
+      studentFilesDrop.addEventListener('drop', event => {
+        event.preventDefault();
+        studentFilesDrop.classList.remove('dragging');
+        const files = Array.from(event.dataTransfer?.files || []);
+        if (!files.length) return;
+        const transfer = new DataTransfer();
+        files.forEach(file => transfer.items.add(file));
+        studentFilesInput.files = transfer.files;
+        uploadStudentFiles(studentFilesInput, studentFilesStatus);
+      });
+      function updatePayAvailability() { payButton.disabled = !document.getElementById('policyConsent').checked || paymentInProgress || Boolean(pendingPayment) || bulkUploadInProgress || !Number.isFinite(finishCatalog[selectedFinish]?.unitPrice) || !fileRefs.cardDesign || !fileRefs.lanyardLogo; }
+
+      async function parseResponse(response) {
+        const text = await response.text();
+        try { return text ? JSON.parse(text) : {}; } catch (_) { return { message: `The server returned ${response.status}.` }; }
+      }
+      function loadRazorpay() {
+        if (window.Razorpay) return Promise.resolve(window.Razorpay);
+        if (razorpayLoaderPromise) return razorpayLoaderPromise;
+        razorpayLoaderPromise = new Promise((resolve, reject) => {
+          const script = document.createElement('script');
+          script.src = 'https://checkout.razorpay.com/v1/checkout.js';
+          script.async = true;
+          script.referrerPolicy = 'strict-origin-when-cross-origin';
+          script.onload = () => {
+            if (window.Razorpay) return resolve(window.Razorpay);
+            script.remove();
+            razorpayLoaderPromise = null;
+            reject(new Error('Secure checkout did not initialize. Please try again.'));
+          };
+          script.onerror = () => {
+            script.remove();
+            razorpayLoaderPromise = null;
+            reject(new Error('Secure checkout could not be loaded. Check your connection or disable a blocking extension, then retry.'));
+          };
+          document.head.appendChild(script);
+        });
+        return razorpayLoaderPromise;
+      }
+      function setPaymentState(isBusy) {
+        paymentInProgress = isBusy;
+        payButton.disabled = isBusy || Boolean(pendingPayment) || bulkUploadInProgress || !Number.isFinite(finishCatalog[selectedFinish]?.unitPrice) || !fileRefs.cardDesign || !fileRefs.lanyardLogo;
+        payButton.setAttribute('aria-busy', String(isBusy));
+        if (!isBusy) setQuantity(quantityInput.value);
+      }
+      function showSuccess(result, quantity, total) {
+        const orderId = result.trackingId || result.orderId;
+        const name = document.getElementById('name').value.trim();
+        const organization = document.getElementById('organizationName').value.trim();
+        const phone = document.getElementById('phone').value.trim();
+        const address = document.getElementById('address').value.trim();
+        const cardPlacement = document.getElementById('cardArtworkPlacement').value.trim();
+        const lanyardPlacement = document.getElementById('lanyardArtworkPlacement').value.trim();
+        if (!orderId || !name || !phone || !address || !cardPlacement || !lanyardPlacement || !fileRefs.cardDesign?.name || !fileRefs.lanyardLogo?.name) throw new Error('Order confirmation is missing required details. Please contact support with your payment receipt.');
+        const artwork = [
+          { label: 'ID card artwork', file: fileRefs.cardDesign, placement: cardPlacement },
+          { label: 'Lanyard artwork', file: fileRefs.lanyardLogo, placement: lanyardPlacement }
+        ];
+        const privateRosterCount = fileRefs.studentFiles.length;
+        const artworkLines = artwork.map(asset => {
+          const artworkUrl = new URL('/api/id-card/artwork', window.location.origin);
+          artworkUrl.searchParams.set('pathname', asset.file.pathname);
+          artworkUrl.searchParams.set('signature', asset.file.signature);
+          const shareUrl = asset.file.pathname && asset.file.signature ? artworkUrl.href : '';
+          return [
+            `• ${asset.label}: ${asset.file.name}`,
+            `  Placement / side: ${asset.placement}`,
+            shareUrl ? `  Secure artwork link: ${shareUrl}` : '  Uploaded privately with the order; contact the team if a file link is needed.'
+          ].join('\n');
+        });
+        const finish = finishCatalog[selectedFinish];
+        const paymentId = result.paymentId || 'Unavailable';
+        const confirmedAt = new Date().toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' });
+        const message = [
+          '*SK GRAPHICS — PAYMENT CONFIRMED*', `*Order ID:* ${orderId}`, `*Payment ID:* ${paymentId}`,
+          `*Customer:* ${name}`, `*Organization:* ${organization || 'Not provided'}`, `*Contact:* ${phone}`, `*Delivery address:* ${address}`,
+          `*ID card name:* ${document.getElementById('cardHolderText').value.trim()}`,
+          `*Designation / department:* ${document.getElementById('designation').value.trim() || 'Not provided'}`,
+          '', '*Items:*', `• Custom ID card + branded lanyard × ${quantity} sets`, `• Finish: ${finish.label}`,
+          '', '*Artwork files:*', ...artworkLines,
+          ...(privateRosterCount ? ['', `Staff photos / roster: ${privateRosterCount} private upload(s) attached to the order; no public links shared.`] : []),
+          `Lanyard text: ${document.getElementById('lanyardText').value.trim() || 'None'}`,
+          '', '*Verified payment receipt:*', `Unit price: ${money(finish.unitPrice)} per set`, `Items: ${money(total)}`,
+          `Delivery: FREE (₹0)`, `*Total paid: ${money(total)}*`, 'Payment status: Captured and verified', `Verified: ${confirmedAt}`,
+          `*Print instructions:* ${document.getElementById('instructions').value.trim()}`,
+          result.deliveryMessage || 'Artwork review and proof confirmation required before printing.'
+        ].join('\n');
+        document.getElementById('successDetails').textContent = `Tracking ID: ${orderId}\nPayment ID: ${paymentId}\nQuantity: ${quantity} sets\nTotal paid: ${money(total)}\nStatus: Paid and verified\n${result.deliveryMessage || 'Our team will review your artwork before printing.'}`;
+        const receipt = document.getElementById('successReceipt');
+        receipt.replaceChildren();
+        [
+          ['Order ID', orderId], ['Payment ID', paymentId], ['Customer', name], ['Mobile', phone],
+          ['Organization', organization || 'Not provided'], ['Product', `ID card + branded lanyard · ${quantity} sets`],
+          ['Finish', finish.label], ['Unit price', `${money(finish.unitPrice)} per set`], ['Delivery', 'FREE (₹0)'], ['Total paid', money(total)],
+          ['Payment status', 'Captured and verified'], ['Verified at', confirmedAt]
+        ].forEach(([label, value]) => {
+          const row = document.createElement('div');
+          row.className = 'receipt-line';
+          const title = document.createElement('span');
+          title.textContent = label;
+          const content = document.createElement('strong');
+          content.textContent = value;
+          row.append(title, content);
+          receipt.append(row);
+        });
+        document.getElementById('successWhatsApp').href = window.SKGraphicsWhatsApp.getUrl(message);
+        document.getElementById('successWhatsApp').onclick = () => { if (whatsappDraftWindow && !whatsappDraftWindow.closed) whatsappDraftWindow = null; };
+        window.SKGraphicsWhatsApp.open(message, whatsappDraftWindow);
+        whatsappDraftWindow = null;
+        const overlay = document.getElementById('successOverlay');
+        overlay.classList.add('open');
+        document.getElementById('successTitle').focus();
+      }
+      function closeSuccess() {
+        document.getElementById('successOverlay').classList.remove('open');
+        document.getElementById('custom-order').scrollIntoView({ behavior: 'smooth' });
+      }
+      document.getElementById('successClose').addEventListener('click', closeSuccess);
+      document.getElementById('successPrint').addEventListener('click', () => window.print());
+      document.getElementById('successOverlay').addEventListener('click', event => { if (event.target.id === 'successOverlay') closeSuccess(); });
+      document.addEventListener('keydown', event => { if (event.key === 'Escape' && document.getElementById('successOverlay').classList.contains('open')) closeSuccess(); });
+
+      const PAYMENT_SESSION_KEY = 'sk_payment_session';
+      const bannerEl = document.getElementById('paymentRetryBanner');
+      const setBannerState = state => { bannerEl.dataset.state = state; };
+      const savePaymentSession = session => { try { localStorage.setItem(PAYMENT_SESSION_KEY, JSON.stringify({ orderRecordId: session.orderRecordId, razorpayOrderId: session.razorpayOrderId, savedAt: Date.now() })); } catch (_) {} };
+      const readPaymentSession = () => { try { const saved = JSON.parse(localStorage.getItem(PAYMENT_SESSION_KEY) || 'null'); return saved && saved.orderRecordId && saved.razorpayOrderId && Date.now() - saved.savedAt < 86400000 ? saved : null; } catch (_) { return null; } };
+      const clearPaymentSession = () => { try { localStorage.removeItem(PAYMENT_SESSION_KEY); } catch (_) {} };
+      const paymentReceiptUrl = session => `/payments/receipt?o=${encodeURIComponent(session.orderRecordId)}&r=${encodeURIComponent(session.razorpayOrderId)}`;
+      function hidePaymentBanner() { bannerEl.hidden = true; }
+      function showPaymentBanner({ tone, title, text, receipt, retry }) {
+        bannerEl.className = `payment-banner ${tone}`;
+        document.getElementById('paymentBannerTitle').textContent = title;
+        document.getElementById('paymentBannerText').textContent = text;
+        const link = document.getElementById('paymentBannerReceipt'); link.hidden = !receipt; if (receipt) link.href = paymentReceiptUrl(receipt);
+        document.getElementById('paymentBannerRetry').hidden = !retry;
+        bannerEl.hidden = false;
+      }
+      document.getElementById('paymentBannerRetry').addEventListener('click', () => { hidePaymentBanner(); form.requestSubmit(); });
+      document.getElementById('paymentBannerDismiss').addEventListener('click', () => { hidePaymentBanner(); if (bannerEl.dataset.state === 'PAID') clearPaymentSession(); });
+      async function fetchPaymentStatus(session) {
+        const response = await fetch(`/api/payments/status?orderRecordId=${encodeURIComponent(session.orderRecordId)}&razorpayOrderId=${encodeURIComponent(session.razorpayOrderId)}`);
+        return { status: response.status, data: await response.json().catch(() => ({})) };
+      }
+      async function pollUntilPaid(attempt) {
+        const session = { orderRecordId: attempt.orderRecordId, razorpayOrderId: attempt.payment.razorpay_order_id };
+        for (let i = 0; i < 10; i += 1) {
+          await new Promise(resolve => setTimeout(resolve, 3000));
+          const { data } = await fetchPaymentStatus(session);
+          if (data.ok && data.state === 'PAID' && data.receipt) return { ok: true, confirmed: true, paymentId: data.receipt.paymentId, orderRecordId: attempt.orderRecordId, orderId: data.receipt.orderId, trackingId: data.receipt.trackingId, amount: data.amountPaise, currency: 'INR' };
+          if (data.ok && data.state === 'FAILED') { const failure = new Error(data.lastError || 'The payment failed.'); failure.retryable = true; throw failure; }
+        }
+        throw new Error('Still waiting for the bank to confirm.');
+      }
+      async function restorePaymentSession() {
+        const session = readPaymentSession(); if (!session) return;
+        try {
+          const { status, data } = await fetchPaymentStatus(session);
+          if (status === 404) return clearPaymentSession();
+          if (!data.ok) return;
+          setBannerState(data.state);
+          if (['PAID', 'DUPLICATE_PAYMENT_REVIEW', 'PARTIALLY_REFUNDED', 'REFUNDED'].includes(data.state)) showPaymentBanner({ tone: 'ok', title: 'Already paid', text: 'Your last payment was confirmed. You do not need to pay again.', receipt: session });
+          else if (data.state === 'FAILED') showPaymentBanner({ tone: 'bad', title: 'Your last payment did not go through', text: `${data.lastError || 'The payment failed.'} If money was debited, your bank normally reverses it automatically. You can retry safely.`, retry: true });
+          else if (data.state === 'VERIFICATION_PENDING' || data.state === 'PAYMENT_REVIEW') showPaymentBanner({ tone: 'warn', title: 'Confirming your payment', text: 'Please do not pay again. We are waiting for confirmation from your bank.', receipt: session });
+        } catch (_) { /* offline: stay silent */ }
+      }
+      setTimeout(restorePaymentSession, 0);
+
+      async function verifyPendingPayment() {
+        if (!pendingPayment || pendingPayment.verifying) return;
+        pendingPayment.verifying = true;
+        const attempt = pendingPayment;
+        const retryButton = document.getElementById('retryPaymentVerification');
+        retryButton.disabled = true;
+        retryButton.textContent = 'Checking payment confirmation…';
+        retryButton.hidden = false;
+        formStatus.textContent = 'Checking Razorpay and the saved order. Do not start another payment.';
+        try {
+          const verifyResponse = await fetch('/api/id-card/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...attempt.payment, orderRecordId: attempt.orderRecordId }) });
+          let verified = await parseResponse(verifyResponse);
+          if (verifyResponse.status === 202 && verified.pending) verified = await pollUntilPaid(attempt);
+          else if (!verifyResponse.ok && verified.retryable) { const failure = new Error(verified.message || 'The payment failed.'); failure.retryable = true; throw failure; }
+          else if (!verifyResponse.ok || !verified.confirmed) throw new Error(verified.message || 'Payment confirmation is still pending. Retry this check; do not pay again.');
+          setBannerState('PAID');
+          pendingPayment = null;
+          retryButton.hidden = true;
+          retryButton.disabled = false;
+          retryButton.textContent = 'Retry payment confirmation';
+          checkoutToken = null;
+          formStatus.textContent = 'Payment verified. Your order is confirmed.';
+          formStatus.className = 'form-status success';
+          setPaymentState(false);
+          showSuccess(verified, attempt.quantity, attempt.total);
+        } catch (error) {
+          attempt.verifying = false;
+          if (error.retryable) {
+            pendingPayment = null; retryButton.hidden = true; retryButton.disabled = false; retryButton.textContent = 'Retry payment confirmation';
+            setBannerState('FAILED'); showPaymentBanner({ tone: 'bad', title: 'Payment failed', text: `${error.message} You can retry safely.`, retry: true });
+            formStatus.textContent = 'Payment was not completed. You can retry securely.'; return;
+          }
+          formStatus.textContent = 'Payment response received, but confirmation is still pending. Do not pay again. Retry confirmation or contact support with your Razorpay payment ID.';
+          formStatus.className = 'form-status';
+          retryButton.hidden = false;
+          retryButton.disabled = false;
+          retryButton.textContent = 'Retry payment confirmation';
+        } finally {
+          setPaymentState(false);
+        }
+      }
+      document.getElementById('retryPaymentVerification').addEventListener('click', verifyPendingPayment);
+      document.getElementById('policyConsent').addEventListener('change', updatePayAvailability);
+
+      form.addEventListener('submit', async event => {
+        event.preventDefault();
+        formStatus.textContent = '';
+        formStatus.className = 'form-status';
+        if (!Number.isFinite(finishCatalog[selectedFinish]?.unitPrice)) { formStatus.textContent = 'This custom finish needs a confirmed quote. Choose an instant-price finish or request a quote.'; return; }
+        if (!form.reportValidity()) return;
+        if (!fileRefs.cardDesign || !fileRefs.lanyardLogo) {
+          formStatus.textContent = 'Upload both the ID card artwork and lanyard artwork before checkout.';
+          return;
+        }
+        if (paymentInProgress || bulkUploadInProgress) return;
+        const phone = document.getElementById('phone').value.trim();
+        const phoneDigits = phone.replace(/\D/g, '');
+        if (phoneDigits.length < 10 || phoneDigits.length > 15) {
+          formStatus.textContent = 'Enter a valid mobile number with 10 to 15 digits.';
+          document.getElementById('phone').focus();
+          return;
+        }
+        const quantity = Math.max(minimumQuantity, Math.min(maximumQuantity, Number(quantityInput.value) || minimumQuantity));
+        const total = quantity * finishCatalog[selectedFinish].unitPrice;
+        if (!whatsappDraftWindow) whatsappDraftWindow = window.SKGraphicsWhatsApp.openDraftWindow();
+        setPaymentState(true);
+        payButton.textContent = 'Preparing secure checkout…';
+        try {
+          checkoutToken = checkoutToken || createUploadId();
+          const response = await fetch('/api/id-card/orders', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              idempotencyKey: checkoutToken,
+              policyAccepted: document.getElementById('policyConsent').checked,
+              quantity,
+              finish: selectedFinish,
+              name: document.getElementById('name').value.trim(),
+              organizationName: document.getElementById('organizationName').value.trim(),
+              cardHolderText: document.getElementById('cardHolderText').value.trim(),
+              designation: document.getElementById('designation').value.trim(),
+              phone,
+              address: document.getElementById('address').value.trim(),
+              lanyardText: document.getElementById('lanyardText').value.trim(),
+              instructions: `${document.getElementById('instructions').value.trim()} | ID card artwork placement: ${document.getElementById('cardArtworkPlacement').value.trim()} | Lanyard artwork placement: ${document.getElementById('lanyardArtworkPlacement').value.trim()}`,
+              uploads: fileRefs
+            })
+          });
+          const order = await parseResponse(response);
+          if (response.status === 409 && order.code === 'ALREADY_PAID' && order.receipt) { savePaymentSession(order.receipt); setBannerState('PAID'); showPaymentBanner({ tone: 'ok', title: 'Already paid', text: 'This exact order was already paid. Open the receipt instead of paying again.', receipt: order.receipt }); throw new Error('This order is already paid. No new payment was started.'); }
+          if (!response.ok || !order.ok) throw new Error(order.message || 'Secure checkout could not be prepared. Please retry.');
+          savePaymentSession({ orderRecordId: order.orderRecordId, razorpayOrderId: order.razorpayOrderId }); hidePaymentBanner();
+          fetch('/api/payments/checkout-opened', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ orderRecordId: order.orderRecordId, razorpayOrderId: order.razorpayOrderId }) }).catch(() => {});
+          const Razorpay = await loadRazorpay();
+          const checkout = new Razorpay({
+            key: order.keyId,
+            amount: order.amount,
+            currency: order.currency,
+            name: 'SK Graphics',
+            description: `${quantity} custom ID card sets with branded lanyards`,
+            order_id: order.razorpayOrderId,
+            prefill: { name: document.getElementById('name').value.trim(), contact: phone },
+            notes: { product: 'Custom ID Card with Branded Lanyard', quantity: String(quantity) },
+            theme: { color: '#2167b2' },
+            handler: async payment => {
+              pendingPayment = { payment, orderRecordId: order.orderRecordId, quantity, total, verifying: false };
+              await verifyPendingPayment();
+            },
+            modal: { ondismiss: () => { formStatus.textContent = 'Checkout closed. If you completed a payment, retry confirmation before paying again.'; setPaymentState(false); if (whatsappDraftWindow && !whatsappDraftWindow.closed) whatsappDraftWindow.close(); whatsappDraftWindow = null; } }
+          });
+          checkout.on('payment.failed', (failure) => { setBannerState('FAILED'); showPaymentBanner({ tone: 'bad', title: 'Payment failed', text: `${failure?.error?.description || 'The payment was not completed.'} If money was debited, your bank normally reverses it automatically. You can retry safely; your order details are unchanged.`, retry: true }); formStatus.textContent = 'Payment was not completed. Your order can be retried securely.'; setPaymentState(false); if (whatsappDraftWindow && !whatsappDraftWindow.closed) whatsappDraftWindow.close(); whatsappDraftWindow = null; });
+          checkout.open();
+        } catch (error) {
+          formStatus.textContent = error.message || 'Secure payment could not start. Please retry.';
+          if (whatsappDraftWindow && !whatsappDraftWindow.closed) whatsappDraftWindow.close();
+          whatsappDraftWindow = null;
+          setPaymentState(false);
+        }
+      });
+
+      function renderHistory(container, orders) {
+        container.replaceChildren();
+        if (!orders.length) return;
+        const statusLabels = { received: 'Order received', processing: 'In production / packing', completed: 'Marked complete' };
+        orders.forEach(order => {
+          const card = document.createElement('article');
+          card.className = 'history-result';
+          const heading = document.createElement('strong');
+          const date = order.createdAt ? new Date(order.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Date unavailable';
+          heading.textContent = `Order #${order.id} · ${date}`;
+          const description = document.createElement('p');
+          const items = (order.items || []).map(item => `${item.name} × ${item.quantity}`).join(', ') || 'Order details unavailable';
+          const lines = [`Status: ${statusLabels[order.status] || order.status || 'Order received'}`, items, `Total: ${money(Number(order.total) || 0)}`];
+          if (order.deliveryEstimate) lines.push(order.deliveryEstimate);
+          description.textContent = lines.join('\n');
+          card.append(heading, description);
+          container.append(card);
+        });
+      }
+      async function lookupOrders(phone, name, orderId, statusNode, resultsNode, button) {
+        const digits = phone.replace(/\D/g, '');
+        if (digits.length < 10 || digits.length > 15) throw new Error('Enter a valid mobile number with 10 to 15 digits.');
+        if (!name.trim() || !orderId.trim()) throw new Error('Invalid Order ID');
+        if (button) button.disabled = true;
+        statusNode.textContent = 'Checking recent orders…';
+        resultsNode.replaceChildren();
+        try {
+          const response = await fetch('/api/orders/lookup', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ phone, name, orderId }) });
+          const result = await parseResponse(response);
+          if (!response.ok || !result.ok) throw new Error(result.message || 'Could not check order status.');
+          if (!result.orders.length) statusNode.textContent = 'No orders found for this number. Check the mobile used at checkout or contact our team.';
+          else { statusNode.textContent = `Found ${result.orders.length} recent ${result.orders.length === 1 ? 'order' : 'orders'}.`; renderHistory(resultsNode, result.orders); }
+          return result.orders;
+        } finally { if (button) button.disabled = false; }
+      }
+
+
+      (() => {
+        const panel = document.getElementById('supportPanel');
+        const toggle = document.getElementById('supportToggle');
+        const close = document.getElementById('supportClose');
+        const supportHeaderOpen = document.getElementById('supportHeaderOpen');
+        const supportInlineOpen = document.getElementById('supportInlineOpen');
+        const log = document.getElementById('supportLog');
+        const orderForm = document.getElementById('supportOrderForm');
+        const askForm = document.getElementById('supportAskForm');
+        const orderInput = document.getElementById('supportPhone');
+        const orderNameInput = document.getElementById('supportName');
+        const orderIdInput = document.getElementById('supportOrderId');
+        const orderStatus = document.getElementById('supportOrderStatus');
+        const askInput = document.getElementById('supportQuestion');
+        const askStatus = document.getElementById('supportAskStatus');
+        const orderButton = document.getElementById('supportOrderButton');
+        const sendButton = document.getElementById('supportSendButton');
+        let activeTrigger = toggle;
+        const obstructingSections = [document.querySelector('.hero'), document.getElementById('custom-order')];
+        const sectionVisibility = new Map();
+        function addMessage(text, role = 'assistant') { const node = document.createElement('div'); node.className = `chat-message${role === 'user' ? ' user' : ''}`; node.textContent = text; log.append(node); log.scrollTop = log.scrollHeight; }
+        function setOpen(open, trigger = toggle) {
+          if (open) activeTrigger = trigger;
+          panel.hidden = !open;
+          toggle.setAttribute('aria-expanded', String(open));
+          if (open) close.focus();
+          else if (!toggle.hidden) toggle.focus();
+          else activeTrigger.focus();
+        }
+        if ('IntersectionObserver' in window) {
+          const observer = new IntersectionObserver(entries => {
+            entries.forEach(entry => sectionVisibility.set(entry.target, entry.isIntersecting));
+            toggle.hidden = panel.hidden && [...sectionVisibility.values()].some(Boolean);
+          }, { threshold: 0.04 });
+          obstructingSections.forEach(section => observer.observe(section));
+        }
+        addMessage('Hi, I can help with printing, artwork, delivery, and order status. Choose a topic or ask me anything.');
+        toggle.addEventListener('click', () => setOpen(panel.hidden, toggle));
+        supportHeaderOpen?.addEventListener('click', () => setOpen(true, supportHeaderOpen));
+        supportInlineOpen.addEventListener('click', () => setOpen(true, supportInlineOpen));
+        close.addEventListener('click', () => setOpen(false));
+        document.addEventListener('keydown', event => { if (event.key === 'Escape' && !panel.hidden) setOpen(false); });
+        panel.querySelector('.support-menu').addEventListener('click', async event => {
+          const button = event.target.closest('[data-support-action]');
+          if (!button) return;
+          const action = button.dataset.supportAction;
+          if (action === 'track') { addMessage('Track an order', 'user'); addMessage('For privacy, enter your checkout name, mobile number, and verified Order ID to look up one order.'); orderForm.hidden = false; orderStatus.textContent = ''; orderInput.focus(); return; }
+          if (action === 'other') { askStatus.textContent = ''; addMessage('Other question', 'user'); addMessage('Type your question below and I’ll do my best to help.'); askForm.hidden = false; askInput.focus(); return; }
+          const questions = { products: 'What products and pricing does SK Graphics offer?', delivery: 'How does delivery timing work for a custom printing order?', artwork: 'What artwork file types and print preparation do you recommend?', returns: 'How do returns, refunds, or exchanges work?' };
+          const prompt = questions[action];
+          if (prompt) await sendQuestion(prompt, true);
+        });
+        async function sendQuestion(question, showUserMessage) {
+          if (showUserMessage) addMessage(question, 'user');
+          sendButton.disabled = true;
+          askStatus.textContent = 'Checking that for you…';
+          try {
+            const response = await fetch('/api/support/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: question }) });
+            const result = await parseResponse(response);
+            if (!response.ok || !result.ok) throw new Error(result.message || 'Support is temporarily unavailable.');
+            addMessage(result.reply);
+            askStatus.textContent = '';
+          } catch (error) { askStatus.textContent = error.message || 'Support is temporarily unavailable. Please call our team.'; }
+          finally { sendButton.disabled = false; }
+        }
+        askForm.addEventListener('submit', async event => { event.preventDefault(); const question = askInput.value.trim(); if (!question) return; askInput.value = ''; await sendQuestion(question, true); });
+        orderForm.addEventListener('submit', async event => {
+          event.preventDefault();
+          orderButton.disabled = true;
+          orderStatus.textContent = 'Checking your recent orders…';
+          try {
+            const orders = await lookupOrders(orderInput.value.trim(), orderNameInput.value.trim(), orderIdInput.value.trim(), orderStatus, document.createElement('div'), null);
+            addMessage('Check order status', 'user');
+            if (!orders.length) addMessage('I couldn’t find an order with that phone number. Check the number used at checkout or contact our team.');
+            else orders.forEach(order => {
+              const status = { received: 'Order received', processing: 'In production / packing', completed: 'Marked complete' }[order.status] || order.status;
+              const products = (order.items || []).map(item => `${item.name} × ${item.quantity}`).join(', ') || 'Order details unavailable';
+              const date = order.createdAt ? new Date(order.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' }) : 'Date unavailable';
+              addMessage(`Order #${order.id} · ${date}\nStatus: ${status}\n${products}\nTotal: ${money(Number(order.total) || 0)}${order.deliveryEstimate ? `\n${order.deliveryEstimate}` : ''}`);
+            });
+            orderStatus.textContent = '';
+          } catch (error) { orderStatus.textContent = error.message || 'Could not check order status.'; }
+          finally { orderButton.disabled = false; }
+        });
+      })();
+
+      setQuantity(minimumQuantity);
+      updatePayAvailability();
+    })();
+  </script>
+</body>
+</html>

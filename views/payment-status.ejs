@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Payment status | SK Graphics</title>
+<style>
+  :root { --bg:#f6f7fb; --card:#fff; --ink:#1b1f2a; --muted:#667085; --line:#e4e7ec; --ok:#067647; --okbg:#ecfdf3; --warn:#b54708; --warnbg:#fffaeb; --bad:#b42318; --badbg:#fef3f2; --info:#175cd3; --infobg:#eff8ff; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#12141a; --card:#1b1e27; --ink:#eef0f4; --muted:#9aa3b2; --line:#2b3040; --ok:#75e0a7; --okbg:#0b2a1b; --warn:#fec84b; --warnbg:#2b2008; --bad:#fda29b; --badbg:#2e1311; --info:#84caff; --infobg:#0f2238; } }
+  * { box-sizing:border-box; } body { margin:0; font:16px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+  main { max-width:560px; margin:0 auto; padding:24px 16px 48px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; margin-top:16px; }
+  h1 { font-size:1.35rem; margin:0 0 4px; } .muted { color:var(--muted); font-size:.92rem; }
+  .pill { display:inline-block; padding:4px 12px; border-radius:999px; font-weight:600; font-size:.85rem; }
+  .ok { background:var(--okbg); color:var(--ok); } .warn { background:var(--warnbg); color:var(--warn); } .bad { background:var(--badbg); color:var(--bad); } .info { background:var(--infobg); color:var(--info); }
+  dl { display:grid; grid-template-columns:auto 1fr; gap:8px 16px; margin:16px 0 0; } dt { color:var(--muted); } dd { margin:0; text-align:right; word-break:break-all; }
+  ul { list-style:none; margin:12px 0 0; padding:0; } li { display:flex; justify-content:space-between; gap:12px; padding:10px 0; border-top:1px solid var(--line); font-size:.92rem; }
+  .btn { display:inline-block; margin-top:16px; padding:10px 16px; border-radius:10px; border:1px solid var(--line); background:var(--card); color:var(--ink); text-decoration:none; font-weight:600; cursor:pointer; font:inherit; }
+  .btn.primary { background:var(--ink); color:var(--bg); border-color:var(--ink); }
+  .note { font-size:.88rem; color:var(--muted); margin-top:14px; }
+</style>
+</head>
+<body>
+<main>
+  <a href="/" class="muted">← Back to SK Graphics</a>
+  <div class="card" id="panel" aria-live="polite"><h1>Checking your payment…</h1><p class="muted">One moment.</p></div>
+</main>
+<script>
+(function () {
+  var panel = document.getElementById('panel');
+  var params = new URLSearchParams(location.search);
+  var saved = null;
+  try { saved = JSON.parse(localStorage.getItem('sk_payment_session') || 'null'); } catch (e) {}
+  var orderRecordId = params.get('o') || (saved && saved.orderRecordId);
+  var razorpayOrderId = params.get('r') || (saved && saved.razorpayOrderId);
+  var rupee = function (paise) { return '₹' + (Number(paise) / 100).toLocaleString('en-IN', { minimumFractionDigits: 0, maximumFractionDigits: 2 }); };
+  var el = function (tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text !== undefined) n.textContent = text; return n; };
+  var LABEL = {
+    CREATED: ['Not paid yet', 'info', 'Your order is ready for payment. No money has been taken.'],
+    PENDING: ['Payment in progress', 'info', 'Waiting for your payment to complete.'],
+    VERIFICATION_PENDING: ['Confirming payment', 'warn', 'We received your payment and are waiting for the bank to confirm. Please do not pay again.'],
+    PAID: ['Paid', 'ok', 'Your payment is confirmed. Thank you!'],
+    FAILED: ['Payment failed', 'bad', 'Your payment did not go through. You can retry safely; if money was debited, banks normally reverse it automatically within a few working days.'],
+    DUPLICATE_PAYMENT_REVIEW: ['Paid (extra payment under review)', 'warn', 'Your order is paid. We noticed a second payment and are reviewing it. Any refund is processed only after review.'],
+    PAYMENT_REVIEW: ['Under review', 'warn', 'We are checking this payment manually. Please do not pay again; contact support with your payment ID.'],
+    PARTIALLY_REFUNDED: ['Partially refunded', 'info', 'Part of this payment has been refunded to your original payment method.'],
+    REFUNDED: ['Refunded', 'info', 'This payment has been refunded. Banks can take 5–7 working days to show it.']
+  };
+  var timer = null, tries = 0;
+
+  function render(data) {
+    var info = LABEL[data.state] || LABEL.CREATED;
+    panel.replaceChildren();
+    var h = el('h1', '', 'Payment status'); panel.appendChild(h);
+    panel.appendChild(el('span', 'pill ' + info[1], info[0]));
+    panel.appendChild(el('p', 'muted', info[2]));
+    if (data.state === 'FAILED' && data.lastError) panel.appendChild(el('p', 'muted', 'Reason: ' + data.lastError));
+    var dl = el('dl');
+    function row(k, v) { dl.appendChild(el('dt', '', k)); dl.appendChild(el('dd', '', v)); }
+    row('Amount', rupee(data.amountPaise));
+    if (data.receipt) { row('Order ID', data.receipt.orderId); row('Tracking ID', data.receipt.trackingId); row('Payment ID', data.receipt.paymentId); if (data.receipt.paidAt) row('Paid on', new Date(data.receipt.paidAt).toLocaleString('en-IN')); }
+    if (data.refundedPaise) row('Refunded', rupee(data.refundedPaise));
+    panel.appendChild(dl);
+    if (data.attempts && data.attempts.length) {
+      panel.appendChild(el('h2', '', 'Payment history')).style.cssText = 'font-size:1rem;margin:20px 0 0';
+      var ul = el('ul');
+      data.attempts.forEach(function (a) {
+        var li = el('li'); li.appendChild(el('span', '', new Date(a.at).toLocaleString('en-IN') + (a.method ? ' · ' + a.method.toUpperCase() : '')));
+        li.appendChild(el('strong', '', a.status.replace(/_/g, ' ').toLowerCase()));
+        ul.appendChild(li);
+      });
+      panel.appendChild(ul);
+    }
+    if (data.state === 'FAILED' || data.state === 'CREATED') { var retry = el('a', 'btn primary', 'Go back and retry payment'); retry.href = '/'; panel.appendChild(retry); }
+    if (data.state === 'PAID') { var print = el('button', 'btn', 'Print receipt'); print.type = 'button'; print.onclick = function () { window.print(); }; panel.appendChild(print); }
+    panel.appendChild(el('p', 'note', 'Questions about a payment? Contact SK Graphics support with your Payment ID.'));
+    if (['PENDING', 'VERIFICATION_PENDING'].indexOf(data.state) !== -1 && tries < 20) { tries += 1; timer = setTimeout(load, 4000); }
+  }
+  function fail(msg) { panel.replaceChildren(el('h1', '', 'Payment status'), el('p', 'muted', msg)); }
+  function load() {
+    if (!orderRecordId || !razorpayOrderId) return fail('Open this page from your payment receipt link, or start a new checkout.');
+    fetch('/api/payments/status?orderRecordId=' + encodeURIComponent(orderRecordId) + '&razorpayOrderId=' + encodeURIComponent(razorpayOrderId), { headers: { Accept: 'application/json' } })
+      .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (res) { if (!res.ok || !res.j.ok) return fail(res.j.message || 'We could not find this payment.'); render(res.j); })
+      .catch(function () { fail('Could not reach the server. Check your connection and refresh.'); });
+  }
+  load();
+})();
+</script>
+</body>
+</html>
