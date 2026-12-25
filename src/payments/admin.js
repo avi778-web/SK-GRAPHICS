@@ -8,7 +8,7 @@ const PaymentAttempt = require("../models/payment-attempt.model");
 const RefundLog = require("../models/refund-log.model");
 const WebhookEvent = require("../models/webhook-event.model");
 const { issueRefund } = require("./refunds");
-const { getRazorpayCredentials } = require("./config");
+const { cleanEnv, getRazorpayCredentials } = require("./config");
 
 const digest = (value) => crypto.createHash("sha256").update(String(value)).digest();
 const failedAuth = new Map();
@@ -18,7 +18,9 @@ function identify(req) {
   const match = (req.get("authorization") || "").match(/^Bearer\s+(\S{32,200})$/);
   if (!match) return null;
   const given = digest(match[1]);
-  const candidates = [["admin", process.env.ADMIN_API_TOKEN], ["viewer", process.env.ADMIN_VIEWER_TOKEN]];
+  const adminToken = cleanEnv(process.env.ADMIN_API_TOKEN);
+  const viewerToken = cleanEnv(process.env.ADMIN_VIEWER_TOKEN);
+  const candidates = [["admin", adminToken], ["viewer", viewerToken && viewerToken !== adminToken ? viewerToken : ""]];
   for (const [role, token] of candidates) {
     if (token && token.length >= 32 && crypto.timingSafeEqual(given, digest(token))) return { name: role, role };
   }

@@ -33,8 +33,9 @@ function diagnoseRazorpayConfig() {
   const keyId = cleanEnv(process.env.RAZORPAY_KEY_ID || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID);
   const keySecret = cleanEnv(process.env.RAZORPAY_KEY_SECRET);
   const vercelEnv = cleanEnv(process.env.VERCEL_ENV).toLowerCase();
+  const nodeEnv = cleanEnv(process.env.NODE_ENV).toLowerCase();
   const issues = [];
-  if (!rawMode) issues.push("RAZORPAY_MODE is missing (set RAZORPAY_MODE=live or test)");
+  if (!rawMode) issues.push("RAZORPAY_MODE is missing (set RAZORPAY_MODE=live in production or test in dev/staging)");
   else if (rawMode !== "live" && rawMode !== "test") issues.push("RAZORPAY_MODE must be 'live' or 'test'");
   const found = KEY_PREFIX.exec(keyId);
   if (!keyId) issues.push("RAZORPAY_KEY_ID is missing");
@@ -46,6 +47,9 @@ function diagnoseRazorpayConfig() {
   if (vercelEnv && (rawMode === "live" || rawMode === "test") && (vercelEnv === "production") !== (rawMode === "live")) {
     issues.push(`RAZORPAY_MODE='${rawMode}' is not allowed when VERCEL_ENV='${vercelEnv}'`);
   }
+  if (nodeEnv === "production" && rawMode === "test") {
+    issues.push("RAZORPAY_MODE='test' is not allowed when NODE_ENV='production'");
+  }
   return issues;
 }
 
@@ -55,10 +59,12 @@ function getRazorpayCredentials() {
   const keyId = cleanEnv(process.env.RAZORPAY_KEY_ID || process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID);
   const keySecret = cleanEnv(process.env.RAZORPAY_KEY_SECRET);
   const vercelEnv = cleanEnv(process.env.VERCEL_ENV).toLowerCase();
+  const nodeEnv = cleanEnv(process.env.NODE_ENV).toLowerCase();
   const found = KEY_PREFIX.exec(keyId);
   if (!found || found[1] !== mode || !keySecret) return null;
-  // Live keys only in Vercel Production; sandbox keys never in Vercel Production (no silent fallback to test mode there).
+  // Live keys only in Vercel Production; sandbox keys never in Vercel Production or NODE_ENV=production.
   if (vercelEnv && (vercelEnv === "production") !== (mode === "live")) return null;
+  if (nodeEnv === "production" && mode === "test") return null;
   return { keyId, keySecret, mode };
 }
 
@@ -83,4 +89,4 @@ function getRazorpay() {
 
 const toPaise = (rupees) => Math.round(Number(rupees) * 100);
 
-module.exports = { getRazorpayCredentials, getWebhookSecret, getRazorpay, isLiveMode, toPaise, diagnoseRazorpayConfig };
+module.exports = { cleanEnv, getRazorpayCredentials, getWebhookSecret, getRazorpay, isLiveMode, toPaise, diagnoseRazorpayConfig };

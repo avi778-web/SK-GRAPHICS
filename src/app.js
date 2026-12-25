@@ -1,22 +1,13 @@
 const path = require("path");
-const dotenvPaths = [...new Set([
-  path.resolve(__dirname, "../.env.development.local"),
-  path.resolve(__dirname, "../.env.local"),
-  path.resolve(__dirname, "../.env"),
-  path.resolve(__dirname, "../.env.production"),
-  path.resolve(process.cwd(), ".env.local"),
-  path.resolve(process.cwd(), ".env"),
-  path.resolve(__dirname, "../../.env.development.local"),
-  path.resolve(__dirname, "../../.env.local"),
-  path.resolve(__dirname, "../../.env")
-])];
-require("dotenv").config({ path: dotenvPaths });
+const { loadEnv } = require("./env-loader");
+loadEnv();
 
 const express = require("express");
 const fs = require("fs");
 const crypto = require("crypto");
 const mongoose = require("mongoose");
 const Razorpay = require("razorpay");
+const QRCode = require("qrcode");
 const { del, get, head, put, handleUpload } = require("./vercel-blob-mock");
 const { z } = require("zod");
 const { cloudinaryConfigured, uploadToCloudinary } = require("./cloudinary");
@@ -1157,10 +1148,14 @@ function localSupportAnswer(message, hindi) {
   const q = message.toLowerCase();
   const say = (en, hi) => (hindi ? hi : en);
   if (/\b(otp|pin|cvv|password|card number)\b/.test(q)) return say("Never share your OTP, UPI PIN, card number, CVV or bank password with anyone, including us. SK Graphics never asks for them; you enter payment details only on the secure Razorpay checkout.", "अपना OTP, UPI PIN, कार्ड नंबर, CVV या बैंक पासवर्ड किसी को न बताएं, हमें भी नहीं। SK Graphics ये कभी नहीं मांगता; पेमेंट की जानकारी केवल सुरक्षित Razorpay चेकआउट पर ही डालें।");
+  if (/\b(pay|payment|payments|upi|qr|razorpay|gpay|phonepe|paytm|cod|cash on delivery|checkout)\b|पेमेंट|यूपीआई|क्यूआर|भुगतान/.test(q)) return say("You can pay securely at checkout using Razorpay (UPI, GPay, PhonePe, Paytm, cards, netbanking) or the UPI QR code option. If a payment fails or stays pending after debit, do not pay twice — contact us at +91 84474 59316 with your payment ID/UTR.", "आप चेकआउट पर Razorpay (UPI, GPay, PhonePe, Paytm, कार्ड, नेटबैंकिंग) या UPI QR कोड से सुरक्षित पेमेंट कर सकते हैं। अगर पैसे कटने के बाद पेमेंट फेल या पेंडिंग दिखे, तो दोबारा पेमेंट न करें — पेमेंट ID/UTR के साथ +91 84474 59316 पर संपर्क करें।");
+  if (/\b(delivery|shipping|dispatch|courier|turnaround|kab|days?|timing)\b|डिलीवरी|शिपिंग|कितने दिन|समय/.test(q)) return say("Delivery is free across standard SK Graphics orders. Production and dispatch time depends on the product, quantity, and final artwork approval. For an exact delivery estimate, call or WhatsApp +91 84474 59316.", "SK Graphics के स्टैंडर्ड ऑर्डर पर डिलीवरी फ्री है। प्रोडक्शन और डिस्पैच का समय प्रोडक्ट, मात्रा और फ़ाइनल आर्टवर्क अप्रूवल पर निर्भर करता है। सही समय जानने के लिए +91 84474 59316 पर कॉल या WhatsApp करें।");
+  if (/\b(whatsapp|contact|call|phone|email|number|address|support)\b|व्हाट्सएप|संपर्क|कॉल|फ़ोन|फोन|ईमेल|नंबर|पता/.test(q)) return say("You can reach SK Graphics directly on WhatsApp or call +91 84474 59316, or email shubhprinters88@gmail.com.", "आप SK Graphics से सीधे WhatsApp या कॉल पर +91 84474 59316 पर, या ईमेल shubhprinters88@gmail.com पर संपर्क कर सकते हैं।");
   if (/\b(rate|rates|price|prices|pricing|cost|kitna|kimat|charges?)\b|रेट|कीमत|दाम/.test(q)) return say("Rate list (INR, free delivery): ID card + lanyard 95/set; business cards 349 (PVC) or 849 (100 pcs); flyers 949/100; brochures 539-1,399; posters/banners 42/sq.ft; mugs 399; stickers 499/100; T-shirts 499 or 649; roll-up banner 1,799; notebook 349, diary 399; folders 59; canvas 12x18 999; boxes 49; shrink labels 9.99 (bottle) / 16.30 (jar); zip pouches 9.99; tape 48 (2in) / 42 (3in). Final price is shown at checkout.", "रेट लिस्ट (INR, डिलीवरी फ्री): ID कार्ड + लैनयार्ड 95/सेट; बिज़नेस कार्ड 349 (PVC) या 849 (100 पीस); फ्लायर 949/100; ब्रोशर 539-1,399; पोस्टर/बैनर 42/sq.ft; मग 399; स्टिकर 499/100; टी-शर्ट 499 या 649; रोल-अप बैनर 1,799; नोटबुक 349, डायरी 399; फोल्डर 59; कैनवास 12x18 999; बॉक्स 49; श्रिंक लेबल 9.99 (बोतल) / 16.30 (जार); ज़िप पाउच 9.99; टेप 48 (2in) / 42 (3in)। अंतिम कीमत चेकआउट पर दिखती है।");
   if (/\b(owner|founder|author|who runs|avi|shubh)\b|मालिक|संस्थापक|अवि|शुभ/.test(q)) return say("SK Graphics is led by Avi Pal (founder, marketing & production lead). Shubh Kumar handles operations, production execution and delivery.", "SK Graphics का नेतृत्व अवि पाल (संस्थापक, मार्केटिंग व प्रोडक्शन लीड) करते हैं। शुभ कुमार ऑपरेशंस, प्रोडक्शन एक्ज़ीक्यूशन और डिलीवरी संभालते हैं।");
   if (/\b(zip|rar|upload|large file|folder|bulk)\b|अपलोड|ज़िप|जिप/.test(q)) return say("You can upload PNG, JPG, WebP, PDF, AI or PSD files, or a ZIP/RAR folder, up to 250 MB per file. Uploads go directly to secure storage with a progress bar. Tick the Privacy Policy and Terms box, then pay securely on Razorpay.", "आप PNG, JPG, WebP, PDF, AI या PSD फ़ाइल, या ZIP/RAR फ़ोल्डर अपलोड कर सकते हैं, प्रति फ़ाइल 250 MB तक। अपलोड प्रोग्रेस बार के साथ सीधे सुरक्षित स्टोरेज में जाता है। Privacy Policy और Terms का बॉक्स टिक करें, फिर Razorpay पर सुरक्षित पेमेंट करें।");
   if (/\bfinish\b|customi[sz]e|id card|lanyard|आईडी|आई.डी/.test(q)) return say("For ID cards: choose quantity with + and -, tap Customize Your Order, pick your card finish (standard, UV spot, foil or glossy), upload the design (a ZIP is fine for many photos), tick the policy box and tap Pay.", "ID कार्ड के लिए: + और - से मात्रा चुनें, Customize Your Order दबाएं, कार्ड फ़िनिश चुनें (स्टैंडर्ड, UV स्पॉट, फ़ॉइल या ग्लॉसी), डिज़ाइन अपलोड करें (कई फ़ोटो हों तो ZIP चलेगा), पॉलिसी बॉक्स टिक करें और Pay दबाएं।");
+  if (/^(hi+|hello+|hey+|hlo|namaste|namaskar|good\s+(morning|afternoon|evening)|help|madad)\b|नमस्ते|नमस्कार|हैलो|हेलो|मदद/.test(q)) return say("Hello! I can help you with printing rates, custom ID cards, artwork uploads, payment/UPI QR, delivery timing, and order tracking. What would you like help with?", "नमस्ते! मैं प्रिंटिंग रेट, कस्टम ID कार्ड, आर्टवर्क अपलोड, पेमेंट/UPI QR, डिलीवरी समय और ऑर्डर ट्रैकिंग में मदद कर सकता हूँ। आप किस बारे में जानना चाहते हैं?");
   if (/\b(prime minister|president|politics|election|cricket|weather|news|movie|stock)\b|प्रधानमंत्री|राजनीति/.test(q)) return say("I can only help with SK Graphics: products, rates, customization, uploads, payments and order tracking. What would you like to print?", "मैं केवल SK Graphics के बारे में मदद कर सकता हूँ: प्रोडक्ट, रेट, कस्टमाइज़ेशन, अपलोड, पेमेंट और ऑर्डर ट्रैकिंग। आप क्या प्रिंट कराना चाहते हैं?");
   return null;
 }
@@ -1207,7 +1202,12 @@ app.post("/api/support/chat", async (req, res) => {
     console.error("AI SUPPORT GENERATION ERROR:", error.name || "AIError", error.statusCode || error.status || "no-status");
     const local = localSupportAnswer(message, messageInHindi);
     if (local) return res.json({ ok: true, reply: local });
-    return res.json({ ok: true, reply: "Our live assistant is temporarily unavailable. Please share your question with our team at +91 84474 59316 or shubhprinters88@gmail.com, and we’ll help you shortly." });
+    return res.json({
+      ok: true,
+      reply: messageInHindi
+        ? "हमारा लाइव असिस्टेंट अभी उपलब्ध नहीं है। कृपया अपना सवाल +91 84474 59316 (WhatsApp/कॉल) या shubhprinters88@gmail.com पर भेजें, हमारी टीम आपकी मदद करेगी।"
+        : "Our live assistant is temporarily unavailable. Please share your question with our team at +91 84474 59316 or shubhprinters88@gmail.com, and we’ll help you shortly."
+    });
   }
 });
 
@@ -1348,7 +1348,9 @@ app.get("/api/payments/health", async (req, res) => {
     webhookSecret: envStatus.checks.razorpayWebhookSecret,
     customerDataEncryption: piiEncryptionEnabled(),
     fileStorage: envStatus.checks.blobReadWriteToken,
-    adminPanel: envStatus.checks.adminApiToken
+    adminPanel: envStatus.checks.adminApiToken,
+    adminViewerPanel: envStatus.checks.adminViewerToken,
+    piiKeyring: envStatus.checks.piiKeyring
   };
   // Plain-English list of what is missing (variable NAMES only, never values) so a misconfigured deploy is obvious.
   const problems = [...envStatus.errors, ...envStatus.warnings];
@@ -1497,9 +1499,92 @@ function handleRazorpayOrderError(req, res, error) {
   return res.status(502).json({ ok: false, message, errorCode: String(providerCode).slice(0, 80) });
 }
 
+function getPublicPaymentLink(amountRupees) {
+  const DEFAULT_LINK = "https://razorpay.me/@skgraphics4408";
+  const configured = String(process.env.RAZORPAY_PAYMENT_LINK || "").trim();
+  let baseUrl = DEFAULT_LINK;
+  if (configured) {
+    try {
+      const parsed = new URL(configured);
+      if (parsed.protocol === "https:" && (parsed.hostname === "razorpay.me" || parsed.hostname === "rzp.io")) {
+        baseUrl = parsed.toString();
+      }
+    } catch (_) {}
+  }
+  try {
+    const url = new URL(baseUrl);
+    if (Number.isFinite(amountRupees) && amountRupees > 0) {
+      const formatted = Number.isInteger(amountRupees) ? String(amountRupees) : amountRupees.toFixed(2);
+      url.searchParams.set("amount", formatted);
+    }
+    return url.toString();
+  } catch (_) {
+    return DEFAULT_LINK;
+  }
+}
+
+function validateStandardOrderForFallback(rawBody) {
+  const parsed = paymentOrderSchema.safeParse(rawBody);
+  if (!parsed.success) {
+    return { error: { status: 400, body: { ok: false, message: "Checkout details are incomplete. Refresh the cart and try again." } } };
+  }
+  const body = parsed.data;
+  const paymentCouponCodes = [...new Set((Array.isArray(body.couponCodes) ? body.couponCodes : []).map(normalizeCoupon).filter(Boolean))].slice(0, 2);
+  const invalidCoupon = paymentCouponCodes.find(code => !couponRegistry.has(code));
+  if (invalidCoupon) {
+    return { error: { status: 400, body: { ok: false, message: "That coupon is not valid. Refresh the cart and try again." } } };
+  }
+  const pricing = calculateOrderPricing(body.items, paymentCouponCodes, calculateCouponDiscount);
+  if (!pricing || Math.round(pricing.total * 100) !== body.amount || body.amount < 100 || body.amount > 100000000) {
+    return { error: { status: 400, body: { ok: false, message: "The cart price changed or an item is unavailable. Refresh your cart and try again." } } };
+  }
+  const phoneDigits = String(body.customer.phone || "").replace(/\D/g, "");
+  if (phoneDigits.length < 10 || phoneDigits.length > 15) {
+    return { error: { status: 400, body: { ok: false, message: "Enter a valid mobile number with 10 to 15 digits." } } };
+  }
+  return { pricing, amountPaise: Math.round(pricing.total * 100) };
+}
+
+async function buildRazorpayMeQrResponse(req, reasonMessage = "") {
+  const validated = validateStandardOrderForFallback(req.body);
+  if (validated.error) return validated.error;
+  const { pricing, amountPaise } = validated;
+  const paymentUrl = getPublicPaymentLink(pricing.total);
+  const qrImageUrl = await QRCode.toDataURL(paymentUrl, {
+    width: 320,
+    margin: 2,
+    errorCorrectionLevel: "M",
+    color: { dark: "#0f172a", light: "#ffffff" }
+  });
+  return {
+    status: 200,
+    body: {
+      ok: true,
+      mode: "razorpay_me_qr",
+      manualVerification: true,
+      amount: amountPaise,
+      amountRupees: pricing.total,
+      currency: "INR",
+      paymentUrl,
+      qrImageUrl,
+      notice: reasonMessage || "",
+      message: `Scan this QR or tap Pay on Razorpay.me to pay ₹${pricing.total.toLocaleString("en-IN")}. After paying, enter your Razorpay Payment ID and send your order on WhatsApp for confirmation.`
+    }
+  };
+}
+
 app.post(["/api/payments/order", "/api/create-order"], requirePolicyConsent, async (req, res) => {
   try {
     const result = await prepareStandardRazorpayOrder(req);
+    if (result.status === 503 && result.body && !result.body.ok) {
+      const validated = validateStandardOrderForFallback(req.body);
+      const fallbackLink = validated.error ? getPublicPaymentLink(0) : getPublicPaymentLink(validated.pricing.total);
+      return res.status(503).json({
+        ...result.body,
+        fallbackAvailable: !validated.error,
+        paymentLink: fallbackLink
+      });
+    }
     return res.status(result.status).json(result.body);
   } catch (error) {
     return handleRazorpayOrderError(req, res, error);
@@ -1510,6 +1595,11 @@ app.post("/api/payments/qr", requirePolicyConsent, async (req, res) => {
   try {
     const prepared = await prepareStandardRazorpayOrder(req);
     if (!prepared.body?.ok || !prepared.razorpay) {
+      // When Razorpay API keys or MongoDB are not yet configured, return a real local QR for the public Razorpay.me page (manual verification).
+      if (prepared.status === 503) {
+        const fallback = await buildRazorpayMeQrResponse(req, prepared.body?.message || "");
+        return res.status(fallback.status).json(fallback.body);
+      }
       return res.status(prepared.status).json(prepared.body);
     }
     const order = prepared.body;
@@ -1708,20 +1798,29 @@ app.use((req, res) => {
 app.use((error, req, res, next) => {
   const err = error instanceof Error ? error : new Error(String(error));
   if (err.name === "MongooseError" || err.name === "MongoNetworkError" || /buffering timed out/i.test(err.message)) {
-    console.warn("[AI Studio] Database offline — returning graceful fallback response");
-    if (req.method === "GET") {
-      return res.json(req.path.endsWith("s") || req.path.endsWith("s/") ? [] : {});
-    }
-    return res.status(503).json({ ok: false, error: "Service temporarily unavailable (database offline)" });
+    console.warn("[AI Studio] Database offline — returning 503 response");
+    if (res.headersSent) return next(err);
+    return res.status(503).json({
+      ok: false,
+      message: "Service temporarily unavailable. Please try again shortly.",
+      error: "Service temporarily unavailable (database offline)",
+      errorCode: "DATABASE_UNAVAILABLE"
+    });
   }
   console.error("UNHANDLED REQUEST ERROR:");
   console.error(err.stack);
   if (res.headersSent) return next(err);
   const status = Number.isInteger(err.status) && err.status >= 400 && err.status < 500 ? err.status : 500;
   const tooLarge = status === 413 || err.type === "entity.too.large";
+  const safeMessage = tooLarge
+    ? "Request is too large. Large files upload directly from the file picker; try selecting the file again."
+    : status < 500
+      ? err.message
+      : "An unexpected server error occurred. Please try again.";
   return res.status(status).json({
     ok: false,
-    error: tooLarge ? "Request is too large. Large files upload directly from the file picker; try selecting the file again." : status < 500 ? err.message : "An unexpected server error occurred. Please try again.",
+    message: safeMessage,
+    error: safeMessage,
     errorCode: tooLarge ? "REQUEST_TOO_LARGE" : err.code || err.name || "INTERNAL_REQUEST_ERROR"
   });
 });

@@ -3,27 +3,58 @@ const crypto = require("crypto");
 const V1_PREFIX = "enc:v1:";
 const V2_PREFIX = "enc:v2:";
 
-/** True when a valid 32-byte PII_ENCRYPTION_KEY is configured. */
-function piiEncryptionEnabled() {
-  return Boolean(process.env.PII_ENCRYPTION_KEY);
+const KEY_ID_PATTERN = /^[A-Za-z0-9._-]{1,32}$/;
+const HEX_32_PATTERN = /^[a-f0-9]{64}$/i;
+const BASE64_PATTERN = /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/;
+
+function cleanEnv(value) {
+  let text = String(value || "").trim();
+  if (
+    text.length >= 2 &&
+    ((text.startsWith('"') && text.endsWith('"')) ||
+      (text.startsWith("'") && text.endsWith("'")))
+  ) {
+    text = text.slice(1, -1).trim();
+  }
+  return text;
 }
 
-/** True in live Razorpay mode or Vercel Production, where plaintext PII storage is forbidden. */
+/** Strict 32-byte key decoder: accepts 64 hex chars OR canonical base64 decoding to exactly 32 bytes. */
+function decodeKeyMaterial(raw) {
+  if (!raw || typeof raw !== "string") return null;
+  const trimmed = cleanEnv(raw);
+  if (!trimmed) return null;
+  if (HEX_32_PATTERN.test(trimmed)) {
+    const key = Buffer.from(trimmed, "hex");
+    return key.length === 32 ? key : null;
+  }
+  if (BASE64_PATTERN.test(trimmed) && trimmed.length === 44) {
+    const key = Buffer.from(trimmed, "base64");
+    if (key.length === 32 && key.toString("base64") === trimmed) return key;
+  }
+  return null;
+}
+
+/** True when a valid 32-byte PII_ENCRYPTION_KEY is configured. */
+function piiEncryptionEnabled() {
+  return Boolean(cleanEnv(process.env.PII_ENCRYPTION_KEY));
+}
+
+/** True in live Razorpay mode, Vercel Production, or NODE_ENV=production, where plaintext PII storage is forbidden. */
 function isPiiEncryptionRequired() {
-  const mode = String(process.env.RAZORPAY_MODE || "").trim().toLowerCase();
-  return mode === "live" || process.env.VERCEL_ENV === "production";
+  const mode = cleanEnv(process.env.RAZORPAY_MODE).toLowerCase();
+  const vercelEnv = cleanEnv(process.env.VERCEL_ENV).toLowerCase();
+  const nodeEnv = cleanEnv(process.env.NODE_ENV).toLowerCase();
+  return mode === "live" || vercelEnv === "production" || nodeEnv === "production";
 }
 
 function parseKeyMaterial(raw, label = "PII_ENCRYPTION_KEY") {
-  if (!raw || typeof raw !== "string") {
+  if (!raw || typeof raw !== "string" || !cleanEnv(raw)) {
     throw new Error(`${label} is not set, so encrypted customer data cannot be read.`);
   }
-  const trimmed = raw.trim();
-  const key = /^[a-f0-9]{64}$/i.test(trimmed)
-    ? Buffer.from(trimmed, "hex")
-    : Buffer.from(trimmed, "base64");
-  if (key.length !== 32) {
-    throw new Error(`${label} must encode exactly 32 bytes as base64 or 64 hex characters.`);
+  const key = decodeKeyMaterial(raw);
+  if (!key) {
+    throw new Error(`${label} must encode exactly 32 bytes as 64 hex characters or canonical base64.`);
   }
   return key;
 }
@@ -31,16 +62,9 @@ function parseKeyMaterial(raw, label = "PII_ENCRYPTION_KEY") {
 let warnedInvalidKeyId = false;
 
 function getActiveKeyId() {
-  let configured = String(process.env.PII_ENCRYPTION_KEY_ID || "").trim();
-  if (
-    configured.length >= 2 &&
-    ((configured.startsWith('"') && configured.endsWith('"')) ||
-      (configured.startsWith("'") && configured.endsWith("'")))
-  ) {
-    configured = configured.slice(1, -1).trim();
-  }
+  const configured = cleanEnv(process.env.PII_ENCRYPTION_KEY_ID);
   if (!configured) return null;
-  if (!/^[A-Za-z0-9._-]{1,32}$/.test(configured)) {
+  if (!KEY_ID_PATTERN.test(configured)) {
     if (!warnedInvalidKeyId) {
       warnedInvalidKeyId = true;
       console.warn(
@@ -53,28 +77,65 @@ function getActiveKeyId() {
 }
 
 /**
+ * Parse and validate PII_ENCRYPTION_KEYS_PREVIOUS="k1:<hex/b64>,k0:<hex/b64>".
+ * Returns { entries: [{ id, key }], errors: string[] } without ever echoing key values.
+ */
+function parsePreviousKeys(rawInput) {
+  const cleaned = cleanEnv(rawInput);
+  if (!cleaned) return { entries: [], errors: [] };
+  const entries = [];
+  const errors = [];
+  const seenIds = new Set();
+
+  for (const [index, part] of cleaned.split(",").map((s) => s.trim()).filter(Boolean).entries()) {
+    const sep = part.indexOf(":");
+    const hasId = sep >= 0;
+    const id = hasId ? cleanEnv(part.slice(0, sep)) : `prev-${index}`;
+    const rawKey = hasId ? cleanEnv(part.slice(sep + 1)) : cleanEnv(part);
+
+    if (hasId && !KEY_ID_PATTERN.test(id)) {
+      errors.push(`PII_ENCRYPTION_KEYS_PREVIOUS entry #${index + 1} has an invalid key id (expected 1-32 chars matching [A-Za-z0-9._-]).`);
+      continue;
+    }
+    if (seenIds.has(id)) {
+      errors.push(`PII_ENCRYPTION_KEYS_PREVIOUS contains duplicate key id '${id}'.`);
+      continue;
+    }
+    const key = decodeKeyMaterial(rawKey);
+    if (!key) {
+      errors.push(`PII_ENCRYPTION_KEYS_PREVIOUS[${id}] must encode exactly 32 bytes as 64 hex characters or canonical base64.`);
+      continue;
+    }
+    seenIds.add(id);
+    entries.push({ id, key });
+  }
+  return { entries, errors };
+}
+
+/**
  * Build keyring for zero-downtime rotation:
- * - Active key: PII_ENCRYPTION_KEY (with optional PII_ENCRYPTION_KEY_ID, defaults to "k1" for v2 lookups)
- * - Previous keys: PII_ENCRYPTION_KEYS_PREVIOUS="k1:<hex/b64>,k0:<hex/b64>" (or comma-separated raw keys)
+ * - Active key: PII_ENCRYPTION_KEY (with optional PII_ENCRYPTION_KEY_ID)
+ * - Previous keys: PII_ENCRYPTION_KEYS_PREVIOUS="k1:<hex/b64>,k0:<hex/b64>"
  */
 function getKeyRing() {
   const keys = [];
   const byId = new Map();
-  if (process.env.PII_ENCRYPTION_KEY) {
-    const active = parseKeyMaterial(process.env.PII_ENCRYPTION_KEY, "PII_ENCRYPTION_KEY");
+  const activeRaw = cleanEnv(process.env.PII_ENCRYPTION_KEY);
+  if (activeRaw) {
+    const active = parseKeyMaterial(activeRaw, "PII_ENCRYPTION_KEY");
     const activeId = getActiveKeyId();
     keys.push({ id: activeId || "v1", key: active });
     if (activeId) byId.set(activeId, active);
   }
-  const previousRaw = String(process.env.PII_ENCRYPTION_KEYS_PREVIOUS || "").trim();
+  const previousRaw = cleanEnv(process.env.PII_ENCRYPTION_KEYS_PREVIOUS);
   if (previousRaw) {
-    for (const [index, entry] of previousRaw.split(",").map((s) => s.trim()).filter(Boolean).entries()) {
-      const sep = entry.indexOf(":");
-      const id = sep > 0 ? entry.slice(0, sep).trim() : `prev-${index}`;
-      const raw = sep > 0 ? entry.slice(sep + 1).trim() : entry;
-      const key = parseKeyMaterial(raw, `PII_ENCRYPTION_KEYS_PREVIOUS[${id}]`);
-      keys.push({ id, key });
-      if (!byId.has(id)) byId.set(id, key);
+    const { entries, errors } = parsePreviousKeys(previousRaw);
+    if (errors.length) {
+      throw new Error(errors[0]);
+    }
+    for (const entry of entries) {
+      keys.push(entry);
+      if (!byId.has(entry.id)) byId.set(entry.id, entry.key);
     }
   }
   return { keys, byId };
@@ -271,5 +332,8 @@ module.exports = {
   piiEncryptionEnabled,
   isPiiEncryptionRequired,
   isEncryptedValue,
-  getActiveKeyId
+  getActiveKeyId,
+  decodeKeyMaterial,
+  parsePreviousKeys,
+  KEY_ID_PATTERN
 };

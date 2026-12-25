@@ -1,30 +1,30 @@
 "use strict";
 
+const { cleanEnv } = require("./payments/config");
+const { decodeKeyMaterial, parsePreviousKeys, KEY_ID_PATTERN } = require("./pii-crypto");
+
 const KEY_PREFIX = /^rzp_(test|live)_/;
 const MONGO_URI_PREFIX = /^mongodb(\+srv)?:\/\//;
 
 function decodePiiKey(value) {
-  if (!value || typeof value !== "string") return null;
-  const trimmed = value.trim();
-  const key = /^[a-f0-9]{64}$/i.test(trimmed)
-    ? Buffer.from(trimmed, "hex")
-    : Buffer.from(trimmed, "base64");
-  return key.length === 32 ? key : null;
+  return decodeKeyMaterial(value);
 }
 
 function getMongoUri(env = process.env) {
-  return (
+  return cleanEnv(
     env.MONGODB_CONNECTION_STRING_3 ||
     env.MONGODB_URI ||
     env.MONGODB_CONNECTION_STRING ||
     env.MONGO_URI ||
     ""
-  ).trim();
+  );
 }
 
 function isLiveEnvironment(env = process.env) {
-  const mode = String(env.RAZORPAY_MODE || "").trim().toLowerCase();
-  return mode === "live" || env.VERCEL_ENV === "production";
+  const mode = cleanEnv(env.RAZORPAY_MODE).toLowerCase();
+  const vercelEnv = cleanEnv(env.VERCEL_ENV).toLowerCase();
+  const nodeEnv = cleanEnv(env.NODE_ENV).toLowerCase();
+  return mode === "live" || vercelEnv === "production" || nodeEnv === "production";
 }
 
 /**
@@ -32,28 +32,25 @@ function isLiveEnvironment(env = process.env) {
  * NEVER returns or logs secret values — only variable names and concise error reasons.
  */
 function validateEnv({ env = process.env, strict } = {}) {
+  const enforceFlag = cleanEnv(env.ENFORCE_ENV_VALIDATION).toLowerCase() === "true";
   const isStrict = strict !== undefined
     ? Boolean(strict)
-    : isLiveEnvironment(env) || String(env.ENFORCE_ENV_VALIDATION || "").toLowerCase() === "true";
+    : isLiveEnvironment(env) || enforceFlag;
 
-  const mode = String(env.RAZORPAY_MODE || "").trim().toLowerCase();
-  const keyId = String(env.RAZORPAY_KEY_ID || env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "").trim();
-  const keySecret = String(env.RAZORPAY_KEY_SECRET || "").trim();
-  const webhookSecret = String(env.RAZORPAY_WEBHOOK_SECRET || "").trim();
+  const mode = cleanEnv(env.RAZORPAY_MODE).toLowerCase();
+  const keyId = cleanEnv(env.RAZORPAY_KEY_ID || env.NEXT_PUBLIC_RAZORPAY_KEY_ID);
+  const keySecret = cleanEnv(env.RAZORPAY_KEY_SECRET);
+  const webhookSecret = cleanEnv(env.RAZORPAY_WEBHOOK_SECRET);
   const mongoUri = getMongoUri(env);
-  const blobToken = String(env.BLOB_READ_WRITE_TOKEN || "").trim();
-  const adminToken = String(env.ADMIN_API_TOKEN || "").trim();
-  const viewerToken = String(env.ADMIN_VIEWER_TOKEN || "").trim();
-  const piiKey = String(env.PII_ENCRYPTION_KEY || "").trim();
-  let piiKeyId = String(env.PII_ENCRYPTION_KEY_ID || "").trim();
-  if (
-    piiKeyId.length >= 2 &&
-    ((piiKeyId.startsWith('"') && piiKeyId.endsWith('"')) ||
-      (piiKeyId.startsWith("'") && piiKeyId.endsWith("'")))
-  ) {
-    piiKeyId = piiKeyId.slice(1, -1).trim();
-  }
-  const piiPrevious = String(env.PII_ENCRYPTION_KEYS_PREVIOUS || "").trim();
+  const blobToken = cleanEnv(env.BLOB_READ_WRITE_TOKEN);
+  const adminToken = cleanEnv(env.ADMIN_API_TOKEN);
+  const viewerToken = cleanEnv(env.ADMIN_VIEWER_TOKEN);
+  const piiKey = cleanEnv(env.PII_ENCRYPTION_KEY);
+  const piiKeyId = cleanEnv(env.PII_ENCRYPTION_KEY_ID);
+  const piiPrevious = cleanEnv(env.PII_ENCRYPTION_KEYS_PREVIOUS);
+  const vercelEnv = cleanEnv(env.VERCEL_ENV).toLowerCase();
+  const nodeEnv = cleanEnv(env.NODE_ENV).toLowerCase();
+  const isProdEnv = vercelEnv === "production" || nodeEnv === "production";
 
   const errors = [];
   const warnings = [];
@@ -65,16 +62,20 @@ function validateEnv({ env = process.env, strict } = {}) {
     mongodbUri: false,
     blobReadWriteToken: false,
     adminApiToken: false,
-    piiEncryptionKey: false
+    adminViewerToken: false,
+    piiEncryptionKey: false,
+    piiKeyring: false
   };
 
-  // 1. RAZORPAY_MODE
-  if (env.VERCEL_ENV === "production" && mode !== "live") {
-    errors.push("RAZORPAY_MODE must be set to 'live' in Vercel Production.");
+  // 1. RAZORPAY_MODE (explicit production vs non-production guard)
+  if (isProdEnv && mode !== "live") {
+    errors.push("RAZORPAY_MODE must be set to 'live' when NODE_ENV or VERCEL_ENV is 'production'.");
+  } else if (vercelEnv === "preview" && mode === "live") {
+    errors.push("RAZORPAY_MODE cannot be 'live' in Vercel preview.");
   } else if (mode === "live" || mode === "test") {
     checks.razorpayMode = true;
   } else if (isStrict) {
-    errors.push("RAZORPAY_MODE is missing or invalid (expected 'live').");
+    errors.push("RAZORPAY_MODE is missing or invalid (expected 'live' in production or 'test' in development).");
   } else {
     warnings.push("RAZORPAY_MODE is not set (expected 'live' in production or 'test' locally).");
   }
@@ -86,7 +87,7 @@ function validateEnv({ env = process.env, strict } = {}) {
   } else if (!prefixMatch) {
     errors.push("RAZORPAY_KEY_ID must start with 'rzp_live_' or 'rzp_test_'.");
   } else if ((mode === "live" || mode === "test") && prefixMatch[1] !== mode) {
-    errors.push(`RAZORPAY_KEY_ID prefix does not match RAZORPAY_MODE='${mode}'.`);
+    errors.push(`RAZORPAY_KEY_ID prefix ('rzp_${prefixMatch[1]}_') does not match RAZORPAY_MODE='${mode}'.`);
   } else {
     checks.razorpayKeyId = true;
   }
@@ -126,7 +127,7 @@ function validateEnv({ env = process.env, strict } = {}) {
     checks.blobReadWriteToken = true;
   }
 
-  // 7. ADMIN_API_TOKEN (+ optional ADMIN_VIEWER_TOKEN)
+  // 7. ADMIN_API_TOKEN & ADMIN_VIEWER_TOKEN (separate >= 32 char secrets)
   if (!adminToken) {
     (isStrict ? errors : warnings).push("ADMIN_API_TOKEN is missing.");
   } else if (adminToken.length < 32) {
@@ -134,33 +135,42 @@ function validateEnv({ env = process.env, strict } = {}) {
   } else {
     checks.adminApiToken = true;
   }
-  if (viewerToken && viewerToken.length < 32) {
-    errors.push("ADMIN_VIEWER_TOKEN must be at least 32 characters when configured.");
+
+  if (!viewerToken) {
+    (isStrict ? errors : warnings).push("ADMIN_VIEWER_TOKEN is missing (required >= 32 chars for read-only admin access).");
+  } else if (viewerToken.length < 32) {
+    errors.push("ADMIN_VIEWER_TOKEN must be at least 32 characters.");
+  } else if (adminToken && viewerToken === adminToken) {
+    errors.push("ADMIN_VIEWER_TOKEN must be distinct from ADMIN_API_TOKEN.");
+  } else {
+    checks.adminViewerToken = true;
   }
 
-  // 8. PII_ENCRYPTION_KEY (+ optional key-id rotation vars)
+  // 8. PII_ENCRYPTION_KEY (+ key-id & rotation keyring validation)
   if (!piiKey) {
     (isStrict ? errors : warnings).push("PII_ENCRYPTION_KEY is missing (required in live mode before accepting orders).");
   } else if (!decodePiiKey(piiKey)) {
-    errors.push("PII_ENCRYPTION_KEY must encode exactly 32 bytes as 64 hex chars or base64.");
+    errors.push("PII_ENCRYPTION_KEY must encode exactly 32 bytes as 64 hex chars or canonical base64.");
   } else {
     checks.piiEncryptionKey = true;
   }
-  if (piiKeyId && !/^[A-Za-z0-9._-]{1,32}$/.test(piiKeyId)) {
-    errors.push("PII_ENCRYPTION_KEY_ID must be 1-32 characters matching [A-Za-z0-9._-].");
+
+  let keyringOk = checks.piiEncryptionKey;
+  if (piiKeyId && !KEY_ID_PATTERN.test(piiKeyId)) {
+    const msg = "PII_ENCRYPTION_KEY_ID is invalid (expected 1-32 chars matching [A-Za-z0-9._-]); ignoring label and using AES-256-GCM v1 format.";
+    (enforceFlag ? errors : warnings).push(msg);
   }
   if (piiPrevious) {
-    const entries = piiPrevious.split(",").map((part) => part.trim()).filter(Boolean);
-    for (const entry of entries) {
-      const sep = entry.indexOf(":");
-      const kid = sep > 0 ? entry.slice(0, sep).trim() : "";
-      const rawKey = sep > 0 ? entry.slice(sep + 1).trim() : entry;
-      if ((sep > 0 && !/^[A-Za-z0-9._-]{1,32}$/.test(kid)) || !decodePiiKey(rawKey)) {
-        errors.push("PII_ENCRYPTION_KEYS_PREVIOUS contains an invalid entry (expected 'kid:key' with a 32-byte key).");
-        break;
-      }
+    const parsedPrev = parsePreviousKeys(piiPrevious);
+    if (parsedPrev.errors.length) {
+      errors.push(...parsedPrev.errors);
+      keyringOk = false;
+    } else if (piiKeyId && parsedPrev.entries.some((entry) => entry.id === piiKeyId)) {
+      errors.push(`PII_ENCRYPTION_KEYS_PREVIOUS must not reuse active PII_ENCRYPTION_KEY_ID '${piiKeyId}'.`);
+      keyringOk = false;
     }
   }
+  checks.piiKeyring = keyringOk;
 
   return {
     ok: errors.length === 0,

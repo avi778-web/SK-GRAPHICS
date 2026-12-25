@@ -18,7 +18,7 @@
   body { margin:0; overflow-x:clip; background:var(--bg); color:var(--ink); font:16px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; }
   .wrap { width:100%; max-width:560px; margin:0 auto; padding:20px 16px calc(40px + env(safe-area-inset-bottom)); }
   .brand { display:flex; align-items:center; gap:10px; font-weight:800; color:var(--ink); text-decoration:none; margin-bottom:16px; }
-  .brand img { width:36px; height:36px; border-radius:50%; object-fit:cover; border:1px solid var(--line); }
+  .brand img { width:36px; height:34px; border-radius:50%; object-fit:contain; background:#fff; border:1px solid var(--line); flex:none; }
   h1 { font-size:1.6rem; margin:0 0 6px; } .muted { color:var(--muted); }
   .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:18px; margin-top:16px; }
   label { display:block; font-weight:700; margin:12px 0 6px; font-size:.92rem; }
@@ -42,7 +42,7 @@
 </head>
 <body>
 <main class="wrap">
-  <a class="brand" href="/"><img src="/assets/sk-graphics-logo.png" alt="" width="36" height="36"><span>SK Graphics</span></a>
+  <a class="brand" href="/"><img src="/assets/sk-graphics-logo.png" alt="" width="36" height="34" loading="eager"><span>SK Graphics</span></a>
   <h1>Track your order</h1>
   <p class="muted">Enter <strong>both</strong> your Order ID and the phone number used at checkout.</p>
   <form class="card" id="trackForm" novalidate>

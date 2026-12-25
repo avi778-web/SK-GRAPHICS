@@ -22,6 +22,7 @@ function validLiveEnv(overrides = {}) {
     MONGODB_URI: "mongodb+srv://user:pass@cluster0.example.mongodb.net/skg",
     BLOB_READ_WRITE_TOKEN: "vercel_blob_rw_example_token_123456",
     ADMIN_API_TOKEN: "a".repeat(40),
+    ADMIN_VIEWER_TOKEN: "v".repeat(40),
     PII_ENCRYPTION_KEY: "11".repeat(32),
     ...overrides
   };
@@ -41,6 +42,7 @@ test("env validation: passes with all 8 live vars and fails fast if any is missi
     "MONGODB_URI",
     "BLOB_READ_WRITE_TOKEN",
     "ADMIN_API_TOKEN",
+    "ADMIN_VIEWER_TOKEN",
     "PII_ENCRYPTION_KEY"
   ]) {
     const partial = validLiveEnv();
@@ -51,18 +53,64 @@ test("env validation: passes with all 8 live vars and fails fast if any is missi
     assert.ok(joined.includes(key), `Expected error to name ${key}, got: ${joined}`);
     assert.equal(joined.includes(full.RAZORPAY_KEY_SECRET), false, "Secret leaked in error");
     assert.equal(joined.includes(full.ADMIN_API_TOKEN), false, "Admin token leaked in error");
+    assert.equal(joined.includes(full.ADMIN_VIEWER_TOKEN), false, "Viewer token leaked in error");
     assert.equal(joined.includes(full.PII_ENCRYPTION_KEY), false, "PII key leaked in error");
   }
 });
 
-test("env validation: rejects mismatched key prefix, short admin token, bad PII key, bad Mongo URI, and test mode in prod", () => {
+test("env validation: rejects mismatched key prefix, short/reused admin tokens, bad PII keyring, bad Mongo URI, and test mode in prod", () => {
   assert.equal(validateEnv({ env: validLiveEnv({ RAZORPAY_KEY_ID: "rzp_test_WrongMode123" }) }).ok, false);
   assert.equal(validateEnv({ env: validLiveEnv({ RAZORPAY_MODE: "test", RAZORPAY_KEY_ID: "rzp_test_WrongMode123" }) }).ok, false);
+  assert.equal(validateEnv({ env: validLiveEnv({ VERCEL_ENV: "", NODE_ENV: "production", RAZORPAY_MODE: "test", RAZORPAY_KEY_ID: "rzp_test_WrongMode123" }) }).ok, false);
   assert.equal(validateEnv({ env: validLiveEnv({ ADMIN_API_TOKEN: "short_token" }) }).ok, false);
   assert.equal(validateEnv({ env: validLiveEnv({ ADMIN_VIEWER_TOKEN: "short_viewer" }) }).ok, false);
+  assert.equal(validateEnv({ env: validLiveEnv({ ADMIN_VIEWER_TOKEN: "a".repeat(40) }) }).ok, false);
   assert.equal(validateEnv({ env: validLiveEnv({ PII_ENCRYPTION_KEY: "not-a-valid-32-byte-key" }) }).ok, false);
+  assert.equal(validateEnv({ env: validLiveEnv({ PII_ENCRYPTION_KEY: "a".repeat(43) + "!" }) }).ok, false);
+  assert.equal(validateEnv({ env: validLiveEnv({ PII_ENCRYPTION_KEYS_PREVIOUS: `bad id:${"22".repeat(32)}` }) }).ok, false);
+  assert.equal(validateEnv({ env: validLiveEnv({ PII_ENCRYPTION_KEYS_PREVIOUS: `k0:${"22".repeat(32)},k0:${"33".repeat(32)}` }) }).ok, false);
+  assert.equal(validateEnv({ env: validLiveEnv({ PII_ENCRYPTION_KEY_ID: "k1", PII_ENCRYPTION_KEYS_PREVIOUS: `k1:${"22".repeat(32)}` }) }).ok, false);
+  const validPrev = validateEnv({
+    env: validLiveEnv({
+      PII_ENCRYPTION_KEY_ID: "k2",
+      PII_ENCRYPTION_KEYS_PREVIOUS: `k1:${Buffer.alloc(32, 7).toString("base64")},k0:${"22".repeat(32)}`
+    })
+  });
+  assert.equal(validPrev.ok, true);
+  assert.equal(validPrev.checks.piiKeyring, true);
   assert.equal(validateEnv({ env: validLiveEnv({ MONGODB_URI: "http://not-mongo" }) }).ok, false);
   assert.throws(() => assertStartupEnv(validLiveEnv({ PII_ENCRYPTION_KEY: "" })), /ENV_VALIDATION_FAILED|PII_ENCRYPTION_KEY/);
+  const quoted = validateEnv({
+    env: validLiveEnv({
+      RAZORPAY_MODE: ' "live" ',
+      VERCEL_ENV: '"production"',
+      ADMIN_API_TOKEN: `"${"a".repeat(40)}"`,
+      ADMIN_VIEWER_TOKEN: `"${"v".repeat(40)}"`,
+      PII_ENCRYPTION_KEY: `"${"11".repeat(32)}"`,
+      PII_ENCRYPTION_KEY_ID: "bad key id with spaces"
+    })
+  });
+  assert.equal(quoted.ok, true);
+  assert.ok(quoted.warnings.some((w) => w.includes("PII_ENCRYPTION_KEY_ID")));
+  // With ENFORCE_ENV_VALIDATION=true, invalid PII_ENCRYPTION_KEY_ID fails fast too
+  assert.equal(
+    validateEnv({ env: validLiveEnv({ ENFORCE_ENV_VALIDATION: "true", PII_ENCRYPTION_KEY_ID: "bad key id" }) }).ok,
+    false
+  );
+  // env-loader loads from temp .env without overriding existing env values
+  const os = require("node:os");
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), "skg-env-"));
+  try {
+    fs.writeFileSync(path.join(tmpDir, ".env"), "TEST_NEW_KEY=from_file\nEXISTING_KEY=overwritten\n");
+    const fakeEnv = { NODE_ENV: "development", EXISTING_KEY: "keep_me" };
+    const { loadEnv } = require("./env-loader");
+    const loaded = loadEnv({ rootDir: tmpDir, cwd: tmpDir, env: fakeEnv, force: true, log: false });
+    assert.equal(fakeEnv.TEST_NEW_KEY, "from_file");
+    assert.equal(fakeEnv.EXISTING_KEY, "keep_me");
+    assert.deepEqual(loaded.loadedKeys, ["TEST_NEW_KEY"]);
+  } finally {
+    fs.rmSync(tmpDir, { recursive: true, force: true });
+  }
 });
 
 test("PII encryption: required in live mode; key-id versioning supports zero-downtime rotation", () => {

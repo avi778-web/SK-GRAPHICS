@@ -8,7 +8,7 @@
 <style>
   :root { --bg:#f6f7fb; --card:#fff; --ink:#1b1f2a; --muted:#667085; --line:#e4e7ec; --ok:#067647; --okbg:#ecfdf3; --warn:#b54708; --warnbg:#fffaeb; --bad:#b42318; --badbg:#fef3f2; --info:#175cd3; --infobg:#eff8ff; }
   @media (prefers-color-scheme: dark) { :root { --bg:#12141a; --card:#1b1e27; --ink:#eef0f4; --muted:#9aa3b2; --line:#2b3040; --ok:#75e0a7; --okbg:#0b2a1b; --warn:#fec84b; --warnbg:#2b2008; --bad:#fda29b; --badbg:#2e1311; --info:#84caff; --infobg:#0f2238; } }
-  * { box-sizing:border-box; } body { margin:0; font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+  * { box-sizing:border-box; } html, body { overflow-x:clip; } body { margin:0; font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--ink); }
   main { max-width:1100px; margin:0 auto; padding:20px 16px 60px; } h1 { font-size:1.3rem; margin:0; }
   .bar { display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; margin-bottom:14px; }
   .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:14px; }
@@ -19,6 +19,7 @@
   .pill { padding:2px 10px; border-radius:999px; font-size:.78rem; font-weight:700; } .ok { background:var(--okbg); color:var(--ok); } .warn { background:var(--warnbg); color:var(--warn); } .bad { background:var(--badbg); color:var(--bad); } .info { background:var(--infobg); color:var(--info); }
   .muted { color:var(--muted); } .notice { background:var(--warnbg); color:var(--warn); border-radius:10px; padding:10px 12px; font-size:.88rem; }
   .chips { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; } .chip { padding:4px 10px; border-radius:999px; border:1px solid var(--line); background:var(--card); cursor:pointer; font-size:.82rem; } .chip.on { background:var(--ink); color:var(--bg); }
+  @media (max-width:640px) { button, .chip, input, select { min-height:44px; } }
   .overlay { position:fixed; inset:0; background:rgba(0,0,0,.5); display:none; align-items:center; justify-content:center; padding:16px; z-index:20; } .overlay.open { display:flex; }
   .modal { background:var(--card); border-radius:14px; padding:20px; width:min(560px,100%); max-height:90vh; overflow:auto; } .modal h2 { margin:0 0 10px; font-size:1.1rem; }
   label { display:block; margin:10px 0 4px; font-weight:600; font-size:.88rem; } label input, label select, label textarea { width:100%; }

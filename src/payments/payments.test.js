@@ -164,6 +164,12 @@ test("razorpay config: no mode = not configured; modes need matching key prefixe
     assert.equal(quoted.keyId, fakeKey("live"));
     assert.equal(quoted.keySecret, "my_secret_value");
     assert.deepEqual(config.diagnoseRazorpayConfig(), []);
+    // NODE_ENV=production also blocks test mode even when VERCEL_ENV is unset
+    process.env.RAZORPAY_MODE = "test";
+    process.env.RAZORPAY_KEY_ID = fakeKey("test");
+    process.env.NODE_ENV = "production";
+    assert.equal(config.getRazorpayCredentials(), null, "test mode refused when NODE_ENV=production");
+    delete process.env.NODE_ENV;
     // Diagnostics name missing/mismatched vars without ever echoing secret values
     delete process.env.RAZORPAY_MODE;
     const issues = config.diagnoseRazorpayConfig();

@@ -1,3 +1,6 @@
+const { loadEnv } = require("./src/env-loader");
+loadEnv();
+
 const { assertStartupEnv } = require("./src/env-validation");
 const app = require("./src/app");
 const connectDB = require("./src/db/db");
@@ -21,16 +24,15 @@ async function startServer() {
     const strictExit =
       String(process.env.ENFORCE_ENV_VALIDATION || "").toLowerCase() === "true" ||
       (process.env.VERCEL === "1" && process.env.VERCEL_ENV === "production");
-    console.error(
-      strictExit
-        ? "FATAL ENV VALIDATION ERROR:"
-        : "ENV VALIDATION ERROR (starting with payments/admin/uploads fail-closed):",
-      error.message
-    );
+    const details = Array.isArray(error.validation?.errors) && error.validation.errors.length
+      ? error.validation.errors.join(" | ")
+      : String(error.message || "").replace(/\s+/g, " ").trim();
     if (strictExit) {
+      console.error("FATAL ENV VALIDATION ERROR:", details);
       process.exit(1);
       return;
     }
+    console.warn("ENV VALIDATION WARNING (continuing with fallback QR; admin/uploads stay fail-closed):", details);
   }
 
   let server;

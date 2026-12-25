@@ -18,7 +18,7 @@
   .wrap { width:100%; max-width:780px; margin:0 auto; padding:20px 16px calc(40px + env(safe-area-inset-bottom)); }
   .top { display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; margin-bottom:18px; }
   .brand { display:flex; align-items:center; gap:10px; font-weight:800; color:var(--ink); text-decoration:none; }
-  .brand img { width:36px; height:36px; border-radius:50%; object-fit:cover; border:1px solid var(--line); }
+  .brand img { width:36px; height:34px; border-radius:50%; object-fit:contain; background:#fff; border:1px solid var(--line); flex:none; }
   .seg { display:inline-flex; border:1px solid var(--line); border-radius:999px; background:var(--card); padding:3px; }
   .seg button { min-height:44px; min-width:44px; padding:0 18px; border:0; border-radius:999px; background:transparent; color:var(--muted); font:inherit; font-weight:700; cursor:pointer; }
   .seg button[aria-pressed="true"] { background:var(--brand); color:#fff; }
@@ -44,7 +44,7 @@
 <body>
 <main class="wrap">
   <div class="top">
-    <a class="brand" href="/"><img src="/assets/sk-graphics-logo.png" alt="" width="36" height="36"><span>SK Graphics</span></a>
+    <a class="brand" href="/"><img src="/assets/sk-graphics-logo.png" alt="" width="36" height="34" loading="eager"><span>SK Graphics</span></a>
     <div class="seg" role="group" aria-label="Language / भाषा">
       <button type="button" data-set-lang="en" aria-pressed="true">English</button>
       <button type="button" data-set-lang="hi" aria-pressed="false">हिंदी</button>

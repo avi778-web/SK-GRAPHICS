@@ -255,6 +255,7 @@
     .mob-toggle {
       display: none; background: none; border: 1.5px solid var(--border);
       border-radius: 6px; cursor: pointer; padding: 7px 9px;
+      min-width: 44px; min-height: 44px; align-items: center; justify-content: center;
       flex-direction: column; gap: 5px; flex-shrink: 0;
     }
     .mob-toggle span { display: block; width: 22px; height: 2px; background: var(--text); border-radius: 2px; }
@@ -506,11 +507,21 @@
     .qr-status[data-tone="error"] { color:#b91c1c; font-weight:700; }
     .qr-actions { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; width:100%; margin-top:4px; }
     .qr-actions .btn { flex:1 1 150px; justify-content:center; font-size:12px; padding:9px 12px; }
+    .qr-manual-block { width:100%; display:grid; gap:8px; margin-top:4px; }
+    .qr-manual-block[hidden], .qr-actions[hidden] { display:none; }
+    .qr-manual-block .btn { justify-content:center; width:100%; }
+    .qr-manual-block input { width:100%; padding:9px 12px; border:1.5px solid var(--border); border-radius:8px; font-size:13px; }
     .cart-line { display:grid; grid-template-columns:1fr auto; gap:8px; padding:13px 0; border-bottom:1px solid #eee; }
     .cart-line-meta { font-size:12px; color:#777; margin-top:4px; }
     .cart-line-actions { display:flex; align-items:center; gap:7px; }
-    .qty-btn { width:26px; height:26px; border:1px solid var(--border); background:#fff; border-radius:6px; cursor:pointer; }
-    .remove-btn { border:0; background:transparent; color:#c44; cursor:pointer; margin-left:4px; }
+    .qty-btn { min-width:34px; min-height:34px; border:1px solid var(--border); background:#fff; border-radius:6px; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; }
+    .remove-btn { border:0; background:transparent; color:#c44; cursor:pointer; margin-left:4px; min-width:36px; min-height:36px; display:inline-flex; align-items:center; justify-content:center; }
+    .order-form-status { margin:0 0 12px; font-size:13px; color:#b91c1c; font-weight:700; min-height:0; }
+    .order-form-status:empty { display:none; }
+    .policy-consent a { color:var(--primary); text-decoration:underline; }
+    .policy-consent a:hover { color:var(--primary-dark); }
+    .payment-strip-fallback { color:#f8fafc; font-size:13px; font-weight:700; letter-spacing:.02em; }
+    @media (max-width:768px) { .qty-btn, .remove-btn, .cart-close, .om-close { min-width:44px; min-height:44px; } .cat-body .cat-link { min-height:44px; } }
     .cart-panel {
       width: min(420px, 95vw); height: 100vh; background: #fff;
       display: flex; flex-direction: column; box-shadow: -4px 0 40px rgba(0,0,0,.2);
@@ -519,7 +530,7 @@
       display: flex; align-items: center; justify-content: space-between;
       padding: 18px 20px; border-bottom: 1px solid var(--border);
     }
-    .cart-close, .om-close { background: none; border: none; font-size: 24px; cursor: pointer; color: var(--text-light); }
+    .cart-close, .om-close { background: none; border: none; font-size: 24px; cursor: pointer; color: var(--text-light); min-width: 40px; min-height: 40px; display: inline-flex; align-items: center; justify-content: center; }
     .cart-body { flex: 1; overflow-y: auto; padding: 16px; }
     .cart-empty { text-align: center; padding: 50px 20px; color: var(--text-muted); }
     .cart-footer { padding: 16px 20px; border-top: 1px solid var(--border); }
@@ -553,13 +564,13 @@
       position: fixed; bottom: 80px; right: 24px; width: 52px; height: 52px;
       background: var(--wp-green); border-radius: 50%; display: flex;
       align-items: center; justify-content: center; color: #fff; font-size: 26px;
-      z-index: 10; box-shadow: 0 4px 16px rgba(37,211,102,.45);
+      z-index: 1290; box-shadow: 0 4px 16px rgba(37,211,102,.45);
     }
     .btt-btn {
       position: fixed; bottom: 24px; right: 24px; width: 44px; height: 44px;
       background: var(--primary); border-radius: 50%; display: none;
       align-items: center; justify-content: center; color: #fff; font-size: 16px;
-      cursor: pointer; z-index: 10; border: none;
+      cursor: pointer; z-index: 1280; border: none;
     }
     .btt-btn.is-visible { display: flex; }
 
@@ -627,7 +638,7 @@
       .cat-title { font-size: 18px; }
       .cat-circle-badge { width: 34px; height: 34px; right: 8px; bottom: 8px; }
       .whatsapp-btn { right: 14px; bottom: 76px; width: 52px; height: 52px; }
-      .btt-btn { right: 18px; bottom: 18px; }
+      .btt-btn { right: 20px; bottom: calc(78px + env(safe-area-inset-bottom)); }
       .payment-strip { padding: 10px 12px; }
       .options-overlay { align-items:flex-end; }
       .options-modal { width:100%; max-height:calc(100vh - 10px); border-radius:18px 18px 0 0; }
@@ -660,10 +671,10 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
 @media(max-width:700px){.search-results-active .cats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.order-success-actions{flex-direction:column}}
 
     /* Website support chat */
-    .support-chat-toggle.wp-float { width:56px; height:56px; padding:7px; background:#fff; border:2px solid var(--primary); cursor:pointer; }
+    .support-chat-toggle.wp-float { width:56px; height:56px; padding:7px; background:#fff; border:2px solid var(--primary); box-shadow:0 6px 20px rgba(34,113,177,.28); cursor:pointer; }
     .support-chat-toggle.wp-float:hover { background:#f1f8fd; }
     .support-chat-toggle img { width:100%; height:100%; border-radius:50%; object-fit:contain; }
-    @media(max-width:480px) { .support-chat-toggle { display:none; } }
+    @media(max-width:480px) { .support-chat-toggle.wp-float { display:flex; width:52px; height:52px; right:16px; bottom:calc(16px + env(safe-area-inset-bottom)); } }
     .support-chat-panel { position:fixed; z-index:1300; right:24px; bottom:144px; width:min(390px,calc(100vw - 32px)); height:min(620px,calc(100dvh - 180px - env(safe-area-inset-top))); min-height:0; display:flex; flex-direction:column; overflow:hidden; border:1px solid #dbe3eb; border-radius:18px; background:#fff; box-shadow:0 24px 70px rgba(15,23,42,.24); font-family:'Open Sans',sans-serif; }
     .support-chat-panel[hidden] { display:none; }
     .support-chat-header { flex:none; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 16px; color:#fff; background:#17324d; }
@@ -672,12 +683,14 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
     .support-chat-header h2 { margin:0; font-size:15px; font-weight:800; }
     .support-chat-header p { margin:3px 0 0; color:#d9e6f2; font-size:11px; }
     .support-chat-close { flex:none; width:44px; height:44px; border:0; border-radius:9px; color:#fff; background:rgba(255,255,255,.12); cursor:pointer; font-size:22px; }
-    .support-chat-log { flex:1; min-height:0; display:flex; flex-direction:column; gap:10px; padding:16px; overflow:auto; overscroll-behavior:contain; background:#f5f8fb; }
+    .support-chat-log { flex:1; min-height:96px; display:flex; flex-direction:column; gap:10px; padding:16px; overflow:auto; overscroll-behavior:contain; background:#f5f8fb; }
     .support-chat-message { max-width:92%; align-self:flex-start; padding:10px 12px; border:1px solid #e2e8f0; border-radius:4px 14px 14px 14px; background:#fff; color:#263648; font-size:13px; line-height:1.55; white-space:pre-line; overflow-wrap:anywhere; }
     .support-chat-message.is-user { align-self:flex-end; border-color:#d8eaf7; border-radius:14px 4px 14px 14px; background:#eaf4fb; }
-    .support-chat-order-form { flex:none; padding:12px 14px 8px; border-top:1px solid #e6ebf0; background:#fff; }
+    .support-chat-order-form { flex:none; max-height:42dvh; overflow-y:auto; padding:10px 14px 8px; border-top:1px solid #e6ebf0; background:#fff; }
     .support-chat-order-form[hidden] { display:none; }
-    .support-chat-order-form label { display:block; margin-bottom:6px; color:#344256; font-size:12px; font-weight:700; }
+    .support-chat-order-form label { display:block; margin:6px 0 4px; color:#344256; font-size:12px; font-weight:700; }
+    .support-chat-order-form label:first-child { margin-top:0; }
+    .support-chat-order-form > input { display:block; width:100%; min-width:0; height:44px; padding:0 11px; margin-bottom:4px; border:1px solid #cbd5e1; border-radius:9px; font:inherit; font-size:14px; box-sizing:border-box; }
     .support-chat-input-row { display:flex; gap:8px; }
     .support-chat-input-row input { min-width:0; flex:1; height:44px; padding:0 11px; border:1px solid #cbd5e1; border-radius:9px; font:inherit; font-size:14px; }
     .support-chat-input-row button { min-height:44px; padding:0 14px; border:0; border-radius:9px; color:#fff; background:var(--primary); font:inherit; font-size:13px; font-weight:700; cursor:pointer; }
@@ -687,7 +700,10 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
     .support-chat-menu button:hover { border-color:#9fc3df; background:#f1f8fd; }
     .support-chat-contact { flex:none; padding:0 14px 12px; color:#64748b; background:#fff; font-size:11px; text-align:center; }
     .support-chat-contact a { color:var(--primary-dark); font-weight:700; text-decoration:underline; }
-    @media(max-width:700px) { .support-chat-panel { right:12px; bottom:calc(142px + env(safe-area-inset-bottom)); width:calc(100vw - 24px); height:min(620px,calc(100dvh - 162px - env(safe-area-inset-top) - env(safe-area-inset-bottom))); border-radius:16px; } }
+    @media(max-width:700px) {
+      .support-chat-panel { left:12px; right:12px; width:auto; bottom:calc(78px + env(safe-area-inset-bottom)); height:min(560px,calc(100dvh - 96px - env(safe-area-inset-top) - env(safe-area-inset-bottom))); border-radius:16px; }
+      .support-chat-input-row input, .support-chat-order-form > input { font-size:16px; }
+    }
     @media(max-height:520px) { .support-chat-panel { top:12px; bottom:12px; height:auto; max-height:none; } }
     @media(prefers-reduced-motion:reduce) { .support-chat-panel *, .support-chat-toggle { scroll-behavior:auto; transition:none!important; } }
 
@@ -996,13 +1012,13 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
     <p id="searchResultsNote" class="search-results-note" aria-live="polite"></p>
     <div class="cats-grid" id="productGrid">
       <a class="cat-card id-card-lanyard-card" href="/products/id-card-with-lanyard" style="color:inherit;text-decoration:none">
-        <div class="cat-img"><img width="900" height="672" decoding="async" src="/assets/sk-id-card-lanyard.webp" alt="Custom ID card with branded lanyard" loading="lazy"><div class="cat-circle-badge"><img loading="lazy" width="846" height="791" decoding="async" src="/assets/sk-graphics-logo.png" alt="SK Graphics logo"></div></div>
+        <div class="cat-img"><img width="900" height="672" decoding="async" src="/assets/sk-id-card-lanyard.webp" alt="Custom ID card with branded lanyard" loading="lazy"><div class="cat-circle-badge"><img loading="lazy" width="256" height="239" decoding="async" src="/assets/sk-graphics-logo.png" alt="SK Graphics logo"></div></div>
         <div class="cat-body"><h5>Custom ID Card + Lanyard</h5><p>Personalized team ID cards with a custom branded lanyard, from ₹95 per set.</p><span class="cat-link"><i class="fas fa-shopping-bag" aria-hidden="true"></i><span> Customize &amp; Order</span></span></div>
       </a>
       <!-- 1. Business Cards -->
       <div class="cat-card" onclick="openProductOptions('Business Cards')">
         <div class="cat-img">
-          <img width="900" height="491" decoding="async" src="/assets/sk-business-cards.webp" alt="Business Cards" loading="lazy"><div class="cat-circle-badge"><img loading="lazy" width="846" height="791" decoding="async" src="/assets/sk-graphics-logo.png" alt="SK Graphics logo"></div>
+          <img width="900" height="491" decoding="async" src="/assets/sk-business-cards.webp" alt="Business Cards" loading="lazy"><div class="cat-circle-badge"><img loading="lazy" width="256" height="239" decoding="async" src="/assets/sk-graphics-logo.png" alt="SK Graphics logo"></div>
  </div>
  <div class="cat-body">
           <h5>Business Cards</h5>
@@ -1014,7 +1030,7 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
       <div class="cat-card" onclick="openProductOptions('Color Pamphlets')">
         <div class="cat-img">
           <img width="471" height="457" decoding="async" src="/assets/sk-flyers-clean.webp" alt="Flyers & Leaflets" loading="lazy" onerror="this.onerror=null;this.src='/assets/sk-flyers-leaflets.webp'">
- <div class="cat-circle-badge"><img loading="lazy" width="846" height="791" decoding="async" src="/assets/sk-graphics-logo.png" alt="SK Graphics logo"></div>
+ <div class="cat-circle-badge"><img loading="lazy" width="256" height="239" decoding="async" src="/assets/sk-graphics-logo.png" alt="SK Graphics logo"></div>
  </div>
  <div class="cat-body">
           <h5>Color Pamphlets</h5>
@@ -1027,7 +1043,7 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
       <div class="cat-card" onclick="openConfiguredProductOptions('Brochures')">
         <div class="cat-img">
           <img width="900" height="491" decoding="async" src="/assets/sk-brochures.webp" alt="Brochures" loading="lazy">
- <div class="cat-circle-badge"><img loading="lazy" width="846" height="791" decoding="async" src="/assets/sk-graphics-logo.png" alt="SK Graphics logo"></div>
+ <div class="cat-circle-badge"><img loading="lazy" width="256" height="239" decoding="async" src="/assets/sk-graphics-logo.png" alt="SK Graphics logo"></div>
  </div>
  <div class="cat-body">
           <h5>Brochures</h5>
@@ -1040,7 +1056,7 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
       <div class="cat-card" onclick="openConfiguredProductOptions('Posters & Banners')">
         <div class="cat-img">
           <img width="900" height="491" decoding="async" src="/assets/sk-banners.webp" alt="Posters & Banners" loading="lazy">
- <div class="cat-circle-badge"><img loading="lazy" width="846" height="791" decoding="async" src="/assets/sk-graphics-logo.png" alt="SK Graphics logo"></div>
+ <div class="cat-circle-badge"><img loading="lazy" width="256" height="239" decoding="async" src="/assets/sk-graphics-logo.png" alt="SK Graphics logo"></div>
  </div>
  <div class="cat-body">
           <h5>Posters &amp; Banners</h5>
@@ -1053,7 +1069,7 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
       <div class="cat-card" onclick="openConfiguredProductOptions('Custom Mugs')">
         <div class="cat-img">
           <img width="900" height="491" decoding="async" src="/assets/sk-mugs.webp" alt="Custom Mugs" loading="lazy">
- <div class="cat-circle-badge"><img loading="lazy" width="846" height="791" decoding="async" src="/assets/sk-graphics-logo.png" alt="SK Graphics logo"></div>
+ <div class="cat-circle-badge"><img loading="lazy" width="256" height="239" decoding="async" src="/assets/sk-graphics-logo.png" alt="SK Graphics logo"></div>
  </div>
  <div class="cat-body">
           <h5>Custom Mugs</h5>
@@ -1066,7 +1082,7 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
       <div class="cat-card" onclick="openConfiguredProductOptions('Stickers & Labels')">
         <div class="cat-img">
           <img width="900" height="491" decoding="async" src="/assets/sk-stickers.webp" alt="Stickers & Labels" loading="lazy">
- <div class="cat-circle-badge"><img loading="lazy" width="846" height="791" decoding="async" src="/assets/sk-graphics-logo.png" alt="SK Graphics logo"></div>
+ <div class="cat-circle-badge"><img loading="lazy" width="256" height="239" decoding="async" src="/assets/sk-graphics-logo.png" alt="SK Graphics logo"></div>
  </div>
  <div class="cat-body">
           <h5>Stickers &amp; Labels</h5>
@@ -1079,7 +1095,7 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
       <div class="cat-card" onclick="openConfiguredProductOptions('Custom T-Shirts')">
         <div class="cat-img">
           <img width="900" height="491" decoding="async" src="/assets/sk-tshirt.webp" alt="Custom T-Shirts" loading="lazy">
- <div class="cat-circle-badge"><img loading="lazy" width="846" height="791" decoding="async" src="/assets/sk-graphics-logo.png" alt="SK Graphics logo"></div>
+ <div class="cat-circle-badge"><img loading="lazy" width="256" height="239" decoding="async" src="/assets/sk-graphics-logo.png" alt="SK Graphics logo"></div>
  </div>
  <div class="cat-body">
           <h5>Custom T-Shirts</h5>
@@ -1092,7 +1108,7 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
       <div class="cat-card" onclick="openConfiguredProductOptions('Roll-Up Banners')">
         <div class="cat-img">
           <img width="900" height="491" decoding="async" src="/assets/sk-roll-up-banner.webp" alt="Roll-Up Banners" loading="lazy">
- <div class="cat-circle-badge"><img loading="lazy" width="846" height="791" decoding="async" src="/assets/sk-graphics-logo.png" alt="SK Graphics logo"></div>
+ <div class="cat-circle-badge"><img loading="lazy" width="256" height="239" decoding="async" src="/assets/sk-graphics-logo.png" alt="SK Graphics logo"></div>
  </div>
  <div class="cat-body">
           <h5>Roll-Up Banners</h5>
@@ -1105,7 +1121,7 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
       <div class="cat-card" onclick="openConfiguredProductOptions('Diaries & Notebooks')">
         <div class="cat-img">
           <img width="900" height="491" decoding="async" src="/assets/sk-notebooks.webp" alt="Diaries & Notebooks" loading="lazy">
- <div class="cat-circle-badge"><img loading="lazy" width="846" height="791" decoding="async" src="/assets/sk-graphics-logo.png" alt="SK Graphics logo"></div>
+ <div class="cat-circle-badge"><img loading="lazy" width="256" height="239" decoding="async" src="/assets/sk-graphics-logo.png" alt="SK Graphics logo"></div>
  </div>
  <div class="cat-body">
           <h5>Diaries &amp; Notebooks</h5>
@@ -1118,7 +1134,7 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
       <div class="cat-card" onclick="openConfiguredProductOptions('Presentation Folders')">
         <div class="cat-img">
           <img width="900" height="491" decoding="async" src="/assets/sk-presentation-folders.webp" alt="Presentation Folders" loading="lazy">
- <div class="cat-circle-badge"><img loading="lazy" width="846" height="791" decoding="async" src="/assets/sk-graphics-logo.png" alt="SK Graphics logo"></div>
+ <div class="cat-circle-badge"><img loading="lazy" width="256" height="239" decoding="async" src="/assets/sk-graphics-logo.png" alt="SK Graphics logo"></div>
  </div>
  <div class="cat-body">
           <h5>Presentation Folders</h5>
@@ -1131,7 +1147,7 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
       <div class="cat-card" onclick="openConfiguredProductOptions('Canvas Printing')">
         <div class="cat-img">
           <img width="900" height="491" decoding="async" src="/assets/sk-canvas-printing.webp" alt="Canvas Printing" loading="lazy">
- <div class="cat-circle-badge"><img loading="lazy" width="846" height="791" decoding="async" src="/assets/sk-graphics-logo.png" alt="SK Graphics logo"></div>
+ <div class="cat-circle-badge"><img loading="lazy" width="256" height="239" decoding="async" src="/assets/sk-graphics-logo.png" alt="SK Graphics logo"></div>
  </div>
  <div class="cat-body">
           <h5>Canvas Printing</h5>
@@ -1144,7 +1160,7 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
       <div class="cat-card" onclick="openConfiguredProductOptions('Fancy Boxes & Packaging')">
         <div class="cat-img">
           <img width="480" height="411" decoding="async" src="/assets/sk-fancy-boxes.webp" alt="Fancy Boxes & Packaging" loading="lazy">
- <div class="cat-circle-badge"><img loading="lazy" width="846" height="791" decoding="async" src="/assets/sk-graphics-logo.png" alt="SK Graphics logo"></div>
+ <div class="cat-circle-badge"><img loading="lazy" width="256" height="239" decoding="async" src="/assets/sk-graphics-logo.png" alt="SK Graphics logo"></div>
  </div>
  <div class="cat-body">
           <h5>Fancy Boxes &amp; Packaging</h5>
@@ -1153,9 +1169,9 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
         </div>
       </div>
       <!-- Startup packaging products -->
-      <div class="cat-card" onclick="openConfiguredProductOptions('Custom Heat Shrink Sleeve Labels')"><div class="cat-img"><img width="900" height="900" decoding="async" src="/assets/sk-shrink-sleeve.webp" alt="Custom heat shrink sleeve labels" loading="lazy"><div class="cat-circle-badge"><img loading="lazy" width="846" height="791" decoding="async" src="/assets/sk-graphics-logo.png" alt="SK Graphics logo"></div></div><div class="cat-body"><h5>Heat Shrink Sleeve Labels</h5><p>Heat-shrink labels · Bottle ₹9.99 / pc · Jar ₹16.30 / pc.</p><button type="button" class="cat-link"><i class="fas fa-shopping-bag" aria-hidden="true"></i><span> Add to Cart +</span></button></div></div>
-      <div class="cat-card" onclick="openConfiguredProductOptions('Custom Stand-Up Zip Lock Pouches')"><div class="cat-img"><img width="900" height="900" decoding="async" src="/assets/sk-standup-pouches.webp" alt="Custom stand-up zip lock pouches" loading="lazy"><div class="cat-circle-badge"><img loading="lazy" width="846" height="791" decoding="async" src="/assets/sk-graphics-logo.png" alt="SK Graphics logo"></div></div><div class="cat-body"><h5>Stand-Up Zip Lock Pouches</h5><p>Stand-up zip-lock pouches · ₹9.99 / pc.</p><button type="button" class="cat-link"><i class="fas fa-shopping-bag" aria-hidden="true"></i><span> Add to Cart +</span></button></div></div>
-      <div class="cat-card" onclick="openConfiguredProductOptions('Custom Branded Packaging Tape')"><div class="cat-img"><img width="900" height="900" decoding="async" src="/assets/sk-branded-tape.webp" alt="Custom branded packaging tape" loading="lazy"><div class="cat-circle-badge"><img loading="lazy" width="846" height="791" decoding="async" src="/assets/sk-graphics-logo.png" alt="SK Graphics logo"></div></div><div class="cat-body"><h5>Branded Packaging Tape</h5><p>Logo + contact details · 2 in ₹48 / pc · 3 in ₹42 / pc.</p><button type="button" class="cat-link"><i class="fas fa-shopping-bag" aria-hidden="true"></i><span> Add to Cart +</span></button></div></div>
+      <div class="cat-card" onclick="openConfiguredProductOptions('Custom Heat Shrink Sleeve Labels')"><div class="cat-img"><img width="900" height="900" decoding="async" src="/assets/sk-shrink-sleeve.webp" alt="Custom heat shrink sleeve labels" loading="lazy"><div class="cat-circle-badge"><img loading="lazy" width="256" height="239" decoding="async" src="/assets/sk-graphics-logo.png" alt="SK Graphics logo"></div></div><div class="cat-body"><h5>Heat Shrink Sleeve Labels</h5><p>Heat-shrink labels · Bottle ₹9.99 / pc · Jar ₹16.30 / pc.</p><button type="button" class="cat-link"><i class="fas fa-shopping-bag" aria-hidden="true"></i><span> Add to Cart +</span></button></div></div>
+      <div class="cat-card" onclick="openConfiguredProductOptions('Custom Stand-Up Zip Lock Pouches')"><div class="cat-img"><img width="900" height="900" decoding="async" src="/assets/sk-standup-pouches.webp" alt="Custom stand-up zip lock pouches" loading="lazy"><div class="cat-circle-badge"><img loading="lazy" width="256" height="239" decoding="async" src="/assets/sk-graphics-logo.png" alt="SK Graphics logo"></div></div><div class="cat-body"><h5>Stand-Up Zip Lock Pouches</h5><p>Stand-up zip-lock pouches · ₹9.99 / pc.</p><button type="button" class="cat-link"><i class="fas fa-shopping-bag" aria-hidden="true"></i><span> Add to Cart +</span></button></div></div>
+      <div class="cat-card" onclick="openConfiguredProductOptions('Custom Branded Packaging Tape')"><div class="cat-img"><img width="900" height="900" decoding="async" src="/assets/sk-branded-tape.webp" alt="Custom branded packaging tape" loading="lazy"><div class="cat-circle-badge"><img loading="lazy" width="256" height="239" decoding="async" src="/assets/sk-graphics-logo.png" alt="SK Graphics logo"></div></div><div class="cat-body"><h5>Branded Packaging Tape</h5><p>Logo + contact details · 2 in ₹48 / pc · 3 in ₹42 / pc.</p><button type="button" class="cat-link"><i class="fas fa-shopping-bag" aria-hidden="true"></i><span> Add to Cart +</span></button></div></div>
     </div>
 
     <div style="text-align:center;margin-top:36px">
@@ -1286,7 +1302,7 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
       </div>
     </div>
   </div>
-  <div class="payment-strip" aria-label="Accepted payment methods"><img loading="lazy" decoding="async" src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-L0uFxWxpgN0L3kyLrBgHVLgbhlXYjB.png" alt="Accepted cards and payment methods"></div>
+  <div class="payment-strip" aria-label="Accepted payment methods"><img loading="lazy" decoding="async" width="559" height="44" src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-L0uFxWxpgN0L3kyLrBgHVLgbhlXYjB.png" alt="Accepted cards and payment methods" onerror="const s=document.createElement('span');s.className='payment-strip-fallback';s.textContent='UPI · Visa · Mastercard · RuPay · Netbanking · COD';this.replaceWith(s)"></div>
   <div class="container">
     <div class="footer-bot">
       <p>© 2026 SK Graphics. All Rights Reserved.</p>
@@ -1305,7 +1321,7 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
   </div>
 </div>
 
-<div class="options-overlay" id="qrOverlay" onclick="if(event.target===this)closeUPIQR()"><div class="options-modal qr-modal" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle"><div class="om-hdr"><h3 id="qrModalTitle">Scan to pay via UPI</h3><button class="om-close" type="button" aria-label="Close QR payment modal" onclick="closeUPIQR()">×</button></div><div class="qr-content"><img decoding="async" id="upiQrImage" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" width="220" height="220" alt="UPI payment QR code"><strong id="upiQrAmount"></strong><p id="upiQrStatus" class="qr-status" aria-live="polite">Scan with GPay, PhonePe, Paytm, or any UPI app.</p><small id="upiQrExpiry">Secure Razorpay QR · Valid for 15 minutes</small><div class="qr-actions"><button type="button" class="btn btn-primary" id="qrCheckStatusBtn" onclick="checkActiveQrPayment(true)">Check payment status</button><button type="button" class="btn btn-outline" id="qrFallbackCheckoutBtn" onclick="openCheckoutFromQr()">Open Razorpay Checkout</button></div></div></div></div>
+<div class="options-overlay" id="qrOverlay" onclick="if(event.target===this)closeUPIQR()"><div class="options-modal qr-modal" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle"><div class="om-hdr"><h3 id="qrModalTitle">Scan to pay via UPI</h3><button class="om-close" type="button" aria-label="Close QR payment modal" onclick="closeUPIQR()">×</button></div><div class="qr-content"><img decoding="async" id="upiQrImage" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" width="220" height="220" alt="UPI payment QR code"><strong id="upiQrAmount"></strong><p id="upiQrStatus" class="qr-status" aria-live="polite">Scan with GPay, PhonePe, Paytm, or any UPI app.</p><small id="upiQrExpiry">Secure Razorpay QR · Valid for 15 minutes</small><div id="qrManualBlock" class="qr-manual-block" hidden><a id="qrDirectPayLink" class="btn btn-primary" href="https://razorpay.me/@skgraphics4408" target="_blank" rel="noopener noreferrer"><i class="fas fa-external-link-alt"></i> Pay on Razorpay.me</a><input type="text" id="qrManualPaymentId" maxlength="64" placeholder="Enter Razorpay Payment ID / UTR after paying"><button type="button" class="btn btn-wp" id="qrManualConfirmBtn" onclick="confirmManualQrPayment()"><i class="fab fa-whatsapp"></i> I have paid — Send to WhatsApp</button></div><div class="qr-actions" id="qrAutoActions"><button type="button" class="btn btn-primary" id="qrCheckStatusBtn" onclick="checkActiveQrPayment(true)">Check payment status</button><button type="button" class="btn btn-outline" id="qrFallbackCheckoutBtn" onclick="openCheckoutFromQr()">Open Razorpay Checkout</button></div></div></div></div>
 
 <!-- CART PANEL -->
 <div class="cart-overlay" id="cartOverlay" onclick="if(event.target===this)closeCart()">
@@ -1373,7 +1389,8 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
           <label for="custNotes">Special Instructions / Printing Notes</label>
           <textarea id="custNotes" rows="2" placeholder="Quantity details, color specifications, etc."></textarea>
         </div>
-        <div class="policy-consent"><label for="policyConsent"><input type="checkbox" id="policyConsent" name="policyAccepted" required><span>I agree to the <a href="/privacy-policy" target="_blank" rel="noopener noreferrer" class="text-blue-600 underline hover:text-blue-800">Privacy Policy</a> and <a href="/terms-and-conditions" target="_blank" rel="noopener noreferrer" class="text-blue-600 underline hover:text-blue-800">Terms &amp; Conditions</a> (no refund after 24 hours).</span></label></div>
+        <div class="policy-consent"><label for="policyConsent"><input type="checkbox" id="policyConsent" name="policyAccepted" required><span>I agree to the <a href="/privacy-policy" target="_blank" rel="noopener noreferrer">Privacy Policy</a> and <a href="/terms-and-conditions" target="_blank" rel="noopener noreferrer">Terms &amp; Conditions</a> (no refund after 24 hours).</span></label></div>
+        <p id="orderFormStatus" class="order-form-status" role="alert" aria-live="polite"></p>
         <div class="om-footer" style="padding:16px 0 0;border-top:1px solid var(--border)">
           <button type="submit" class="btn btn-wp" id="orderSubmitBtn" disabled><i class="fab fa-whatsapp"></i> Submit Order</button>
         </div>
@@ -1421,8 +1438,8 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
 </section>
 
 <!-- FLOATING BUTTONS -->
-<button type="button" class="wp-float support-chat-toggle" id="supportChatToggle" aria-label="Open SK Graphics support chat" aria-controls="supportChatPanel" aria-expanded="false" title="Open support chat">
-  <img loading="lazy" src="/assets/sk-graphics-logo.png" alt="" width="42" height="42">
+<button type="button" class="wp-float support-chat-toggle" id="supportChatToggle" aria-label="Open SK Graphics support chat" aria-controls="supportChatPanel" aria-expanded="false" title="Open AI support chat">
+  <img loading="eager" src="/assets/sk-graphics-logo.png" alt="" width="42" height="42">
 </button>
   <button type="button" class="btt-btn" aria-label="Back to top" onclick="window.scrollTo({top:0,behavior:'smooth'})">
 
@@ -1660,7 +1677,6 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
     confirmButton.innerHTML = needsQuote ? '<i class="fab fa-whatsapp" aria-hidden="true"></i> Request a finish quote' : missingDimensions ? 'Enter valid dimensions first' : '<i class="fas fa-cart-plus" aria-hidden="true"></i> Confirm &amp; Add to Cart';
   }
   function toggleUploadField(id, visible) { document.getElementById(id).hidden = !visible; }
-async function readCustomizationFileLegacy(inputId, outputId, previewId) { const file = document.getElementById(inputId).files[0]; if (!file) return; const allowed = ['application/pdf','application/postscript','image/png','image/jpeg']; const extension = file.name.toLowerCase().split('.').pop(); if (!allowed.includes(file.type) && !['pdf','ai','psd','png','jpg','jpeg'].includes(extension)) { document.getElementById(inputId).value = ''; return alert('Only PDF, AI, PSD, PNG and JPG artwork files are allowed.'); } if (file.size > 15 * 1024 * 1024) { document.getElementById(inputId).value = ''; return alert('Please choose a file smaller than 15MB.'); } try { const dataUrl = file.type.startsWith('image/') ? await compressImage(file) : await readFileAsDataUrl(file); if (dataUrl.length > 70 * 1024 * 1024) throw new Error('Please choose a smaller file (maximum 50MB).'); const response = await fetch('/api/uploads', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ data:dataUrl, mimeType:file.type }) }); const result = await parseResponse(response); if (!response.ok) throw new Error(result.message || 'Upload failed'); document.getElementById(outputId).value = result.url; const preview = document.getElementById(previewId); preview.innerHTML = `<img loading="lazy" decoding="async" src="${file.type.startsWith('image/') ? dataUrl : 'data:image/svg+xml,%3Csvg xmlns="http://www.w3.org/2000/svg" width="64" height="50"%3E%3Crect width="64" height="50" rx="7" fill="%23edf7fd"/%3E%3Ctext x="32" y="30" text-anchor="middle" font-size="12" fill="%232579a9"%3EPDF%3C/text%3E%3C/svg%3E'}" alt="Uploaded file preview"><span>${escapeHtml(file.name)}</span><button type="button" onclick="clearCustomizationFile('${inputId}','${outputId}','${previewId}')">Remove</button>`; } catch (error) { document.getElementById(inputId).value = ''; alert(error.message || 'Could not upload file'); } }
 async function readCustomizationFile(inputId, outputId, previewId) {
     const input = document.getElementById(inputId);
     const file = input.files && input.files[0];
@@ -1779,7 +1795,10 @@ function clearCustomizationFile(inputId, outputId, previewId) { const preview=do
   let pendingPayment = null;
   let paymentInProgress = false;
   let orderSubmissionInProgress = false;
-  let whatsappDraftWindow = null;
+  function setOrderFormStatus(message) {
+    const el = document.getElementById('orderFormStatus');
+    if (el) el.textContent = message || '';
+  }
   let latestWhatsAppOrderMessage = '';
   function collectOrderArtwork(items) {
     return items.flatMap(item => {
@@ -2094,6 +2113,12 @@ function clearCustomizationFile(inputId, outputId, previewId) { const preview=do
           throw new Error('This cart is already paid. No new payment was started.');
         }
         if (!response.ok || !order.ok || !order.orderRecordId || !order.orderId || !order.keyId) {
+          if (response.status === 503 && order.fallbackAvailable) {
+            resetPaymentState();
+            setPaymentStatus('Opening Razorpay.me QR code for payment…', 'warn');
+            await showUPIQR();
+            return;
+          }
           throw new Error(order.message || `Order preparation failed (${response.status}).`);
         }
       }
@@ -2141,8 +2166,47 @@ function clearCustomizationFile(inputId, outputId, previewId) { const preview=do
 
   function launchUPIPayment() { startRazorpayPayment('upi'); }
 
+  function setQrModalMode(mode) {
+    const manualBlock = document.getElementById('qrManualBlock');
+    const autoActions = document.getElementById('qrAutoActions');
+    const isManual = mode === 'razorpay_me_qr';
+    if (manualBlock) manualBlock.hidden = !isManual;
+    if (autoActions) autoActions.hidden = isManual;
+  }
+
+  function confirmManualQrPayment() {
+    if (!activeQrSession || activeQrSession.mode !== 'razorpay_me_qr') return;
+    const refInput = document.getElementById('qrManualPaymentId');
+    const paymentRef = String(refInput?.value || '').trim();
+    if (!paymentRef) {
+      setQrStatus('Please enter your Razorpay Payment ID or UTR after completing payment.', 'error');
+      refInput?.focus();
+      return;
+    }
+    const breakdown = getCheckoutBreakdown();
+    const paidItems = [...cart];
+    const customer = activeQrSession.customer;
+    const notes = activeQrSession.notes;
+    const total = activeQrSession.amountRupees || activeQrSession.total;
+    const tempOrderRef = `SK-QR-${Date.now().toString(36).slice(-6).toUpperCase()}`;
+    const message = buildWhatsAppOrderMessage(
+      tempOrderRef,
+      customer,
+      paidItems,
+      breakdown,
+      'Razorpay.me QR (Pending manual verification)',
+      'payment submitted — verify receipt',
+      notes,
+      paymentRef
+    );
+    latestWhatsAppOrderMessage = message;
+    window.SKGraphicsWhatsApp.open(message, null);
+    setQrStatus('WhatsApp message prepared with your Payment ID. Our team will verify and confirm your order.', 'ok');
+    setPaymentStatus('Payment ID sent on WhatsApp for manual verification. Your cart is kept safe until confirmed.', 'ok');
+  }
+
   async function checkActiveQrPayment(manual = false) {
-    if (!activeQrSession) return;
+    if (!activeQrSession || activeQrSession.mode === 'razorpay_me_qr') return;
     const session = activeQrSession;
     const btn = document.getElementById('qrCheckStatusBtn');
     if (manual && btn) { btn.disabled = true; btn.textContent = 'Checking…'; }
@@ -2190,7 +2254,7 @@ function clearCustomizationFile(inputId, outputId, previewId) { const preview=do
   function openCheckoutFromQr() {
     const order = activeQrSession;
     closeUPIQR();
-    if (order) startRazorpayPayment('qr', order);
+    if (order && order.orderRecordId && order.orderId && order.keyId) startRazorpayPayment('qr', order);
     else startRazorpayPayment('qr');
   }
 
@@ -2212,7 +2276,36 @@ function clearCustomizationFile(inputId, outputId, previewId) { const preview=do
         showPaymentBanner({ tone: 'ok', title: 'Already paid', text: 'This exact cart was already paid. Open the receipt instead of paying again.', receipt: data.receipt });
         throw new Error('This cart is already paid. No new payment was started.');
       }
-      if (!response.ok || !data.ok || !data.orderRecordId || !data.orderId) {
+      if (!response.ok || !data.ok) {
+        throw new Error(data.message || `QR generation failed (${response.status}).`);
+      }
+
+      // Guaranteed scannable Razorpay.me QR mode (manual verification) when API keys/DB aren't configured yet
+      if (data.mode === 'razorpay_me_qr' && data.qrImageUrl) {
+        stopQrPolling();
+        activeQrSession = { ...data, customer, notes: request.notes, total: data.amountRupees || (Number(data.amount) / 100) };
+        setQrModalMode('razorpay_me_qr');
+        document.getElementById('upiQrImage').src = data.qrImageUrl;
+        const formattedAmt = `₹${Number(data.amountRupees || (Number(data.amount) / 100)).toLocaleString('en-IN')}`;
+        document.getElementById('upiQrAmount').textContent = formattedAmt;
+        const payLink = document.getElementById('qrDirectPayLink');
+        if (payLink && data.paymentUrl) {
+          payLink.href = data.paymentUrl;
+          payLink.innerHTML = `<i class="fas fa-external-link-alt"></i> Pay ${formattedAmt} on Razorpay.me`;
+        }
+        const manualInput = document.getElementById('qrManualPaymentId');
+        if (manualInput) manualInput.value = '';
+        setQrStatus('Scan this QR or tap Pay on Razorpay.me. After paying, paste your Payment ID below and send on WhatsApp.');
+        const expiryEl = document.getElementById('upiQrExpiry');
+        if (expiryEl) expiryEl.textContent = 'Official Razorpay.me payment page · Manual confirmation via Payment ID';
+        document.getElementById('qrOverlay').classList.add('open');
+        syncOverlayScrollLock();
+        setPaymentStatus('Razorpay.me QR code is open. Complete payment and share your Payment ID on WhatsApp.', 'ok');
+        resetPaymentState();
+        return;
+      }
+
+      if (!data.orderRecordId || !data.orderId) {
         throw new Error(data.message || `QR generation failed (${response.status}).`);
       }
       savePaymentSession({ orderRecordId: data.orderRecordId, razorpayOrderId: data.orderId });
@@ -2229,6 +2322,7 @@ function clearCustomizationFile(inputId, outputId, previewId) { const preview=do
         notes: request.notes,
         total: Math.round(data.amount) / 100
       };
+      setQrModalMode('razorpay_qr');
       const qrImg = document.getElementById('upiQrImage');
       qrImg.src = data.qrImageUrl;
       document.getElementById('upiQrAmount').textContent = `₹${(Number(data.amount) / 100).toLocaleString('en-IN')}`;
@@ -2274,8 +2368,9 @@ function clearCustomizationFile(inputId, outputId, previewId) { const preview=do
     const total = getCartTotal();
     const customer = { name, phone, address };
     const artwork = collectOrderArtwork(cart);
-    if (!cart.length || !name || !phone || !address) return alert('Please complete your order details and add a product.');
-    try { validateOrderForWhatsApp(customer, cart, artwork); } catch (error) { return alert(error.message); }
+    setOrderFormStatus('');
+    if (!cart.length || !name || !phone || !address) { setOrderFormStatus('Please complete your order details and add a product.'); return; }
+    try { validateOrderForWhatsApp(customer, cart, artwork); } catch (error) { setOrderFormStatus(error.message); return; }
     if (!requirePolicyConsentUI()) return;
     if (pendingPayment) { document.getElementById('paymentStatus').textContent = 'Payment confirmation is pending. Retry verification; do not pay again.'; return; }
     if (selectedMethod !== 'COD' && !verifiedPayment) { await startRazorpayPayment(selectedMethod === 'Netbanking' ? 'netbanking' : 'upi'); return; }
@@ -2300,10 +2395,9 @@ function clearCustomizationFile(inputId, outputId, previewId) { const preview=do
       const message = buildWhatsAppOrderMessage(result.orderId, customer, cart, breakdown, finalPaymentMethod, finalPaymentStatus, notes, verifiedPayment?.paymentId || '');
       latestWhatsAppOrderMessage = message;
       showSuccessModal(result.orderId, total, finalPaymentMethod, cart, verifiedPayment?.paymentId || '');
-      window.SKGraphicsWhatsApp.open(message, whatsappDraftWindow);
-      whatsappDraftWindow = null;
+      window.SKGraphicsWhatsApp.open(message, null);
       cart = []; couponApplied = null; verifiedPayment = null; pendingPayment = null; orderToken = createOrderToken(); couponReservationToken = orderToken; try { localStorage.setItem('sk_graphics_order_completed', 'true'); } catch (_) {} updateCartUI(); closeOrderModal(); document.getElementById('orderForm').reset(); updatePaymentPanel(); updateFirstOrderBadge();
-    } catch (error) { if (!pendingPayment && whatsappDraftWindow && !whatsappDraftWindow.closed) whatsappDraftWindow.close(); if (!pendingPayment) whatsappDraftWindow = null; alert((error.message || 'Could not save order.') + ' Your cart is safe, nothing was lost. Please try again in a moment; if it keeps happening, message us on WhatsApp.'); }
+    } catch (error) { setOrderFormStatus((error.message || 'Could not save order.') + ' Your cart is safe, nothing was lost. Please try again in a moment; if it keeps happening, message us on WhatsApp.'); }
     finally { orderSubmissionInProgress = false; button.disabled = Boolean(pendingPayment); button.textContent = 'Submit Order'; }
   }
 
@@ -2318,6 +2412,8 @@ function clearCustomizationFile(inputId, outputId, previewId) { const preview=do
       const img = document.createElement('img');
       img.src = media.primary.src;
       img.alt = media.primary.alt || title || 'Product image';
+      if (image.getAttribute('width')) img.width = Number(image.getAttribute('width'));
+      if (image.getAttribute('height')) img.height = Number(image.getAttribute('height'));
       img.loading = 'lazy';
       img.decoding = 'async';
       img.draggable = false;
@@ -2331,6 +2427,18 @@ function clearCustomizationFile(inputId, outputId, previewId) { const preview=do
       image.replaceWith(frame);
     });
   }
+  window.addEventListener('unhandledrejection', (event) => {
+    console.warn('Unhandled async error:', event?.reason?.message || event?.reason);
+    if (paymentInProgress) {
+      setPaymentStatus('Something interrupted checkout. Your cart is safe — please retry.', 'error');
+      resetPaymentState();
+    }
+  });
+  document.addEventListener('error', (event) => {
+    const target = event.target;
+    if (!(target instanceof HTMLImageElement)) return;
+    if (target.closest('.cat-circle-badge')) target.style.visibility = 'hidden';
+  }, true);
   initProductMedia();
   initProductSearch();
   updateFirstOrderBadge();
@@ -2379,7 +2487,7 @@ function clearCustomizationFile(inputId, outputId, previewId) { const preview=do
       toggle.setAttribute('aria-expanded', String(open));
       headerTrigger?.setAttribute('aria-expanded', String(open));
       if (open) closeButton.focus();
-      else activeTrigger.focus();
+      else activeTrigger?.focus?.();
     }
     addSupportMessage('Hello! I can help with order status, printing options, delivery timing, and artwork. Choose an option below to get started.');
     const openedByExplicitSupportLink = (() => {
