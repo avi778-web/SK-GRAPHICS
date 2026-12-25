@@ -154,6 +154,21 @@ test("razorpay config: no mode = not configured; modes need matching key prefixe
     assert.equal(config.getRazorpayCredentials().mode, "test");
     delete process.env.RAZORPAY_KEY_ID; process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID = fakeKey("test");
     assert.equal(config.getRazorpayCredentials().keyId, fakeKey("test"));
+    // Quoted values from .env files are normalized cleanly
+    delete process.env.VERCEL_ENV;
+    process.env.RAZORPAY_MODE = ' "live" ';
+    process.env.RAZORPAY_KEY_ID = `'${fakeKey("live")}'`;
+    process.env.RAZORPAY_KEY_SECRET = '"my_secret_value"';
+    const quoted = config.getRazorpayCredentials();
+    assert.equal(quoted.mode, "live");
+    assert.equal(quoted.keyId, fakeKey("live"));
+    assert.equal(quoted.keySecret, "my_secret_value");
+    assert.deepEqual(config.diagnoseRazorpayConfig(), []);
+    // Diagnostics name missing/mismatched vars without ever echoing secret values
+    delete process.env.RAZORPAY_MODE;
+    const issues = config.diagnoseRazorpayConfig();
+    assert.ok(issues.some(i => i.includes("RAZORPAY_MODE")));
+    assert.ok(!issues.join(" ").includes("my_secret_value"));
   } finally { reset(); Object.assign(process.env, saved); }
 });
 

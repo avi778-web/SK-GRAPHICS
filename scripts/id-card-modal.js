@@ -189,7 +189,12 @@ if (logoZone) {
         currentIDSelection.logoFile = file;
         const reader = new FileReader();
         reader.onload = ev => {
-          logoZone.innerHTML = `<img src="${ev.target.result}" style="max-width:100%;max-height:80px;"/>`;
+          const img = document.createElement("img");
+          img.src = String(ev.target.result || "");
+          img.alt = "Uploaded logo preview";
+          img.style.maxWidth = "100%";
+          img.style.maxHeight = "80px";
+          logoZone.replaceChildren(img);
         };
         reader.readAsDataURL(file);
       }

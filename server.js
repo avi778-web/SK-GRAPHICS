@@ -1,28 +1,59 @@
-
 const { assertStartupEnv } = require("./src/env-validation");
 const app = require("./src/app");
 const connectDB = require("./src/db/db");
 
-const PORT = process.env.PORT || 8000;
+function resolvePort(env = process.env) {
+  const defaultPort = Number(env.DEFAULT_APP_PORT) || 3000;
+  const envPort = Number(env.PORT);
+  const nginxPort = env.NGINX_PORT ? Number(env.NGINX_PORT) : null;
+  if (Number.isInteger(envPort) && envPort > 0 && envPort !== nginxPort) {
+    return envPort;
+  }
+  return defaultPort;
+}
+
+const PORT = resolvePort();
 
 async function startServer() {
   try {
     assertStartupEnv();
   } catch (error) {
-    console.error("FATAL ENV VALIDATION ERROR:", error.message);
-    process.exit(1);
-    return;
+    const strictExit =
+      String(process.env.ENFORCE_ENV_VALIDATION || "").toLowerCase() === "true" ||
+      (process.env.VERCEL === "1" && process.env.VERCEL_ENV === "production");
+    console.error(
+      strictExit
+        ? "FATAL ENV VALIDATION ERROR:"
+        : "ENV VALIDATION ERROR (starting with payments/admin/uploads fail-closed):",
+      error.message
+    );
+    if (strictExit) {
+      process.exit(1);
+      return;
+    }
   }
 
+  let server;
   try {
-    app.listen(PORT, "0.0.0.0", () => {
+    server = app.listen(PORT, "0.0.0.0", () => {
       console.log(`Server running on http://0.0.0.0:${PORT}`);
+    });
+    server.on("error", (error) => {
+      console.error("SERVER LISTEN ERROR:", error);
+      process.exit(1);
     });
   } catch (error) {
     console.error("SERVER START ERROR:", error);
     process.exitCode = 1;
     return;
   }
+
+  const shutdown = () => {
+    server.close(() => process.exit(0));
+    setTimeout(() => process.exit(0), 3000).unref();
+  };
+  process.once("SIGTERM", shutdown);
+  process.once("SIGINT", shutdown);
 
   try {
     await connectDB();

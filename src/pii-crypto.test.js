@@ -36,3 +36,40 @@ test("webhook log keeps the full payment record but no personal data", () => {
   assert.deepEqual(clean.payment, { id: "pay_1", order_id: "order_1", amount: 39900, currency: "INR", status: "captured", method: "upi" });
   assert.doesNotMatch(JSON.stringify(clean), /9876543210|a@b\.co|a@upi|1111|HDFC/);
 });
+
+test("malformed or quoted PII_ENCRYPTION_KEY_ID never breaks order encryption or decryption", () => {
+  const savedKey = process.env.PII_ENCRYPTION_KEY;
+  const savedId = process.env.PII_ENCRYPTION_KEY_ID;
+  try {
+    process.env.PII_ENCRYPTION_KEY = "cd".repeat(32);
+
+    // Wrapped quotes are stripped cleanly
+    process.env.PII_ENCRYPTION_KEY_ID = '"k1"';
+    let pii = fresh();
+    assert.equal(pii.getActiveKeyId(), "k1");
+    const quotedCipher = pii.encryptPII("Priya Verma", "customerName");
+    assert.match(quotedCipher, /^enc:v2:k1:/);
+    assert.equal(pii.decryptPII(quotedCipher, "customerName"), "Priya Verma");
+
+    // Malformed ID (e.g. a 64-char hex key pasted by mistake) still encrypts with AES-256-GCM v1
+    process.env.PII_ENCRYPTION_KEY_ID = "ef".repeat(32);
+    pii = fresh();
+    assert.equal(pii.getActiveKeyId(), null);
+    const fallbackCipher = pii.encryptPII("Amit Kumar", "customerName");
+    assert.match(fallbackCipher, /^enc:v1:/);
+    assert.notEqual(fallbackCipher, "Amit Kumar");
+    assert.equal(pii.decryptPII(fallbackCipher, "customerName"), "Amit Kumar");
+
+    // Still decrypts cleanly after fixing PII_ENCRYPTION_KEY_ID to a valid label
+    process.env.PII_ENCRYPTION_KEY_ID = "k2";
+    pii = fresh();
+    assert.equal(pii.decryptPII(fallbackCipher, "customerName"), "Amit Kumar");
+    assert.equal(pii.decryptPII(quotedCipher, "customerName"), "Priya Verma");
+  } finally {
+    if (savedKey === undefined) delete process.env.PII_ENCRYPTION_KEY;
+    else process.env.PII_ENCRYPTION_KEY = savedKey;
+    if (savedId === undefined) delete process.env.PII_ENCRYPTION_KEY_ID;
+    else process.env.PII_ENCRYPTION_KEY_ID = savedId;
+  }
+});
+

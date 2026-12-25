@@ -1,8 +1,12 @@
 (() => {
   const phone = "918447459316";
 
+  const MAX_MESSAGE_CHARS = 1800;
+
   function getUrl(message) {
-    return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+    const raw = String(message || "");
+    const safe = raw.length > MAX_MESSAGE_CHARS ? `${raw.slice(0, MAX_MESSAGE_CHARS - 48)}\n...(details shortened; check Order ID in admin)` : raw;
+    return `https://wa.me/${phone}?text=${encodeURIComponent(safe)}`;
   }
 
   function openDraftWindow() {

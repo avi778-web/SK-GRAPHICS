@@ -16,6 +16,13 @@ function createWebhookHandler({ ensureDatabase, WebhookEvent = require("../model
         const payment = entityOf(payload, "payment");
         return payment ? service.recordCapturedPayment(payment, { source: "webhook" }) : { outcome: "no_payment_entity", ignored: true };
       }
+      case "qr_code.credited": {
+        const payment = entityOf(payload, "payment");
+        const qr = entityOf(payload, "qr_code");
+        if (!payment) return { outcome: "no_payment_entity", ignored: true };
+        const merged = { ...payment, notes: { ...(qr?.notes || {}), ...(payment.notes || {}) } };
+        return service.recordCapturedPayment(merged, { source: "webhook_qr" });
+      }
       case "payment.authorized": {
         const payment = entityOf(payload, "payment");
         return payment ? service.markAuthorized(payment, { source: "webhook" }) : { outcome: "no_payment_entity", ignored: true };

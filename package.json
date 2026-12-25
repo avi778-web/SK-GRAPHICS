@@ -5,6 +5,8 @@
     "main": "server.js",
     "scripts": {
         "dev": "node server.js",
+        "build": "node --check server.js && node --check src/app.js && node --check src/vercel-blob-mock.js && node --check src/db/db.js",
+        "lint": "node --check server.js && node --check src/app.js && node --check src/vercel-blob-mock.js && node --check src/db/db.js && node --check src/payments/routes.js",
         "build:assets": "esbuild src/blob-client-entry.js --bundle --format=esm --platform=browser --target=es2020 --outfile=assets/blob-client.js --minify",
         "test": "node --check server.js && node --check src/app.js && node --test src/*.test.js src/payments/*.test.js",
         "start": "node server.js"
@@ -20,7 +22,7 @@
         "dotenv": "^18.0.5",
         "ejs": "^7.0.1",
         "express": "^5.2.1",
-        "mongoose": "9.12.1",
+        "mongoose": "^9.13.6",
         "razorpay": "^2.9.8",
         "zod": "^4.6.7"
     },

@@ -530,8 +530,7 @@
           receipt.append(row);
         });
         document.getElementById('successWhatsApp').href = window.SKGraphicsWhatsApp.getUrl(message);
-        document.getElementById('successWhatsApp').onclick = () => { if (whatsappDraftWindow && !whatsappDraftWindow.closed) whatsappDraftWindow = null; };
-        window.SKGraphicsWhatsApp.open(message, whatsappDraftWindow);
+        document.getElementById('successWhatsApp').onclick = null;
         whatsappDraftWindow = null;
         const overlay = document.getElementById('successOverlay');
         overlay.classList.add('open');
@@ -656,7 +655,6 @@
         }
         const quantity = Math.max(minimumQuantity, Math.min(maximumQuantity, Number(quantityInput.value) || minimumQuantity));
         const total = quantity * finishCatalog[selectedFinish].unitPrice;
-        if (!whatsappDraftWindow) whatsappDraftWindow = window.SKGraphicsWhatsApp.openDraftWindow();
         setPaymentState(true);
         payButton.textContent = 'Preparing secure checkout…';
         try {
@@ -700,14 +698,12 @@
               pendingPayment = { payment, orderRecordId: order.orderRecordId, quantity, total, verifying: false };
               await verifyPendingPayment();
             },
-            modal: { ondismiss: () => { formStatus.textContent = 'Checkout closed. If you completed a payment, retry confirmation before paying again.'; setPaymentState(false); if (whatsappDraftWindow && !whatsappDraftWindow.closed) whatsappDraftWindow.close(); whatsappDraftWindow = null; } }
+            modal: { confirm_close: true, ondismiss: () => { formStatus.textContent = 'Checkout closed. If you completed a payment, retry confirmation before paying again.'; setPaymentState(false); } }
           });
-          checkout.on('payment.failed', (failure) => { setBannerState('FAILED'); showPaymentBanner({ tone: 'bad', title: 'Payment failed', text: `${failure?.error?.description || 'The payment was not completed.'} If money was debited, your bank normally reverses it automatically. You can retry safely; your order details are unchanged.`, retry: true }); formStatus.textContent = 'Payment was not completed. Your order can be retried securely.'; setPaymentState(false); if (whatsappDraftWindow && !whatsappDraftWindow.closed) whatsappDraftWindow.close(); whatsappDraftWindow = null; });
+          checkout.on('payment.failed', (failure) => { setBannerState('FAILED'); showPaymentBanner({ tone: 'bad', title: 'Payment failed', text: `${failure?.error?.description || 'The payment was not completed.'} If money was debited, your bank normally reverses it automatically. You can retry safely; your order details are unchanged.`, retry: true }); formStatus.textContent = 'Payment was not completed. Your order can be retried securely.'; setPaymentState(false); });
           checkout.open();
         } catch (error) {
           formStatus.textContent = error.message || 'Secure payment could not start. Please retry.';
-          if (whatsappDraftWindow && !whatsappDraftWindow.closed) whatsappDraftWindow.close();
-          whatsappDraftWindow = null;
           setPaymentState(false);
         }
       });

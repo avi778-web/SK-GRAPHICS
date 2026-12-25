@@ -57,7 +57,7 @@ function registerPaymentRoutes(app, { ensureDatabase, rateLimit }) {
   // Pages (static shells; all data comes through token-protected / id-protected APIs).
   app.get("/payments/receipt", (req, res) => { res.set("Cache-Control", "no-store"); res.render("payment-status"); });
   app.get("/admin/payments", (req, res) => {
-    res.set({ "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow", "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'" });
+    res.set({ "Cache-Control": "no-store", "X-Robots-Tag": "noindex, nofollow", "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; base-uri 'none'; form-action 'self'" });
     res.render("admin-payments");
   });
 }

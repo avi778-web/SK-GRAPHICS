@@ -1,5 +1,8 @@
 const mongoose = require("mongoose");
 
+// Fail fast instead of buffering queries indefinitely when MongoDB is unavailable.
+mongoose.set("bufferCommands", false);
+
 let connectionPromise = null;
 
 async function connectDB() {
@@ -10,7 +13,7 @@ async function connectDB() {
 
   if (!connectionPromise) {
     connectionPromise = mongoose.connect(mongoURI, {
-      serverSelectionTimeoutMS: 8000,
+      serverSelectionTimeoutMS: 5000,
       maxPoolSize: 10,
       minPoolSize: 0
     }).then(() => mongoose.connection).catch((error) => {

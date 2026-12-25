@@ -45,7 +45,14 @@ function validateEnv({ env = process.env, strict } = {}) {
   const adminToken = String(env.ADMIN_API_TOKEN || "").trim();
   const viewerToken = String(env.ADMIN_VIEWER_TOKEN || "").trim();
   const piiKey = String(env.PII_ENCRYPTION_KEY || "").trim();
-  const piiKeyId = String(env.PII_ENCRYPTION_KEY_ID || "").trim();
+  let piiKeyId = String(env.PII_ENCRYPTION_KEY_ID || "").trim();
+  if (
+    piiKeyId.length >= 2 &&
+    ((piiKeyId.startsWith('"') && piiKeyId.endsWith('"')) ||
+      (piiKeyId.startsWith("'") && piiKeyId.endsWith("'")))
+  ) {
+    piiKeyId = piiKeyId.slice(1, -1).trim();
+  }
   const piiPrevious = String(env.PII_ENCRYPTION_KEYS_PREVIOUS || "").trim();
 
   const errors = [];

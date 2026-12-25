@@ -9,10 +9,20 @@ const shortId = (order) => String(order._id).slice(-6).toUpperCase();
  * Order-confirmation hook. Plug email / WhatsApp here. Set ORDER_CONFIRMATION_WEBHOOK_URL to forward a signed JSON
  * payload to Make / Zapier / n8n / your own mailer. Called at most once per order (claimed atomically).
  */
+function isSafeWebhookUrl(rawUrl) {
+  let parsed;
+  try { parsed = new URL(rawUrl); } catch (_) { return false; }
+  if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return false;
+  const host = parsed.hostname.toLowerCase();
+  if (!host || host === "localhost" || host === "metadata.google.internal" || host.endsWith(".local") || host.endsWith(".internal")) return false;
+  if (/^(127\.|10\.|192\.168\.|169\.254\.|0\.)/.test(host) || /^172\.(1[6-9]|2\d|3[01])\./.test(host) || host === "::1" || host === "[::1]") return false;
+  return true;
+}
+
 async function notifyOrderConfirmed(order) {
   console.log(`ORDER CONFIRMED SK-${shortId(order)} total=${order.total}`);
   const url = process.env.ORDER_CONFIRMATION_WEBHOOK_URL;
-  if (!url) return;
+  if (!url || !isSafeWebhookUrl(url)) return;
   const body = JSON.stringify({
     event: "order.confirmed",
     orderId: shortId(order),

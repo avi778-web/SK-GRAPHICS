@@ -79,6 +79,7 @@
     }
 
     if (!config.localFallback) throw new Error("Artwork storage is not configured. Please contact SK Graphics.");
+    if (file.size > 15 * 1024 * 1024) throw new Error("Direct large-file upload is not active yet. Upload a file 15 MB or smaller, or contact SK Graphics.");
     onProgress?.({ percentage: 0 });
     const dataUrl = await new Promise((resolve, reject) => {
       const reader = new FileReader();

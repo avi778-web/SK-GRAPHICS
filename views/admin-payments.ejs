@@ -31,7 +31,7 @@
   <div class="bar"><h1>Payments <span id="mode" class="pill info">…</span></h1><div class="row"><span id="who" class="muted"></span><button id="logout" type="button" hidden>Sign out</button></div></div>
 
   <section id="login" class="card">
-    <p class="muted" style="margin-top:0">Enter your admin or viewer access token. It is kept only in this browser tab's session storage and cleared when you sign out.</p>
+    <p class="muted" style="margin-top:0">Enter your admin or viewer access token. It is kept only in memory for this page view and cleared when you reload or sign out.</p>
     <div class="row"><input id="token" class="grow" type="password" autocomplete="off" placeholder="Access token" aria-label="Access token"><button id="signin" class="primary" type="button">Sign in</button></div>
     <p id="loginMsg" class="muted"></p>
   </section>
@@ -66,7 +66,7 @@
 <script>
 (function () {
   var $ = function (id) { return document.getElementById(id); };
-  var token = sessionStorage.getItem('sk_admin_token') || '';
+  var token = '';
   var role = '', stateFilter = '', current = null, idemKey = '';
   var STATES = ['', 'CREATED', 'PENDING', 'VERIFICATION_PENDING', 'PAID', 'FAILED', 'DUPLICATE_PAYMENT_REVIEW', 'PAYMENT_REVIEW', 'PARTIALLY_REFUNDED', 'REFUNDED'];
   var TONE = { PAID: 'ok', FAILED: 'bad', DUPLICATE_PAYMENT_REVIEW: 'warn', PAYMENT_REVIEW: 'warn', REFUNDED: 'info', PARTIALLY_REFUNDED: 'info', PENDING: 'info', VERIFICATION_PENDING: 'warn', CREATED: 'info' };
@@ -80,7 +80,7 @@
     return fetch(path, opts).then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { j._status = r.status; return j; }); });
   }
   function signedIn(on) { $('login').hidden = on; $('app').hidden = !on; $('logout').hidden = !on; $('who').textContent = on ? 'Signed in as ' + role : ''; }
-  function sessionFail(msg) { token = ''; sessionStorage.removeItem('sk_admin_token'); signedIn(false); $('loginMsg').textContent = msg || 'Sign-in failed.'; }
+  function sessionFail(msg) { token = ''; signedIn(false); $('loginMsg').textContent = msg || 'Sign-in failed.'; }
 
   function load() {
     $('msg').textContent = 'Loading…';
@@ -111,7 +111,7 @@
 
   function inspect(id) {
     api('/api/admin/payments/' + id).then(function (d) {
-      if (!d.ok) { alert(d.message || 'Could not load order.'); return; }
+      if (!d.ok) { $('msg').textContent = d.message || 'Could not load order.'; return; }
       $('inspectTitle').textContent = 'Order …' + String(id).slice(-6).toUpperCase();
       var b = $('inspectBody'); b.replaceChildren();
       var sec = function (title, obj) { b.appendChild(el('h3', '', title)).style.cssText = 'font-size:.95rem;margin:14px 0 6px'; b.appendChild(el('pre', '', JSON.stringify(obj, null, 2))); };
@@ -122,7 +122,7 @@
 
   function openRefund(id) {
     api('/api/admin/payments/' + id).then(function (d) {
-      if (!d.ok) { alert(d.message || 'Could not load order.'); return; }
+      if (!d.ok) { $('msg').textContent = d.message || 'Could not load order.'; return; }
       current = d; idemKey = 'rf_' + uuid().slice(0, 32);
       $('refundFor').textContent = 'Order …' + String(id).slice(-6).toUpperCase() + ' · ' + pill(d.order.paymentState).textContent;
       var sel = $('rPayment'); sel.replaceChildren();
@@ -157,11 +157,9 @@
     token = $('token').value.trim(); if (token.length < 32) { $('loginMsg').textContent = 'Token must be at least 32 characters.'; return; }
     api('/api/admin/payments?limit=1').then(function (d) {
       if (!d.ok) return sessionFail(d._status === 401 ? 'Invalid token.' : (d.message || 'Sign-in failed.'));
-      sessionStorage.setItem('sk_admin_token', token); $('token').value = '';
       api('/api/admin/me').then(function (m) { role = m.role || 'viewer'; signedIn(true); load(); });
     });
   };
-  if (token) { $('token').value = ''; api('/api/admin/me').then(function (m) { if (!m.ok) return sessionFail(); role = m.role; signedIn(true); load(); }); }
 })();
 </script>
 </body>

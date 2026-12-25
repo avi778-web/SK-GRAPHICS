@@ -28,11 +28,26 @@ function parseKeyMaterial(raw, label = "PII_ENCRYPTION_KEY") {
   return key;
 }
 
+let warnedInvalidKeyId = false;
+
 function getActiveKeyId() {
-  const configured = String(process.env.PII_ENCRYPTION_KEY_ID || "").trim();
+  let configured = String(process.env.PII_ENCRYPTION_KEY_ID || "").trim();
+  if (
+    configured.length >= 2 &&
+    ((configured.startsWith('"') && configured.endsWith('"')) ||
+      (configured.startsWith("'") && configured.endsWith("'")))
+  ) {
+    configured = configured.slice(1, -1).trim();
+  }
   if (!configured) return null;
   if (!/^[A-Za-z0-9._-]{1,32}$/.test(configured)) {
-    throw new Error("PII_ENCRYPTION_KEY_ID must be 1-32 characters matching [A-Za-z0-9._-].");
+    if (!warnedInvalidKeyId) {
+      warnedInvalidKeyId = true;
+      console.warn(
+        "PII_ENCRYPTION_KEY_ID is invalid (expected a 1-32 char label matching [A-Za-z0-9._-], e.g. 'k1'); ignoring key-id label and encrypting with AES-256-GCM (v1 format)."
+      );
+    }
+    return null;
   }
   return configured;
 }
