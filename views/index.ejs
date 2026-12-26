@@ -555,7 +555,41 @@
     .upi-panel .payment-status[data-tone="ok"] { color:#065f46; background:#ecfdf5; border:1px solid #a7f3d0; border-radius:8px; padding:8px 10px; font-weight:600; }
     .upi-panel .btn { margin-right:6px; margin-bottom:6px; padding:8px 10px; font-size:12px; }
     .upi-panel small { display:block; color:var(--text-muted); font-size:11px; margin-top:4px; }
-    @media (max-width: 520px) { .order-modal, .options-modal { width: calc(100% - 24px); } .om-body, .options-body { padding: 16px; } }
+    #paymentCheckoutOverlay { z-index: 70; }
+    .pay-modal { background:#fff; border-radius:18px; width:min(480px,calc(100vw - 24px)); max-height:calc(100dvh - 28px); display:flex; flex-direction:column; overflow:hidden; box-shadow:0 24px 64px rgba(15,23,42,.28); }
+    .pay-modal-hdr { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:16px 20px; border-bottom:1px solid var(--border); background:#f8fafc; }
+    .pay-modal-title { margin:0; font-size:17px; font-weight:800; color:#0f172a; }
+    .pay-modal-sub { margin:2px 0 0; font-size:12px; color:#64748b; }
+    .pay-modal-amt { font-size:20px; font-weight:800; color:var(--primary); white-space:nowrap; }
+    .pay-modal-body { padding:18px 20px; overflow-y:auto; display:grid; gap:14px; }
+    .pay-tabs { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; }
+    .pay-tab { min-height:44px; border:1.5px solid #dbe3eb; border-radius:10px; background:#fff; color:#334155; font:inherit; font-size:13px; font-weight:700; cursor:pointer; display:inline-flex; align-items:center; justify-content:center; gap:6px; transition:border-color .15s,background .15s,color .15s; }
+    .pay-tab.is-active { border-color:var(--primary); background:#eff6ff; color:var(--primary-dark); }
+    .pay-pane { display:grid; gap:10px; }
+    .pay-pane[hidden] { display:none; }
+    .pay-field label { display:block; font-size:12px; font-weight:700; color:#334155; margin-bottom:5px; }
+    .pay-field input, .pay-field select { width:100%; min-height:44px; padding:10px 12px; border:1.5px solid #cbd5e1; border-radius:10px; font:inherit; font-size:14px; background:#fff; color:#0f172a; box-sizing:border-box; }
+    .pay-field input:focus, .pay-field select:focus { border-color:var(--primary); outline:none; }
+    .pay-row-2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .pay-mode-note { margin:0; font-size:12px; color:#64748b; line-height:1.45; }
+    .pay-state { border-radius:12px; padding:14px; text-align:center; display:grid; gap:8px; justify-items:center; }
+    .pay-state[hidden] { display:none; }
+    .pay-state.is-loading { background:#f1f5f9; color:#334155; }
+    .pay-state.is-error { background:#fef2f2; border:1px solid #fecaca; color:#991b1b; }
+    .pay-state.is-success { background:#ecfdf5; border:1px solid #a7f3d0; color:#065f46; }
+    .pay-state p { margin:0; font-size:13px; line-height:1.45; overflow-wrap:anywhere; }
+    .pay-spinner { width:28px; height:28px; border:3px solid #cbd5e1; border-top-color:var(--primary); border-radius:50%; animation:paySpin .75s linear infinite; }
+    @keyframes paySpin { to { transform:rotate(360deg); } }
+    .pay-modal-ftr { display:flex; flex-wrap:wrap; gap:10px; padding:14px 20px calc(14px + env(safe-area-inset-bottom)); border-top:1px solid var(--border); background:#f8fafc; }
+    .pay-modal-ftr .btn { flex:1 1 130px; min-height:46px; justify-content:center; font-size:14px; }
+    @media (max-width:520px) {
+      #paymentCheckoutOverlay { align-items:flex-end; }
+      .pay-modal { width:100%; max-height:92dvh; border-radius:18px 18px 0 0; }
+      .pay-modal-hdr, .pay-modal-body { padding-left:16px; padding-right:16px; }
+      .pay-modal-ftr { padding-left:16px; padding-right:16px; }
+      .pay-field input, .pay-field select { font-size:16px; }
+      .order-modal, .options-modal { width: calc(100% - 24px); } .om-body, .options-body { padding: 16px; }
+    }
     .om-footer { padding: 16px 24px 20px; border-top: 1px solid var(--border); }
     .om-footer .btn { width: 100%; justify-content: center; font-size: 15px; padding: 12px; }
 
@@ -638,7 +672,7 @@
       .cat-title { font-size: 18px; }
       .cat-circle-badge { width: 34px; height: 34px; right: 8px; bottom: 8px; }
       .whatsapp-btn { right: 14px; bottom: 76px; width: 52px; height: 52px; }
-      .btt-btn { right: 20px; bottom: calc(78px + env(safe-area-inset-bottom)); }
+      .btt-btn { right: 20px; bottom: calc(16px + env(safe-area-inset-bottom)); }
       .payment-strip { padding: 10px 12px; }
       .options-overlay { align-items:flex-end; }
       .options-modal { width:100%; max-height:calc(100vh - 10px); border-radius:18px 18px 0 0; }
@@ -674,7 +708,7 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
     .support-chat-toggle.wp-float { width:56px; height:56px; padding:7px; background:#fff; border:2px solid var(--primary); box-shadow:0 6px 20px rgba(34,113,177,.28); cursor:pointer; }
     .support-chat-toggle.wp-float:hover { background:#f1f8fd; }
     .support-chat-toggle img { width:100%; height:100%; border-radius:50%; object-fit:contain; }
-    @media(max-width:480px) { .support-chat-toggle.wp-float { display:flex; width:52px; height:52px; right:16px; bottom:calc(16px + env(safe-area-inset-bottom)); } }
+    @media(max-width:480px) { .support-chat-toggle.wp-float { display:flex; width:52px; height:52px; right:16px; bottom:calc(72px + env(safe-area-inset-bottom)); } }
     .support-chat-panel { position:fixed; z-index:1300; right:24px; bottom:144px; width:min(390px,calc(100vw - 32px)); height:min(620px,calc(100dvh - 180px - env(safe-area-inset-top))); min-height:0; display:flex; flex-direction:column; overflow:hidden; border:1px solid #dbe3eb; border-radius:18px; background:#fff; box-shadow:0 24px 70px rgba(15,23,42,.24); font-family:'Open Sans',sans-serif; }
     .support-chat-panel[hidden] { display:none; }
     .support-chat-header { flex:none; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:14px 16px; color:#fff; background:#17324d; }
@@ -701,8 +735,11 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
     .support-chat-contact { flex:none; padding:0 14px 12px; color:#64748b; background:#fff; font-size:11px; text-align:center; }
     .support-chat-contact a { color:var(--primary-dark); font-weight:700; text-decoration:underline; }
     @media(max-width:700px) {
-      .support-chat-panel { left:12px; right:12px; width:auto; bottom:calc(78px + env(safe-area-inset-bottom)); height:min(560px,calc(100dvh - 96px - env(safe-area-inset-top) - env(safe-area-inset-bottom))); border-radius:16px; }
+      .support-chat-panel { left:12px; right:12px; width:auto; bottom:calc(144px + env(safe-area-inset-bottom)); height:min(560px,calc(100dvh - 160px - env(safe-area-inset-top) - env(safe-area-inset-bottom))); border-radius:16px; }
       .support-chat-input-row input, .support-chat-order-form > input { font-size:16px; }
+    }
+    @media(max-width:480px) {
+      .support-chat-panel { bottom:calc(134px + env(safe-area-inset-bottom)); height:min(560px,calc(100dvh - 150px - env(safe-area-inset-top) - env(safe-area-inset-bottom))); }
     }
     @media(max-height:520px) { .support-chat-panel { top:12px; bottom:12px; height:auto; max-height:none; } }
     @media(prefers-reduced-motion:reduce) { .support-chat-panel *, .support-chat-toggle { scroll-behavior:auto; transition:none!important; } }
@@ -1321,7 +1358,7 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
   </div>
 </div>
 
-<div class="options-overlay" id="qrOverlay" onclick="if(event.target===this)closeUPIQR()"><div class="options-modal qr-modal" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle"><div class="om-hdr"><h3 id="qrModalTitle">Scan to pay via UPI</h3><button class="om-close" type="button" aria-label="Close QR payment modal" onclick="closeUPIQR()">×</button></div><div class="qr-content"><img decoding="async" id="upiQrImage" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" width="220" height="220" alt="UPI payment QR code"><strong id="upiQrAmount"></strong><p id="upiQrStatus" class="qr-status" aria-live="polite">Scan with GPay, PhonePe, Paytm, or any UPI app.</p><small id="upiQrExpiry">Secure Razorpay QR · Valid for 15 minutes</small><div id="qrManualBlock" class="qr-manual-block" hidden><a id="qrDirectPayLink" class="btn btn-primary" href="https://razorpay.me/@skgraphics4408" target="_blank" rel="noopener noreferrer"><i class="fas fa-external-link-alt"></i> Pay on Razorpay.me</a><input type="text" id="qrManualPaymentId" maxlength="64" placeholder="Enter Razorpay Payment ID / UTR after paying"><button type="button" class="btn btn-wp" id="qrManualConfirmBtn" onclick="confirmManualQrPayment()"><i class="fab fa-whatsapp"></i> I have paid — Send to WhatsApp</button></div><div class="qr-actions" id="qrAutoActions"><button type="button" class="btn btn-primary" id="qrCheckStatusBtn" onclick="checkActiveQrPayment(true)">Check payment status</button><button type="button" class="btn btn-outline" id="qrFallbackCheckoutBtn" onclick="openCheckoutFromQr()">Open Razorpay Checkout</button></div></div></div></div>
+<div class="options-overlay" id="qrOverlay"><div class="options-modal qr-modal" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle"><div class="om-hdr"><h3 id="qrModalTitle">Scan to pay via UPI</h3><button class="om-close" type="button" aria-label="Cancel QR payment" onclick="closeUPIQR()">×</button></div><div class="qr-content"><img decoding="async" id="upiQrImage" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" width="220" height="220" alt="UPI payment QR code"><strong id="upiQrAmount"></strong><p id="upiQrStatus" class="qr-status" aria-live="polite">Scan with GPay, PhonePe, Paytm, or any UPI app.</p><small id="upiQrExpiry">Secure Razorpay QR · Valid for 15 minutes</small><div id="qrManualBlock" class="qr-manual-block" hidden><a id="qrDirectPayLink" class="btn btn-primary" href="https://razorpay.me/@skgraphics4408" target="_blank" rel="noopener noreferrer"><i class="fas fa-external-link-alt"></i> Pay on Razorpay.me</a><input type="text" id="qrManualPaymentId" maxlength="64" placeholder="Enter Razorpay Payment ID / UTR after paying"><button type="button" class="btn btn-wp" id="qrManualConfirmBtn" onclick="confirmManualQrPayment()"><i class="fab fa-whatsapp"></i> I have paid — Send to WhatsApp</button></div><div class="qr-actions" id="qrAutoActions"><button type="button" class="btn btn-primary" id="qrCheckStatusBtn" onclick="checkActiveQrPayment(true)">Check payment status</button><button type="button" class="btn btn-outline" id="qrFallbackCheckoutBtn" onclick="openCheckoutFromQr()">Open Razorpay Checkout</button></div><button type="button" class="btn btn-outline" style="width:100%;justify-content:center;min-height:44px" onclick="closeUPIQR()">Cancel</button></div></div></div>
 
 <!-- CART PANEL -->
 <div class="cart-overlay" id="cartOverlay" onclick="if(event.target===this)closeCart()">
@@ -1345,11 +1382,11 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
 </div>
 
 <!-- ORDER MODAL -->
-<div class="order-overlay" id="orderOverlay" onclick="if(event.target===this)closeOrderModal()">
-  <div class="order-modal">
+<div class="order-overlay" id="orderOverlay">
+  <div class="order-modal" role="dialog" aria-modal="true" aria-labelledby="orderModalTitle">
     <div class="om-hdr">
-      <h3><i class="fas fa-credit-card" style="color:var(--primary)"></i> Checkout</h3>
-      <button class="om-close" onclick="closeOrderModal()">×</button>
+      <h3 id="orderModalTitle"><i class="fas fa-credit-card" style="color:var(--primary)"></i> Checkout</h3>
+      <button class="om-close" type="button" aria-label="Cancel checkout" onclick="closeOrderModal()">×</button>
     </div>
     <div class="om-body">
       <form id="orderForm" onsubmit="submitOrder(event)">
@@ -1381,9 +1418,9 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
         </section>
         <div class="form-group">
           <label for="paymentMethod">Payment Method *</label>
-          <select id="paymentMethod" required onchange="updatePaymentPanel()"><option value="COD">Cash on Delivery (COD)</option><option value="UPI">UPI Payment</option><option value="Netbanking">Netbanking / Cards</option></select>
+          <select id="paymentMethod" required onchange="updatePaymentPanel()"><option value="COD">Cash on Delivery (COD)</option><option value="UPI">UPI Payment</option><option value="Card">Card (Debit / Credit)</option><option value="Netbanking">NetBanking</option></select>
           <div id="paymentRetryBanner" role="alert" aria-live="polite" hidden style="margin:10px 0;padding:12px 14px;border-radius:10px;border:1px solid currentColor;font-size:.92rem;line-height:1.45"><strong id="paymentBannerTitle" style="display:block"></strong><span id="paymentBannerText"></span><div style="margin-top:8px;display:flex;flex-wrap:wrap;gap:8px"><a id="paymentBannerReceipt" class="btn btn-outline" href="#" target="_blank" rel="noopener" hidden>View receipt</a><button type="button" class="btn btn-primary" id="paymentBannerRetry" hidden>Retry payment</button><button type="button" class="btn btn-outline" id="paymentBannerDismiss">Dismiss</button></div></div>
-          <div id="upiPaymentPanel" class="upi-panel" hidden><p>Pay securely with UPI apps, cards, or Netbanking via Razorpay Checkout.</p><button type="button" class="btn btn-primary" onclick="launchUPIPayment()"><i class="fas fa-mobile-alt"></i> Pay via UPI App</button><button type="button" class="btn btn-outline" onclick="showUPIQR()"><i class="fas fa-qrcode"></i> Show QR Code</button><button type="button" class="btn btn-outline" onclick="startRazorpayPayment()"><i class="fas fa-lock"></i> Pay with Razorpay</button><p id="paymentStatus" class="payment-status" aria-live="polite"></p><button type="button" class="btn btn-outline" id="retryPaymentVerification" hidden>Retry payment confirmation</button></div>
+          <div id="upiPaymentPanel" class="upi-panel" hidden><p>Pay with UPI, Card, or NetBanking via SK Graphics Checkout.</p><button type="button" class="btn btn-primary" onclick="openPaymentCheckoutModal()"><i class="fas fa-lock"></i> Open Payment Checkout</button><button type="button" class="btn btn-outline" onclick="showUPIQR()"><i class="fas fa-qrcode"></i> Show QR Code</button><p id="paymentStatus" class="payment-status" aria-live="polite"></p><button type="button" class="btn btn-outline" id="retryPaymentVerification" hidden>Retry payment confirmation</button></div>
         </div>
         <div class="form-group">
           <label for="custNotes">Special Instructions / Printing Notes</label>
@@ -1395,6 +1432,93 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
           <button type="submit" class="btn btn-wp" id="orderSubmitBtn" disabled><i class="fab fa-whatsapp"></i> Submit Order</button>
         </div>
       </form>
+    </div>
+  </div>
+</div>
+
+<div class="order-overlay" id="paymentCheckoutOverlay" aria-hidden="true">
+  <div class="pay-modal" role="dialog" aria-modal="true" aria-labelledby="payModalTitle">
+    <div class="pay-modal-hdr">
+      <div>
+        <h3 class="pay-modal-title" id="payModalTitle">SK Graphics Payment</h3>
+        <p class="pay-modal-sub" id="payModalSub">Select a payment method to continue</p>
+      </div>
+      <div class="pay-modal-amt" id="payModalAmount">₹0</div>
+    </div>
+    <div class="pay-modal-body">
+      <div class="pay-tabs" role="tablist" aria-label="Payment methods">
+        <button type="button" class="pay-tab is-active" role="tab" aria-selected="true" data-pay-tab="upi" onclick="selectPayTab('upi')"><i class="fas fa-mobile-alt" aria-hidden="true"></i> UPI</button>
+        <button type="button" class="pay-tab" role="tab" aria-selected="false" data-pay-tab="card" onclick="selectPayTab('card')"><i class="fas fa-credit-card" aria-hidden="true"></i> Card</button>
+        <button type="button" class="pay-tab" role="tab" aria-selected="false" data-pay-tab="netbanking" onclick="selectPayTab('netbanking')"><i class="fas fa-university" aria-hidden="true"></i> NetBanking</button>
+      </div>
+
+      <div id="payFormArea">
+        <div class="pay-pane" id="payPaneUpi" data-pay-pane="upi" role="tabpanel">
+          <div class="pay-field">
+            <label for="payUpiId">UPI ID (Test placeholder)</label>
+            <input type="text" id="payUpiId" autocomplete="off" placeholder="success@razorpay or name@upi">
+          </div>
+          <p class="pay-mode-note">Final UPI authorization completes inside Razorpay Checkout or via UPI QR.</p>
+        </div>
+
+        <div class="pay-pane" id="payPaneCard" data-pay-pane="card" role="tabpanel" hidden>
+          <div class="pay-field">
+            <label for="payCardName">Cardholder Name (Test placeholder)</label>
+            <input type="text" id="payCardName" autocomplete="off" placeholder="RAHUL SHARMA">
+          </div>
+          <div class="pay-field">
+            <label for="payCardNumber">Card Number (Test placeholder)</label>
+            <input type="text" id="payCardNumber" inputmode="numeric" maxlength="19" autocomplete="off" placeholder="4111 1111 1111 1111">
+          </div>
+          <div class="pay-row-2">
+            <div class="pay-field">
+              <label for="payCardExpiry">Expiry</label>
+              <input type="text" id="payCardExpiry" inputmode="numeric" maxlength="5" autocomplete="off" placeholder="12/28">
+            </div>
+            <div class="pay-field">
+              <label for="payCardCvv">CVV</label>
+              <input type="password" id="payCardCvv" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="123">
+            </div>
+          </div>
+          <p class="pay-mode-note">These placeholder fields stay in your browser only. Real card details are entered on Razorpay Checkout.</p>
+        </div>
+
+        <div class="pay-pane" id="payPaneNetbanking" data-pay-pane="netbanking" role="tabpanel" hidden>
+          <div class="pay-field">
+            <label for="payBankSelect">Select Bank (Test placeholder)</label>
+            <select id="payBankSelect">
+              <option value="SBIN">State Bank of India</option>
+              <option value="HDFC">HDFC Bank</option>
+              <option value="ICIC">ICICI Bank</option>
+              <option value="UTIB">Axis Bank</option>
+              <option value="KKBK">Kotak Mahindra Bank</option>
+              <option value="PUNB">Punjab National Bank</option>
+            </select>
+          </div>
+          <p class="pay-mode-note">You will be redirected to your bank inside Razorpay Checkout.</p>
+        </div>
+      </div>
+
+      <div class="pay-state is-loading" id="payStateLoading" hidden aria-live="polite">
+        <div class="pay-spinner" aria-hidden="true"></div>
+        <p id="payLoadingText">Processing request…</p>
+      </div>
+
+      <div class="pay-state is-error" id="payStateError" hidden role="alert" aria-live="polite">
+        <p id="payErrorText"></p>
+      </div>
+
+      <div class="pay-state is-success" id="payStateSuccess" hidden aria-live="polite">
+        <i class="fas fa-check-circle" style="font-size:28px" aria-hidden="true"></i>
+        <p id="paySuccessText"></p>
+      </div>
+    </div>
+    <div class="pay-modal-ftr">
+      <button type="button" class="btn btn-outline" id="payCancelBtn" onclick="closePaymentCheckoutModal()">Cancel</button>
+      <button type="button" class="btn btn-outline" id="payQrBtn" onclick="generateQrFromCheckoutModal()"><i class="fas fa-qrcode" aria-hidden="true"></i> Show QR</button>
+      <button type="button" class="btn btn-outline" id="payRetryBtn" hidden onclick="submitPaymentCheckoutModal()">Retry</button>
+      <button type="button" class="btn btn-primary" id="payProceedBtn" onclick="submitPaymentCheckoutModal()">Proceed to Pay</button>
+      <button type="button" class="btn btn-primary" id="payDoneBtn" hidden onclick="finishPaymentCheckoutModal()">Done</button>
     </div>
   </div>
 </div>
@@ -2164,7 +2288,150 @@ function clearCustomizationFile(inputId, outputId, previewId) { const preview=do
     }
   }
 
-  function launchUPIPayment() { startRazorpayPayment('upi'); }
+  let activePayTab = 'upi';
+  let payModalState = 'idle';
+  function setPayModalState(state, message = '') {
+    payModalState = state;
+    const formArea = document.getElementById('payFormArea');
+    const loadingEl = document.getElementById('payStateLoading');
+    const errorEl = document.getElementById('payStateError');
+    const successEl = document.getElementById('payStateSuccess');
+    const proceedBtn = document.getElementById('payProceedBtn');
+    const retryBtn = document.getElementById('payRetryBtn');
+    const doneBtn = document.getElementById('payDoneBtn');
+    const qrBtn = document.getElementById('payQrBtn');
+    const cancelBtn = document.getElementById('payCancelBtn');
+    if (formArea) formArea.hidden = state === 'success';
+    if (loadingEl) loadingEl.hidden = state !== 'loading';
+    if (errorEl) errorEl.hidden = state !== 'error';
+    if (successEl) successEl.hidden = state !== 'success';
+    if (state === 'loading' && message) document.getElementById('payLoadingText').textContent = message;
+    if (state === 'error') document.getElementById('payErrorText').textContent = message;
+    if (state === 'success') document.getElementById('paySuccessText').textContent = message;
+    if (proceedBtn) { proceedBtn.hidden = state === 'error' || state === 'success'; proceedBtn.disabled = state === 'loading'; }
+    if (retryBtn) { retryBtn.hidden = state !== 'error'; retryBtn.disabled = false; }
+    if (qrBtn) { qrBtn.hidden = state === 'success' || activePayTab !== 'upi'; qrBtn.disabled = state === 'loading'; }
+    if (doneBtn) doneBtn.hidden = state !== 'success';
+    if (cancelBtn) { cancelBtn.hidden = state === 'success'; cancelBtn.disabled = state === 'loading'; }
+  }
+  function selectPayTab(tab) {
+    activePayTab = ['upi', 'card', 'netbanking'].includes(tab) ? tab : 'upi';
+    document.querySelectorAll('[data-pay-tab]').forEach(btn => {
+      const active = btn.dataset.payTab === activePayTab;
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-selected', String(active));
+    });
+    document.querySelectorAll('[data-pay-pane]').forEach(pane => {
+      pane.hidden = pane.dataset.payPane !== activePayTab;
+    });
+    const qrBtn = document.getElementById('payQrBtn');
+    if (qrBtn) qrBtn.hidden = payModalState === 'success' || activePayTab !== 'upi';
+    if (payModalState === 'error') setPayModalState('idle');
+  }
+  function openPaymentCheckoutModal(preferredTab) {
+    const ctx = getCheckoutCustomerAndRequest();
+    if (!ctx) return;
+    const selected = preferredTab || (document.getElementById('paymentMethod')?.value || 'upi').toLowerCase();
+    const tab = selected.includes('card') ? 'card' : selected.includes('net') ? 'netbanking' : 'upi';
+    document.getElementById('payModalAmount').textContent = `₹${Number(getCartTotal() || 0).toLocaleString('en-IN')}`;
+    document.getElementById('payModalSub').textContent = 'Select a payment method to continue';
+    setPayModalState('idle');
+    selectPayTab(tab);
+    const overlay = document.getElementById('paymentCheckoutOverlay');
+    overlay.classList.add('open');
+    overlay.setAttribute('aria-hidden', 'false');
+    syncOverlayScrollLock();
+  }
+  function closePaymentCheckoutModal() {
+    if (payModalState === 'loading') return;
+    const overlay = document.getElementById('paymentCheckoutOverlay');
+    overlay.classList.remove('open');
+    overlay.setAttribute('aria-hidden', 'true');
+    setPayModalState('idle');
+    syncOverlayScrollLock();
+  }
+  function finishPaymentCheckoutModal() {
+    closePaymentCheckoutModal();
+    closeOrderModal();
+  }
+  async function generateQrFromCheckoutModal() {
+    const ctx = getCheckoutCustomerAndRequest();
+    if (!ctx) return;
+    setPayModalState('loading', 'Generating UPI QR code…');
+    try {
+      const response = await fetch('/api/payments/qr', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(ctx.request) });
+      const data = await parseResponse(response);
+      if (!response.ok || !data.ok) {
+        setPayModalState('error', data.message || data.error || `Request failed (${response.status})`);
+        return;
+      }
+      setPayModalState('idle');
+      closePaymentCheckoutModal();
+      await showUPIQR(data);
+    } catch (error) {
+      setPayModalState('error', error.message || 'Network error while generating QR.');
+    }
+  }
+  async function submitPaymentCheckoutModal() {
+    const ctx = getCheckoutCustomerAndRequest();
+    if (!ctx) return;
+    const method = activePayTab === 'card' ? 'card' : activePayTab === 'netbanking' ? 'netbanking' : 'upi';
+    setPayModalState('loading', 'Creating payment order…');
+    try {
+      const response = await fetch('/api/create-order', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(ctx.request) });
+      const order = await parseResponse(response);
+      if (!response.ok || !order.ok || !order.orderRecordId || !order.orderId || !order.keyId) {
+        setPayModalState('error', order.message || order.error || `Request failed (${response.status})`);
+        return;
+      }
+      savePaymentSession({ orderRecordId: order.orderRecordId, razorpayOrderId: order.orderId });
+      const Razorpay = await loadRazorpay();
+      const checkout = new Razorpay({
+        key: order.keyId,
+        amount: order.amount,
+        currency: order.currency || 'INR',
+        name: 'SK Graphics',
+        description: 'SK Graphics order',
+        order_id: order.orderId,
+        config: razorpayDisplayConfig(method),
+        retry: { enabled: true, max_count: 3 },
+        theme: { color: '#2b76a6' },
+        prefill: { name: ctx.customer.name, contact: ctx.customer.phone },
+        handler: async payment => {
+          pendingPayment = { payment, orderRecordId: order.orderRecordId, verifying: false };
+          setPayModalState('loading', 'Verifying payment…');
+          try {
+            const vRes = await fetch('/api/payments/verify', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...payment, orderRecordId: order.orderRecordId }) });
+            const vData = await parseResponse(vRes);
+            if (!vRes.ok || !vData.confirmed) {
+              setPayModalState('error', vData.message || vData.error || `Verification failed (${vRes.status})`);
+              return;
+            }
+            verifiedPayment = { ...vData, paymentStatus: 'paid', transactionId: vData.paymentId, razorpayOrderId: payment.razorpay_order_id };
+            pendingPayment = null;
+            setPayModalState('success', `Payment completed. Order ID: ${vData.orderId}${vData.paymentId ? ` · Payment ID: ${vData.paymentId}` : ''}`);
+          } catch (vErr) {
+            setPayModalState('error', vErr.message || 'Verification request failed.');
+          }
+        },
+        modal: {
+          confirm_close: true,
+          ondismiss: () => {
+            if (payModalState === 'loading') setPayModalState('idle');
+          }
+        }
+      });
+      checkout.on('payment.failed', (failure) => {
+        const reason = failure?.error?.description || 'Payment failed.';
+        setPayModalState('error', reason);
+      });
+      checkout.open();
+    } catch (error) {
+      setPayModalState('error', error.message || 'Payment request failed.');
+    }
+  }
+
+  function launchUPIPayment() { openPaymentCheckoutModal('upi'); }
 
   function setQrModalMode(mode) {
     const manualBlock = document.getElementById('qrManualBlock');
@@ -2258,7 +2525,7 @@ function clearCustomizationFile(inputId, outputId, previewId) { const preview=do
     else startRazorpayPayment('qr');
   }
 
-  async function showUPIQR() {
+  async function showUPIQR(prefetchedData = null) {
     if (paymentInProgress) return;
     if (pendingPayment) { setPaymentStatus('Payment confirmation is pending. Retry confirmation; do not pay again.', 'warn'); return; }
     const ctx = getCheckoutCustomerAndRequest();
@@ -2266,18 +2533,22 @@ function clearCustomizationFile(inputId, outputId, previewId) { const preview=do
     const { customer, request } = ctx;
     paymentInProgress = true;
     setPaymentButtonsLoading(true);
-    setPaymentStatus('Generating a secure UPI QR code…');
+    if (!prefetchedData) setPaymentStatus('Generating a secure UPI QR code…');
     try {
-      const response = await fetch('/api/payments/qr', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(request) });
-      const data = await parseResponse(response);
-      if (response.status === 409 && data.code === 'ALREADY_PAID' && data.receipt) {
+      let response = null;
+      let data = prefetchedData;
+      if (!data) {
+        response = await fetch('/api/payments/qr', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(request) });
+        data = await parseResponse(response);
+      }
+      if (response && response.status === 409 && data.code === 'ALREADY_PAID' && data.receipt) {
         savePaymentSession(data.receipt);
         document.getElementById('paymentRetryBanner').dataset.state = 'PAID';
         showPaymentBanner({ tone: 'ok', title: 'Already paid', text: 'This exact cart was already paid. Open the receipt instead of paying again.', receipt: data.receipt });
         throw new Error('This cart is already paid. No new payment was started.');
       }
-      if (!response.ok || !data.ok) {
-        throw new Error(data.message || `QR generation failed (${response.status}).`);
+      if ((response && !response.ok) || !data || !data.ok) {
+        throw new Error((data && (data.message || data.error)) || `QR generation failed (${response ? response.status : 'error'}).`);
       }
 
       // Guaranteed scannable Razorpay.me QR mode (manual verification) when API keys/DB aren't configured yet
@@ -2373,7 +2644,7 @@ function clearCustomizationFile(inputId, outputId, previewId) { const preview=do
     try { validateOrderForWhatsApp(customer, cart, artwork); } catch (error) { setOrderFormStatus(error.message); return; }
     if (!requirePolicyConsentUI()) return;
     if (pendingPayment) { document.getElementById('paymentStatus').textContent = 'Payment confirmation is pending. Retry verification; do not pay again.'; return; }
-    if (selectedMethod !== 'COD' && !verifiedPayment) { await startRazorpayPayment(selectedMethod === 'Netbanking' ? 'netbanking' : 'upi'); return; }
+    if (selectedMethod !== 'COD' && !verifiedPayment) { openPaymentCheckoutModal(selectedMethod); return; }
     if (orderSubmissionInProgress) return;
     orderSubmissionInProgress = true;
     let location = null;
@@ -2472,12 +2743,17 @@ function clearCustomizationFile(inputId, outputId, previewId) { const preview=do
     const askStatus = document.getElementById('supportAskStatus');
     const askButton = document.getElementById('supportAskSubmit');
 
-    function addSupportMessage(text, role = 'assistant') {
+    const chatHistory = [];
+    function addSupportMessage(text, role = 'assistant', recordHistory = true) {
       const message = document.createElement('div');
       message.className = `support-chat-message${role === 'user' ? ' is-user' : ''}`;
       message.textContent = text;
       log.appendChild(message);
       log.scrollTop = log.scrollHeight;
+      if (recordHistory && text) {
+        chatHistory.push({ role: role === 'user' ? 'user' : 'assistant', text: String(text).slice(0, 600) });
+        if (chatHistory.length > 6) chatHistory.splice(0, chatHistory.length - 6);
+      }
     }
 
     let activeTrigger = toggle;
@@ -2489,7 +2765,7 @@ function clearCustomizationFile(inputId, outputId, previewId) { const preview=do
       if (open) closeButton.focus();
       else activeTrigger?.focus?.();
     }
-    addSupportMessage('Hello! I can help with order status, printing options, delivery timing, and artwork. Choose an option below to get started.');
+    addSupportMessage('Hello! I can help with order status, printing options, delivery timing, and artwork. Choose an option below to get started.', 'assistant', false);
     const openedByExplicitSupportLink = (() => {
       try {
         const wasExplicitlyRequested = sessionStorage.getItem('sk-graphics-open-support-chat') === '1';
@@ -2534,12 +2810,13 @@ function clearCustomizationFile(inputId, outputId, previewId) { const preview=do
       event.preventDefault();
       const message = askInput.value.trim();
       if (!message) return;
+      const priorHistory = chatHistory.slice(-6);
       addSupportMessage(message, 'user');
       askInput.value = '';
       askButton.disabled = true;
       askStatus.textContent = 'Checking that for you…';
       try {
-        const response = await fetch('/api/support/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message }) });
+        const response = await fetch('/api/support/chat', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message, history: priorHistory }) });
         const result = await parseResponse(response);
         if (!response.ok || !result.ok) throw new Error(result.message || 'AI support is temporarily unavailable.');
         addSupportMessage(result.reply);
