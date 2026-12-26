@@ -3111,7 +3111,7 @@ function clearCustomizationFile(inputId, outputId, previewId) { const preview=do
       } else {
         const response = await fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ policyAccepted: policyAccepted(), customer: { name, phone, address, location }, items: cart, subtotal: getCartSubtotal(), bulkDiscount: 0, claimToken: couponReservationToken, total, couponCodes: couponApplied?.codes || [], couponApplied: couponApplied || undefined, notes, paymentMethod: 'COD', deliveryFee: 0, idempotencyKey: orderToken }) });
         result = await parseResponse(response);
-        if (!response.ok || !result.orderId) throw new Error(result.message || 'Could not save order. Please try again.');
+        if (!response.ok || !result.orderId) throw new Error((result.errorCode ? `[${result.errorCode}] ` : '') + (result.message || 'Could not save order. Please try again.'));
       }
       const breakdown = getCheckoutBreakdown();
       const finalPaymentMethod = verifiedPayment ? `Razorpay (${selectedMethod})` : 'Cash on Delivery';

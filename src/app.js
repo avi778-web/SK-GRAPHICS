@@ -15,7 +15,23 @@ const productPricing = require("../assets/product-pricing");
 const printFinishPricing = require("../assets/print-finish-pricing");
 const { calculateOrderPricing } = require("./payment-pricing");
 const { matchesVerifiedOrder, normalizeOrderId } = require("./order-lookup-security");
-const { phoneLookupHash, phoneLookupHashes, piiEncryptionEnabled } = require("./pii-crypto");
+const { phoneLookupHash, phoneLookupHashes, piiEncryptionEnabled, inspectPiiKeyConfig } = require("./pii-crypto");
+
+function checkPiiReadiness() {
+  const info = inspectPiiKeyConfig(process.env);
+  if (info.errorCode) {
+    return {
+      status: 503,
+      body: {
+        ok: false,
+        errorCode: info.errorCode,
+        message: info.message,
+        missingEnv: info.errorCode === "PII_ENCRYPTION_KEY_MISSING" ? ["PII_ENCRYPTION_KEY"] : []
+      }
+    };
+  }
+  return null;
+}
 const compression = require("compression");
 const { POLICY_VERSION, POLICY_LAST_UPDATED, privacy: privacyPolicy, terms: termsPolicy, policyConsentRecord, requirePolicyConsent } = require("./policy");
 const paymentConfig = require("./payments/config");
@@ -797,7 +813,6 @@ app.post('/api/coupons/validate', sensitiveRouteRateLimit, async (req, res) => {
   const subtotal = Number(req.body?.subtotal);
   const reservationId = String(req.body?.reservationId || '').trim().slice(0, 100);
   const phoneDigits = normalizePhoneDigits(req.body?.phone);
-  const phoneKey = couponPhoneKey(phoneDigits);
   const codes = [...new Set((Array.isArray(req.body?.codes) ? req.body.codes : [req.body?.code]).map(normalizeCoupon).filter(Boolean))].slice(0, 2);
   if (!codes.length || !reservationId || !Number.isFinite(subtotal) || subtotal < 0 || phoneDigits.length < 10 || phoneDigits.length > 15) {
     return res.status(400).json({ ok: false, message: 'Enter your valid mobile number and a valid coupon code.' });
@@ -805,6 +820,9 @@ app.post('/api/coupons/validate', sensitiveRouteRateLimit, async (req, res) => {
   if (codes.some(code => !couponRegistry.has(code))) return res.status(400).json({ ok: false, message: 'Invalid coupon code.' });
   try {
     if (!(await ensureDatabase())) return res.status(503).json({ ok: false, message: 'Coupon service is temporarily unavailable.' });
+    const piiGuard = checkPiiReadiness();
+    if (piiGuard) return res.status(piiGuard.status).json(piiGuard.body);
+    const phoneKey = couponPhoneKey(phoneDigits);
     const now = new Date();
     const expiresAt = new Date(now.getTime() + 30 * 60 * 1000);
     for (const code of codes) {
@@ -834,6 +852,9 @@ app.post('/api/coupons/validate', sensitiveRouteRateLimit, async (req, res) => {
     const coupons = codes.map(code => { const discountAmount = calculateCouponDiscount(code, remaining); remaining -= discountAmount; return { code, discountAmount }; });
     return res.json({ ok: true, coupons, discountAmount: coupons.reduce((sum, coupon) => sum + coupon.discountAmount, 0), deliveryFee: 0 });
   } catch (error) {
+    if (error?.code === "PII_ENCRYPTION_KEY_MISSING" || error?.code === "PII_ENCRYPTION_KEY_INVALID") {
+      return res.status(503).json({ ok: false, errorCode: error.code, message: error.message, missingEnv: error.code === "PII_ENCRYPTION_KEY_MISSING" ? ["PII_ENCRYPTION_KEY"] : [] });
+    }
     console.error('COUPON VALIDATION ERROR:', error.stack || error);
     return res.status(503).json({ ok: false, message: 'Coupon service is temporarily unavailable.' });
   }
@@ -845,6 +866,9 @@ async function handleOrderLookup(req, res, body = {}) {
     return res.json({ ok: true, orders });
   } catch (error) {
     if (error.message === "Invalid Order ID") return res.status(404).json({ ok: false, message: "Invalid Order ID" });
+    if (error?.code === "PII_ENCRYPTION_KEY_MISSING" || error?.code === "PII_ENCRYPTION_KEY_INVALID") {
+      return res.status(503).json({ ok: false, errorCode: error.code, message: "Order status requires a valid PII_ENCRYPTION_KEY in server settings." });
+    }
     console.error("SUPPORT ORDER LOOKUP ERROR:", error.message);
     return res.status(503).json({ ok: false, message: "Order status is temporarily unavailable. Please call our team." });
   }
@@ -995,6 +1019,8 @@ app.post("/api/id-card/orders", requirePolicyConsent, async (req, res) => {
       }
     }
     if (!(await ensureDatabase())) return res.status(503).json({ ok: false, message: "The order service is reconnecting. Please try again shortly." });
+    const piiGuard = checkPiiReadiness();
+    if (piiGuard) return res.status(piiGuard.status).json(piiGuard.body);
     const pricing = printFinishPricing.calculateIdCard(body.quantity, body.finish);
     if (!pricing) return res.status(400).json({ ok: false, message: "That finish requires a team-confirmed quote. Choose a listed finish or request a quote." });
     const total = pricing.total;
@@ -1062,6 +1088,14 @@ app.post("/api/id-card/orders", requirePolicyConsent, async (req, res) => {
     await PaymentAttemptModel.create({ order: order._id, razorpayOrderId: razorpayOrder.id, amountPaise: Number(razorpayOrder.amount), status: "CREATED", source: "create_order" }).catch(error => console.error("ATTEMPT PLACEHOLDER ERROR:", error.name));
     return res.status(201).json({ ok: true, orderRecordId: String(order._id), razorpayOrderId: razorpayOrder.id, amount: razorpayOrder.amount, currency: razorpayOrder.currency, keyId: credentials.keyId });
   } catch (error) {
+    if (error?.code === "PII_ENCRYPTION_KEY_MISSING" || error?.code === "PII_ENCRYPTION_KEY_INVALID") {
+      return res.status(503).json({
+        ok: false,
+        errorCode: error.code,
+        message: error.message,
+        missingEnv: error.code === "PII_ENCRYPTION_KEY_MISSING" ? ["PII_ENCRYPTION_KEY"] : []
+      });
+    }
     if (error.code === 11000) {
       try {
         const duplicate = await OrderModel.findOne({ idempotencyKey: req.body?.idempotencyKey }).lean();
@@ -1179,6 +1213,10 @@ app.post("/api/orders", sensitiveRouteRateLimit, requirePolicyConsent, async (re
     if (!(await ensureDatabase())) {
       return res.status(503).json({ ok: false, message: "We are reconnecting the order service. Please try again in a few seconds." });
     }
+    const piiGuard = checkPiiReadiness();
+    if (piiGuard) {
+      return res.status(piiGuard.status).json(piiGuard.body);
+    }
     if (idempotencyKey) {
       const existingOrder = await OrderModel.findOne({ idempotencyKey }).lean();
       if (existingOrder) return res.status(200).json({ ok: true, orderId: existingOrder._id, duplicate: true, message: "Order already recorded" });
@@ -1239,6 +1277,14 @@ app.post("/api/orders", sensitiveRouteRateLimit, requirePolicyConsent, async (re
       if (submittedCouponCodes.length) await CouponClaimModel.updateMany({ code: { $in: submittedCouponCodes }, reservationId: claimToken, state: 'reserved' }, { $set: { state: 'redeemed', orderId: order._id } });
     } catch (saveError) {
       console.error("ORDER SAVE ERROR:", saveError.stack || saveError);
+      if (saveError.code === "PII_ENCRYPTION_KEY_MISSING" || saveError.code === "PII_ENCRYPTION_KEY_INVALID") {
+        return res.status(503).json({
+          ok: false,
+          errorCode: saveError.code,
+          message: saveError.message,
+          missingEnv: saveError.code === "PII_ENCRYPTION_KEY_MISSING" ? ["PII_ENCRYPTION_KEY"] : []
+        });
+      }
       if (saveError.name === "ValidationError" || saveError.name === "CastError") {
         return res.status(400).json({ ok: false, message: "Order data is invalid" });
       }
@@ -1252,6 +1298,14 @@ app.post("/api/orders", sensitiveRouteRateLimit, requirePolicyConsent, async (re
     return res.status(201).json({ ok: true, orderId: order._id, message: "Order saved successfully" });
   } catch (error) {
     console.error("STANDARD ORDER ERROR:", error.stack || error);
+    if (error.code === "PII_ENCRYPTION_KEY_MISSING" || error.code === "PII_ENCRYPTION_KEY_INVALID") {
+      return res.status(503).json({
+        ok: false,
+        errorCode: error.code,
+        message: error.message,
+        missingEnv: error.code === "PII_ENCRYPTION_KEY_MISSING" ? ["PII_ENCRYPTION_KEY"] : []
+      });
+    }
     return res.status(500).json({ ok: false, message: "Order request failed", errorCode: error.code || error.name || "ORDER_REQUEST_ERROR" });
   }
 });
@@ -1266,10 +1320,14 @@ app.get("/api/payments/health", async (req, res) => {
   const databaseReady = await ensureDatabase();
   const envStatus = validateEnv({ env: process.env });
   const rzpInfo = paymentConfig.inspectRazorpayConfig(process.env);
+  const piiInfo = inspectPiiKeyConfig(process.env);
   const keyMode = credentials?.mode || "unconfigured";
   const missingEnv = [];
   if (!String(process.env.MONGODB_URI || process.env.MONGODB_CONNECTION_STRING_3 || process.env.MONGODB_CONNECTION_STRING || process.env.MONGO_URI || "").trim()) {
     missingEnv.push("MONGODB_URI");
+  }
+  if (piiInfo.required && !piiInfo.configured) {
+    missingEnv.push("PII_ENCRYPTION_KEY");
   }
   for (const name of rzpInfo.missingEnv) {
     if (!missingEnv.includes(name)) missingEnv.push(name);
@@ -1281,18 +1339,28 @@ app.get("/api/payments/health", async (req, res) => {
     razorpayMode: rzpInfo.razorpayMode,
     keyPrefixMatch: rzpInfo.keyPrefixMatch,
     webhookSecret: rzpInfo.webhookSecretConfigured,
-    customerDataEncryption: piiEncryptionEnabled(),
+    customerDataEncryption: piiInfo.valid,
     fileStorage: envStatus.checks.blobReadWriteToken,
     adminPanel: envStatus.checks.adminApiToken,
     adminViewerPanel: envStatus.checks.adminViewerToken,
     piiKeyring: envStatus.checks.piiKeyring
   };
+  const piiKeyStatus = {
+    configured: piiInfo.configured,
+    valid: piiInfo.valid,
+    format: piiInfo.format,
+    isHex64: piiInfo.isHex64,
+    required: piiInfo.required,
+    errorCode: piiInfo.errorCode,
+    keyIdValid: piiInfo.keyIdValid,
+    previousKeysErrorCount: piiInfo.previousKeysErrors.length
+  };
   const problems = [...envStatus.errors, ...envStatus.warnings];
   if (!databaseReady && !problems.some(p => p.includes("MONGODB_URI"))) problems.unshift("MONGODB_URI is missing or the database is unreachable: orders cannot be saved.");
   if (!credentials && !problems.some(p => p.includes("RAZORPAY_KEY_ID"))) problems.push("Razorpay is off: set RAZORPAY_MODE=live (Production) or RAZORPAY_MODE=test (dev/staging) plus matching RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET.");
-  const checkoutReady = Boolean(deploymentCredentials && databaseReady && rzpInfo.keyPrefixMatch);
+  const checkoutReady = Boolean(deploymentCredentials && databaseReady && rzpInfo.keyPrefixMatch && !piiInfo.errorCode);
   return res.json({
-    ok: Boolean(envStatus.ok && rzpInfo.keyPrefixMatch && databaseReady && rzpInfo.webhookSecretConfigured),
+    ok: Boolean(envStatus.ok && rzpInfo.keyPrefixMatch && databaseReady && rzpInfo.webhookSecretConfigured && !piiInfo.errorCode),
     environment: process.env.VERCEL_ENV || "development",
     keyMode,
     databaseReady,
@@ -1301,6 +1369,7 @@ app.get("/api/payments/health", async (req, res) => {
     razorpayMode: rzpInfo.razorpayMode,
     keyPrefixMatch: rzpInfo.keyPrefixMatch,
     webhookSecretConfigured: rzpInfo.webhookSecretConfigured,
+    piiKeyStatus,
     missingEnv,
     checks,
     problems
@@ -1350,6 +1419,11 @@ async function prepareStandardRazorpayOrder(req) {
         ...(rzpIssues.length ? { razorpayIssues: rzpIssues } : {})
       }
     };
+  }
+
+  const piiGuard = checkPiiReadiness();
+  if (piiGuard) {
+    return piiGuard;
   }
 
   if (paymentCouponCodes.length) {
@@ -1463,6 +1537,14 @@ async function prepareStandardRazorpayOrder(req) {
 }
 
 function handleRazorpayOrderError(req, res, error) {
+  if (error?.code === "PII_ENCRYPTION_KEY_MISSING" || error?.code === "PII_ENCRYPTION_KEY_INVALID") {
+    return res.status(503).json({
+      ok: false,
+      errorCode: error.code,
+      message: error.message,
+      missingEnv: error.code === "PII_ENCRYPTION_KEY_MISSING" ? ["PII_ENCRYPTION_KEY"] : []
+    });
+  }
   if (error.code === 11000) {
     return (async () => {
       try {
@@ -1703,6 +1785,13 @@ app.post("/api/orders/track", supportOrderLookupRateLimit, async (req, res) => {
       items: (order.items || []).slice(0, 10).map(item => ({ name: String(item.name || "Printed item").slice(0, 100), quantity: Math.max(1, Math.min(9999, Number(item.quantity) || 1)) }))
     } });
   } catch (error) {
+    if (error?.code === "PII_ENCRYPTION_KEY_MISSING" || error?.code === "PII_ENCRYPTION_KEY_INVALID") {
+      return res.status(503).json({
+        ok: false,
+        errorCode: error.code,
+        message: "Order tracking requires a valid PII_ENCRYPTION_KEY in server settings."
+      });
+    }
     console.error("ORDER TRACK ERROR:", error.name || "TrackError");
     return res.status(503).json({ ok: false, message: "Order tracking is temporarily unavailable. Please try again shortly." });
   }

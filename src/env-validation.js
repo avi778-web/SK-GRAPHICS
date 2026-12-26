@@ -45,11 +45,11 @@ function validateEnv({ env = process.env, strict } = {}) {
   const blobToken = cleanEnv(env.BLOB_READ_WRITE_TOKEN);
   const adminToken = cleanEnv(env.ADMIN_API_TOKEN);
   const viewerToken = cleanEnv(env.ADMIN_VIEWER_TOKEN);
-  const piiKey = cleanEnv(env.PII_ENCRYPTION_KEY);
-  const piiKeyId = cleanEnv(env.PII_ENCRYPTION_KEY_ID);
-  const piiPrevious = cleanEnv(env.PII_ENCRYPTION_KEYS_PREVIOUS);
-  const vercelEnv = cleanEnv(env.VERCEL_ENV).toLowerCase();
-  const nodeEnv = cleanEnv(env.NODE_ENV).toLowerCase();
+  const piiKey = cleanEnv(env.PII_ENCRYPTION_KEY, { stripComment: true });
+  const piiKeyId = cleanEnv(env.PII_ENCRYPTION_KEY_ID, { stripComment: true });
+  const piiPrevious = cleanEnv(env.PII_ENCRYPTION_KEYS_PREVIOUS, { stripComment: true });
+  const vercelEnv = cleanEnv(env.VERCEL_ENV, { stripComment: true }).toLowerCase();
+  const nodeEnv = cleanEnv(env.NODE_ENV, { stripComment: true }).toLowerCase();
   const isProdEnv = vercelEnv === "production" || nodeEnv === "production";
 
   const errors = [];
@@ -149,10 +149,11 @@ function validateEnv({ env = process.env, strict } = {}) {
   }
 
   // 8. PII_ENCRYPTION_KEY (+ key-id & rotation keyring validation)
+  const piiKeyHint = "Generate one with: node -e \"console.log(require('crypto').randomBytes(32).toString('hex'))\"";
   if (!piiKey) {
-    (isStrict ? errors : warnings).push("PII_ENCRYPTION_KEY is missing (required in live mode before accepting orders).");
+    (isStrict ? errors : warnings).push(`PII_ENCRYPTION_KEY is missing (required in live mode before accepting orders). ${piiKeyHint}`);
   } else if (!decodePiiKey(piiKey)) {
-    errors.push("PII_ENCRYPTION_KEY must encode exactly 32 bytes as 64 hex chars or canonical base64.");
+    errors.push(`PII_ENCRYPTION_KEY must encode exactly 32 bytes as 64 hex chars (or canonical base64). ${piiKeyHint}`);
   } else {
     checks.piiEncryptionKey = true;
   }
