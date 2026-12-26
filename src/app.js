@@ -507,7 +507,7 @@ function collectOrderArtwork(req, items) {
   }
   return links;
 }
-app.use(["/api/newsletter", "/api/uploads", "/api/uploads/sign", "/api/artwork", "/api/id-card/upload-token", "/api/id-card/sign-upload", "/api/id-card/delete-upload", "/api/id-card/orders", "/api/id-card/verify", "/api/id-card/artwork", "/api/support/chat", "/api/orders", "/api/orders/lookup", "/api/create-order", "/api/payments/order", "/api/payments/qr", "/api/payments/verify", "/api/payments/health", "/api/verify-payment"], sensitiveRouteRateLimit);
+app.use(["/api/newsletter", "/api/uploads", "/api/uploads/sign", "/api/artwork", "/api/id-card/upload-token", "/api/id-card/sign-upload", "/api/id-card/delete-upload", "/api/id-card/orders", "/api/id-card/verify", "/api/id-card/artwork", "/api/support/chat", "/api/orders", "/api/orders/lookup", "/api/create-order", "/api/payments/order", "/api/payments/qr", "/api/payments/verify", "/api/payments/health", "/api/verify-payment", "/api/razorpay/create-order", "/api/razorpay/verify-payment", "/api/razorpay/qr", "/api/payment/create-order", "/api/payment/verify"], sensitiveRouteRateLimit);
 
 app.use((req, res, next) => {
   // Canonical/OG URLs come from the live request host, so a new domain or re-upload needs no edits.
@@ -1499,7 +1499,7 @@ async function buildRazorpayMeQrResponse(req, reasonMessage = "") {
   };
 }
 
-app.post(["/api/payments/order", "/api/create-order"], requirePolicyConsent, async (req, res) => {
+app.post(["/api/payments/order", "/api/create-order", "/api/razorpay/create-order", "/api/payment/create-order"], requirePolicyConsent, async (req, res) => {
   try {
     const result = await prepareStandardRazorpayOrder(req);
     if (result.status === 503 && result.body && !result.body.ok) {
@@ -1511,13 +1511,22 @@ app.post(["/api/payments/order", "/api/create-order"], requirePolicyConsent, asy
         paymentLink: fallbackLink
       });
     }
+    if (result.body?.ok && result.body.orderId) {
+      return res.status(result.status).json({
+        ...result.body,
+        order_id: result.body.orderId,
+        key_id: result.body.keyId || "",
+        currency: result.body.currency || "INR",
+        upiIntentEnabled: true
+      });
+    }
     return res.status(result.status).json(result.body);
   } catch (error) {
     return handleRazorpayOrderError(req, res, error);
   }
 });
 
-app.post("/api/payments/qr", requirePolicyConsent, async (req, res) => {
+app.post(["/api/payments/qr", "/api/razorpay/qr"], requirePolicyConsent, async (req, res) => {
   try {
     const prepared = await prepareStandardRazorpayOrder(req);
     if (!prepared.body?.ok || !prepared.razorpay) {
@@ -1628,7 +1637,7 @@ app.post("/api/payments/qr/check", sensitiveRouteRateLimit, async (req, res) => 
   }
 });
 
-app.post(["/api/payments/verify", "/api/verify-payment"], async (req, res) => {
+app.post(["/api/payments/verify", "/api/verify-payment", "/api/razorpay/verify-payment", "/api/payment/verify"], async (req, res) => {
   try {
     const parsed = standardPaymentVerificationSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json({ ok: false, message: "Incomplete payment response. Please retry payment verification." });
