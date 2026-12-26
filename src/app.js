@@ -1304,20 +1304,58 @@ async function prepareStandardRazorpayOrder(req) {
   }
   const phoneDigits = String(body.customer.phone || "").replace(/\D/g, "");
   if (phoneDigits.length < 10 || phoneDigits.length > 15) return { status: 400, body: { ok: false, message: "Enter a valid mobile number with 10 to 15 digits." } };
-  if (!(await ensureDatabase())) return { status: 503, body: { ok: false, message: "The order service is reconnecting. Please try again shortly." } };
+  if (!(await ensureDatabase())) {
+    const hasMongoUri = Boolean(String(process.env.MONGODB_URI || "").trim());
+    const missingEnv = [];
+    if (!hasMongoUri) missingEnv.push("MONGODB_URI");
+    const rzpIssues = paymentConfig.diagnoseRazorpayConfig();
+    if (!paymentConfig.getRazorpayCredentials()) {
+      for (const key of ["RAZORPAY_MODE", "RAZORPAY_KEY_ID", "RAZORPAY_KEY_SECRET"]) {
+        if (!String(process.env[key] || "").trim() && !(key === "RAZORPAY_KEY_ID" && String(process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "").trim())) {
+          missingEnv.push(key);
+        }
+      }
+    }
+    return {
+      status: 503,
+      body: {
+        ok: false,
+        errorCode: hasMongoUri ? "MONGODB_CONNECTION_FAILED" : "MONGODB_NOT_CONFIGURED",
+        message: hasMongoUri
+          ? "Database connection failed. Check MONGODB_URI and Atlas network access in server environment settings."
+          : "MONGODB_URI is not configured in server environment settings.",
+        missingEnv,
+        ...(rzpIssues.length ? { razorpayIssues: rzpIssues } : {})
+      }
+    };
+  }
 
   if (paymentCouponCodes.length) {
     const priorOrder = await OrderModel.findOne({ phoneLookupHash: { $in: phoneLookupHashes(body.customer.phone) }, paymentStatus: { $in: ["paid", "cod"] }, idempotencyKey: { $ne: token }, $or: [{ "couponApplied.codes": { $in: paymentCouponCodes } }, { "couponApplied.code": { $in: paymentCouponCodes } }] }).select("_id").lean();
     const reservations = await CouponClaimModel.find({ code: { $in: paymentCouponCodes }, phoneDigits: { $in: couponPhoneCandidates(body.customer.phone) }, reservationId: claimToken, state: "reserved" }).select("code").lean();
-    if (priorOrder || reservations.length !== paymentCouponCodes.length) return { status: 409, body: { ok: false, message: "Invalid or already-used coupon. Remove it and refresh your cart." } };
+    if (priorOrder || reservations.length !== paymentCouponCodes.length) return { status: 409, body: { ok: false, errorCode: "INVALID_COUPON", message: "Invalid or already-used coupon. Remove it and refresh your cart." } };
   }
 
   const credentials = getTestRazorpayCredentials();
   const razorpay = getRazorpay();
   if (!credentials || !razorpay) {
-    const reasons = paymentConfig.diagnoseRazorpayConfig();
-    const detail = reasons.length ? ` (${reasons.join("; ")})` : "";
-    return { status: 503, body: { ok: false, message: `Razorpay checkout is not configured for this deployment environment${detail}. Check your server environment settings.` } };
+    const issues = paymentConfig.diagnoseRazorpayConfig();
+    const missingEnv = [];
+    for (const key of ["RAZORPAY_MODE", "RAZORPAY_KEY_ID", "RAZORPAY_KEY_SECRET"]) {
+      if (!String(process.env[key] || "").trim() && !(key === "RAZORPAY_KEY_ID" && String(process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "").trim())) {
+        missingEnv.push(key);
+      }
+    }
+    return {
+      status: 503,
+      body: {
+        ok: false,
+        errorCode: "RAZORPAY_NOT_CONFIGURED",
+        message: `Razorpay is not configured (${issues.join("; ")}).`,
+        issues,
+        missingEnv
+      }
+    };
   }
 
   const cartHash = computeCartHash({ items: pricing.items, total: pricing.total, phone: phoneDigits });
@@ -1419,98 +1457,17 @@ function handleRazorpayOrderError(req, res, error) {
     })();
   }
   const providerCode = error?.error?.code || error?.code || error?.name || "PAYMENT_ORDER_ERROR";
-  const providerDescription = String(error?.error?.description || error?.response?.description || "");
-  console.error("RAZORPAY ORDER ERROR:", providerCode, providerDescription.slice(0, 240));
-  const message = /authentication failed/i.test(providerDescription) ? "Razorpay rejected the server credentials. Check RAZORPAY_MODE and the key pair in the server settings." : "Checkout could not be prepared. Please retry; no payment was taken.";
-  return res.status(502).json({ ok: false, message, errorCode: String(providerCode).slice(0, 80) });
-}
-
-function getPublicPaymentLink(amountRupees) {
-  const DEFAULT_LINK = "https://razorpay.me/@skgraphics4408";
-  const configured = String(process.env.RAZORPAY_PAYMENT_LINK || "").trim();
-  let baseUrl = DEFAULT_LINK;
-  if (configured) {
-    try {
-      const parsed = new URL(configured);
-      if (parsed.protocol === "https:" && (parsed.hostname === "razorpay.me" || parsed.hostname === "rzp.io")) {
-        baseUrl = parsed.toString();
-      }
-    } catch (_) {}
-  }
-  try {
-    const url = new URL(baseUrl);
-    if (Number.isFinite(amountRupees) && amountRupees > 0) {
-      const formatted = Number.isInteger(amountRupees) ? String(amountRupees) : amountRupees.toFixed(2);
-      url.searchParams.set("amount", formatted);
-    }
-    return url.toString();
-  } catch (_) {
-    return DEFAULT_LINK;
-  }
-}
-
-function validateStandardOrderForFallback(rawBody) {
-  const parsed = paymentOrderSchema.safeParse(rawBody);
-  if (!parsed.success) {
-    return { error: { status: 400, body: { ok: false, message: "Checkout details are incomplete. Refresh the cart and try again." } } };
-  }
-  const body = parsed.data;
-  const paymentCouponCodes = [...new Set((Array.isArray(body.couponCodes) ? body.couponCodes : []).map(normalizeCoupon).filter(Boolean))].slice(0, 2);
-  const invalidCoupon = paymentCouponCodes.find(code => !couponRegistry.has(code));
-  if (invalidCoupon) {
-    return { error: { status: 400, body: { ok: false, message: "That coupon is not valid. Refresh the cart and try again." } } };
-  }
-  const pricing = calculateOrderPricing(body.items, paymentCouponCodes, calculateCouponDiscount);
-  if (!pricing || Math.round(pricing.total * 100) !== body.amount || body.amount < 100 || body.amount > 100000000) {
-    return { error: { status: 400, body: { ok: false, message: "The cart price changed or an item is unavailable. Refresh your cart and try again." } } };
-  }
-  const phoneDigits = String(body.customer.phone || "").replace(/\D/g, "");
-  if (phoneDigits.length < 10 || phoneDigits.length > 15) {
-    return { error: { status: 400, body: { ok: false, message: "Enter a valid mobile number with 10 to 15 digits." } } };
-  }
-  return { pricing, amountPaise: Math.round(pricing.total * 100) };
-}
-
-async function buildRazorpayMeQrResponse(req, reasonMessage = "") {
-  const validated = validateStandardOrderForFallback(req.body);
-  if (validated.error) return validated.error;
-  const { pricing, amountPaise } = validated;
-  const paymentUrl = getPublicPaymentLink(pricing.total);
-  const qrImageUrl = await QRCode.toDataURL(paymentUrl, {
-    width: 320,
-    margin: 2,
-    errorCorrectionLevel: "M",
-    color: { dark: "#0f172a", light: "#ffffff" }
-  });
-  return {
-    status: 200,
-    body: {
-      ok: true,
-      mode: "razorpay_me_qr",
-      manualVerification: true,
-      amount: amountPaise,
-      amountRupees: pricing.total,
-      currency: "INR",
-      paymentUrl,
-      qrImageUrl,
-      notice: reasonMessage || "",
-      message: `Scan this QR or tap Pay on Razorpay.me to pay ₹${pricing.total.toLocaleString("en-IN")}. After paying, enter your Razorpay Payment ID and send your order on WhatsApp for confirmation.`
-    }
-  };
+  const providerDescription = String(error?.error?.description || error?.response?.description || error?.message || "").slice(0, 240);
+  console.error("RAZORPAY ORDER ERROR:", providerCode, providerDescription);
+  const message = /authentication failed/i.test(providerDescription)
+    ? "Razorpay rejected the server credentials. Check RAZORPAY_MODE, RAZORPAY_KEY_ID, and RAZORPAY_KEY_SECRET in server settings."
+    : (providerDescription || "Checkout could not be prepared. Please retry; no payment was taken.");
+  return res.status(502).json({ ok: false, errorCode: String(providerCode).slice(0, 80), reason: providerDescription, message });
 }
 
 app.post(["/api/payments/order", "/api/create-order", "/api/razorpay/create-order", "/api/payment/create-order"], requirePolicyConsent, async (req, res) => {
   try {
     const result = await prepareStandardRazorpayOrder(req);
-    if (result.status === 503 && result.body && !result.body.ok) {
-      const validated = validateStandardOrderForFallback(req.body);
-      const fallbackLink = validated.error ? getPublicPaymentLink(0) : getPublicPaymentLink(validated.pricing.total);
-      return res.status(503).json({
-        ...result.body,
-        fallbackAvailable: !validated.error,
-        paymentLink: fallbackLink
-      });
-    }
     if (result.body?.ok && result.body.orderId) {
       return res.status(result.status).json({
         ...result.body,
@@ -1530,15 +1487,24 @@ app.post(["/api/payments/qr", "/api/razorpay/qr"], requirePolicyConsent, async (
   try {
     const prepared = await prepareStandardRazorpayOrder(req);
     if (!prepared.body?.ok || !prepared.razorpay) {
-      // When Razorpay API keys or MongoDB are not yet configured, return a real local QR for the public Razorpay.me page (manual verification).
-      if (prepared.status === 503) {
-        const fallback = await buildRazorpayMeQrResponse(req, prepared.body?.message || "");
-        return res.status(fallback.status).json(fallback.body);
-      }
       return res.status(prepared.status).json(prepared.body);
     }
     const order = prepared.body;
-    const shortId = String(order.orderRecordId).slice(-6).toUpperCase();
+    // Always read the authoritative server-calculated order total from MongoDB (never trust client totals).
+    const dbOrder = await OrderModel.findById(order.orderRecordId).select("_id total razorpayOrderId paymentStatus").lean();
+    if (!dbOrder || dbOrder.paymentStatus === "paid") {
+      return res.status(dbOrder ? 409 : 404).json({
+        ok: false,
+        errorCode: dbOrder ? "ALREADY_PAID" : "ORDER_NOT_FOUND",
+        message: dbOrder ? "This order is already paid." : "Order record not found."
+      });
+    }
+    const exactAmountInPaise = paymentConfig.toPaise(dbOrder.total);
+    if (!Number.isInteger(exactAmountInPaise) || exactAmountInPaise < 100 || exactAmountInPaise > 100000000) {
+      return res.status(400).json({ ok: false, errorCode: "INVALID_ORDER_AMOUNT", message: "Order amount is invalid for UPI QR generation." });
+    }
+    const shortId = String(dbOrder._id).slice(-6).toUpperCase();
+    const receipt = String(dbOrder.razorpayOrderId || `SK-${shortId}`);
     const closeBy = Math.floor(Date.now() / 1000) + 15 * 60;
     try {
       const qr = await prepared.razorpay.qrCode.create({
@@ -1546,35 +1512,46 @@ app.post(["/api/payments/qr", "/api/razorpay/qr"], requirePolicyConsent, async (
         name: "SK Graphics",
         usage: "single_use",
         fixed_amount: true,
-        payment_amount: order.amount,
+        payment_amount: exactAmountInPaise,
         description: `Order SK-${shortId}`,
         close_by: closeBy,
         notes: {
           source: "SK Graphics UPI QR",
-          internalOrderId: String(order.orderRecordId),
-          orderRecordId: String(order.orderRecordId),
-          razorpayOrderId: String(order.orderId)
+          receipt,
+          internalOrderId: String(dbOrder._id),
+          orderRecordId: String(dbOrder._id),
+          razorpayOrderId: String(dbOrder.razorpayOrderId || order.orderId)
         }
       });
       const qrImageUrl = String(qr?.image_url || "");
       if (!/^https:\/\//i.test(qrImageUrl)) {
-        return res.status(200).json({ ...order, fallbackToCheckout: true, message: "Direct UPI QR image was unavailable. Opening Razorpay Checkout instead…" });
+        return res.status(502).json({
+          ok: false,
+          errorCode: "QR_IMAGE_URL_MISSING",
+          message: "Razorpay did not return a valid QR image_url for this order.",
+          reason: "Missing https image_url in Razorpay QR Code API response."
+        });
       }
       return res.status(201).json({
         ...order,
+        order_id: String(dbOrder.razorpayOrderId || order.orderId),
+        amount: exactAmountInPaise,
+        currency: "INR",
         mode: "razorpay_qr",
         qrId: String(qr.id || ""),
         qrImageUrl,
         expiresAt: closeBy * 1000
       });
     } catch (qrError) {
-      const qrCode = qrError?.error?.code || qrError?.code || qrError?.name || "QR_UNAVAILABLE";
-      const qrDesc = String(qrError?.error?.description || qrError?.message || "");
-      console.warn("RAZORPAY QR FALLBACK:", qrCode, qrDesc.slice(0, 200));
-      return res.status(200).json({
-        ...order,
-        fallbackToCheckout: true,
-        message: "Direct UPI QR is not active on this Razorpay account yet. Opening secure Razorpay Checkout instead…"
+      const qrCode = String(qrError?.error?.code || qrError?.code || qrError?.name || "RAZORPAY_QR_ERROR").slice(0, 80);
+      const qrDesc = String(qrError?.error?.description || qrError?.message || "Razorpay QR Code API request failed.").slice(0, 240);
+      const httpStatus = Number(qrError?.statusCode) >= 400 && Number(qrError?.statusCode) < 600 ? Number(qrError.statusCode) : 502;
+      console.error("RAZORPAY QR ERROR:", qrCode, qrDesc);
+      return res.status(httpStatus).json({
+        ok: false,
+        errorCode: qrCode,
+        reason: qrDesc,
+        message: qrDesc
       });
     }
   } catch (error) {

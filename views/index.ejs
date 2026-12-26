@@ -1538,25 +1538,18 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
 
         <div class="pay-pane" id="payPaneQr" data-pay-pane="qr" role="tabpanel" hidden>
           <div class="pay-qr-card" id="payInlineQrCard" hidden>
-            <img id="payInlineQrImage" class="pay-qr-img" alt="UPI payment QR code" width="220" height="220">
+            <img id="payInlineQrImage" class="pay-qr-img" alt="Dynamic Razorpay UPI QR code" width="220" height="220" onerror="document.getElementById('payInlineQrStatus').textContent='QR image failed to load from Razorpay. Tap Refresh QR.'">
+            <strong id="payInlineQrAmount" style="font-size:20px;color:#0f172a;font-variant-numeric:tabular-nums;">₹0</strong>
             <div class="pay-qr-meta">
               <span id="payInlineQrModeLabel">Scan with GPay, PhonePe, Paytm, or BHIM</span>
               <span class="pay-qr-timer" id="payInlineQrTimer" hidden>15:00</span>
-            </div>
-            <div id="payInlineManualBox" hidden style="width:100%;display:grid;gap:8px;text-align:left;">
-              <a id="payInlineDirectLink" class="btn btn-primary" href="#" target="_blank" rel="noopener noreferrer" style="justify-content:center;min-height:44px;">Pay on Razorpay.me</a>
-              <div class="pay-field">
-                <label for="payInlineManualId">After paying, paste Razorpay Payment ID (optional)</label>
-                <input type="text" id="payInlineManualId" autocomplete="off" placeholder="pay_XXXXXXXXXXXXXX">
-              </div>
-              <button type="button" class="btn btn-outline" onclick="confirmInlineManualQrOnWhatsApp()"><i class="fab fa-whatsapp" aria-hidden="true"></i> Send Order on WhatsApp</button>
             </div>
             <div class="pay-qr-actions" id="payInlineAutoActions">
               <button type="button" class="btn btn-outline" onclick="checkInlineQrStatus(true)">Check Payment Status</button>
               <button type="button" class="btn btn-outline" onclick="loadInlineCheckoutQr(true)">Refresh QR</button>
             </div>
           </div>
-          <p class="pay-mode-note" id="payInlineQrStatus">Tap Generate QR Code to load a scannable payment QR.</p>
+          <p class="pay-mode-note" id="payInlineQrStatus">Tap Generate QR Code to create a live single-use Razorpay UPI QR for this exact order amount.</p>
           <button type="button" class="btn btn-primary pay-primary-cta" id="payQrGenerateBtn" onclick="loadInlineCheckoutQr(true)"><i class="fas fa-qrcode" aria-hidden="true"></i> Generate QR Code</button>
         </div>
       </div>
@@ -2261,16 +2254,15 @@ function clearCustomizationFile(inputId, outputId, previewId) { const preview=do
   function isMobileDevice() {
     return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') || window.innerWidth <= 768;
   }
-  function razorpayDisplayConfig(preferredMethod, selectedUpiApp = 'gpay') {
+  function razorpayDisplayConfig(preferredMethod) {
     if (preferredMethod === 'upi' || preferredMethod === 'upi_intent') {
-      const appMap = { gpay: 'google_pay', phonepe: 'phonepe', paytm: 'paytm' };
       const upiInstrument = isMobileDevice()
-        ? { method: 'upi', flows: ['intent'], ...(appMap[selectedUpiApp] ? { apps: [appMap[selectedUpiApp]] } : {}) }
+        ? { method: 'upi', flows: ['intent'] }
         : { method: 'upi' };
       return {
         display: {
           blocks: {
-            upi_intent: { name: 'UPI Apps', instruments: [upiInstrument, { method: 'upi' }] },
+            upi_intent: { name: 'UPI Apps', instruments: [upiInstrument] },
             other: { name: 'Cards & NetBanking', instruments: [{ method: 'card' }, { method: 'netbanking' }] }
           },
           sequence: ['block.upi_intent', 'block.other'],
@@ -2574,7 +2566,7 @@ function clearCustomizationFile(inputId, outputId, previewId) { const preview=do
     inlineQrCountdownTimer = setInterval(tick, 1000);
   }
   async function checkInlineQrStatus(manual = false) {
-    if (!inlineQrSession || inlineQrSession.mode === 'razorpay_me_qr') return;
+    if (!inlineQrSession || !inlineQrSession.orderRecordId || !inlineQrSession.orderId) return;
     const statusEl = document.getElementById('payInlineQrStatus');
     try {
       const res = await fetch('/api/payments/qr/check', {
@@ -2594,10 +2586,20 @@ function clearCustomizationFile(inputId, outputId, previewId) { const preview=do
         setPayModalState('success', `Payment received. Order ID: ${data.orderId}${data.paymentId ? ` · Payment ID: ${data.paymentId}` : ''}`);
         return;
       }
-      if (manual && statusEl) statusEl.textContent = data?.message || 'Waiting for payment confirmation…';
+      if (!res.ok) {
+        if (manual && statusEl) statusEl.textContent = data?.reason || data?.message || `Status check failed (${res.status})`;
+        return;
+      }
+      if (manual && statusEl) statusEl.textContent = data?.message || 'Waiting for payment capture from Razorpay…';
     } catch (err) {
       if (manual && statusEl) statusEl.textContent = err.message || 'Could not check payment status right now.';
     }
+  }
+  function formatApiErrorMessage(data, status) {
+    const base = data?.message || data?.reason || data?.error || `Request failed (${status})`;
+    const code = data?.errorCode ? `[${data.errorCode}] ` : '';
+    const extra = data?.missingEnv?.length ? ` Missing: ${data.missingEnv.join(', ')}.` : '';
+    return `${code}${base}${extra}`;
   }
   async function loadInlineCheckoutQr(forceNew = false) {
     if (!forceNew && inlineQrSession) return;
@@ -2608,10 +2610,9 @@ function clearCustomizationFile(inputId, outputId, previewId) { const preview=do
     const card = document.getElementById('payInlineQrCard');
     const statusEl = document.getElementById('payInlineQrStatus');
     const genBtn = document.getElementById('payQrGenerateBtn');
-    const manualBox = document.getElementById('payInlineManualBox');
-    const autoActions = document.getElementById('payInlineAutoActions');
+    const amtEl = document.getElementById('payInlineQrAmount');
     const modeLabel = document.getElementById('payInlineQrModeLabel');
-    setPayModalState('creating_order', 'Generating UPI QR code…');
+    setPayModalState('creating_order', 'Creating live Razorpay UPI QR…');
     try {
       const response = await fetch('/api/razorpay/qr', {
         method: 'POST',
@@ -2619,40 +2620,28 @@ function clearCustomizationFile(inputId, outputId, previewId) { const preview=do
         body: JSON.stringify(ctx.request)
       });
       const data = await parseResponse(response);
-      if (!response.ok || !data?.ok) {
-        setPayModalState('failed', data?.message || data?.error || `Request failed (${response.status})`);
-        return;
-      }
-      if (data.fallbackToCheckout && !data.qrImageUrl) {
-        setPayModalState('idle');
-        if (statusEl) statusEl.textContent = data.message || 'Opening Razorpay Checkout for UPI QR…';
-        await submitPaymentCheckoutModal('qr', data);
+      if (!response.ok || !data?.ok || !data.qrImageUrl || !/^https:\/\//i.test(String(data.qrImageUrl))) {
+        if (card) card.hidden = true;
+        if (genBtn) genBtn.hidden = false;
+        setPayModalState('failed', formatApiErrorMessage(data, response.status));
         return;
       }
       inlineQrSession = data;
       inlineQrCartSig = getCartSig();
       document.getElementById('payInlineQrImage').src = data.qrImageUrl;
+      if (amtEl) amtEl.textContent = `₹${(Number(data.amount) / 100).toLocaleString('en-IN')}`;
       if (card) card.hidden = false;
       if (genBtn) genBtn.hidden = true;
-      const isManual = data.mode === 'razorpay_me_qr';
-      if (manualBox) manualBox.hidden = !isManual;
-      if (autoActions) autoActions.hidden = isManual;
-      if (modeLabel) modeLabel.textContent = isManual ? 'Official Razorpay.me payment page QR' : 'Scan with GPay, PhonePe, Paytm, or BHIM';
-      if (isManual) {
-        const direct = document.getElementById('payInlineDirectLink');
-        const amt = Number(data.amountRupees || (Number(data.amount) / 100)).toLocaleString('en-IN');
-        if (direct && data.paymentUrl) { direct.href = data.paymentUrl; direct.textContent = `Pay ₹${amt} on Razorpay.me`; }
-        if (statusEl) statusEl.textContent = data.message || 'Scan to pay, then confirm your Payment ID on WhatsApp.';
-        startInlineQrCountdown(0);
-      } else {
-        savePaymentSession({ orderRecordId: data.orderRecordId, razorpayOrderId: data.orderId });
-        if (statusEl) statusEl.textContent = 'Waiting for payment… this updates automatically once paid.';
-        startInlineQrCountdown(data.expiresAt || (Date.now() + 15 * 60 * 1000));
-        inlineQrPollTimer = setInterval(() => checkInlineQrStatus(false), 4000);
-      }
+      if (modeLabel) modeLabel.textContent = 'Scan with GPay, PhonePe, Paytm, or BHIM';
+      savePaymentSession({ orderRecordId: data.orderRecordId, razorpayOrderId: data.orderId });
+      if (statusEl) statusEl.textContent = 'Waiting for payment capture from Razorpay… updates every 4 seconds.';
+      startInlineQrCountdown(data.expiresAt || (Date.now() + 15 * 60 * 1000));
+      inlineQrPollTimer = setInterval(() => checkInlineQrStatus(false), 4000);
       setPayModalState('checkout_open');
     } catch (error) {
-      setPayModalState('failed', error.message || 'Network error while generating QR.');
+      if (card) card.hidden = true;
+      if (genBtn) genBtn.hidden = false;
+      setPayModalState('failed', error.message || 'Network error while generating Razorpay QR.');
     }
   }
   async function verifyPendingCheckoutPayment(payment, orderRecordId) {
@@ -2710,45 +2699,71 @@ function clearCustomizationFile(inputId, outputId, previewId) { const preview=do
         });
         order = await parseResponse(response);
         if (!response.ok || !order?.ok || !order.orderRecordId || !order.orderId || !order.keyId) {
-          setPayModalState('failed', order?.message || order?.error || `Request failed (${response.status})`);
+          setPayModalState('failed', formatApiErrorMessage(order, response.status));
           return;
         }
       }
       savePaymentSession({ orderRecordId: order.orderRecordId, razorpayOrderId: order.orderId });
-      const Razorpay = await loadRazorpay();
+      let Razorpay;
+      try {
+        Razorpay = await loadRazorpay();
+      } catch (sdkErr) {
+        const errMsg = sdkErr?.message || 'Razorpay Checkout SDK failed to load.';
+        setPayModalState('failed', `${errMsg} Switching to Dynamic QR tab…`);
+        setTimeout(() => {
+          if (payModalState !== 'success') {
+            activePayTab = 'qr';
+            document.querySelectorAll('[data-pay-tab]').forEach(btn => {
+              const active = btn.dataset.payTab === 'qr';
+              btn.classList.toggle('is-active', active);
+              btn.setAttribute('aria-selected', String(active));
+            });
+            document.querySelectorAll('[data-pay-pane]').forEach(pane => {
+              pane.hidden = pane.dataset.payPane !== 'qr';
+            });
+            loadInlineCheckoutQr(true);
+          }
+        }, 400);
+        return;
+      }
       const upiIdInput = method === 'upi_id' ? String(document.getElementById('payUpiId')?.value || '').trim() : '';
       const prefill = { name: ctx.customer.name, contact: ctx.customer.phone };
       if (upiIdInput) prefill.vpa = upiIdInput;
-      const checkout = new Razorpay({
-        key: order.keyId,
-        amount: order.amount,
-        currency: order.currency || 'INR',
-        name: 'SK Graphics',
-        description: 'SK Graphics order',
-        order_id: order.orderId,
-        config: razorpayDisplayConfig(method, selectedUpiApp),
-        retry: { enabled: true, max_count: 3 },
-        theme: { color: '#2b76a6' },
-        prefill,
-        handler: async payment => {
-          await verifyPendingCheckoutPayment(payment, order.orderRecordId);
-        },
-        modal: {
-          confirm_close: true,
-          backdropclose: false,
-          ondismiss: () => {
-            if (payModalState === 'checkout_open' || payModalState === 'creating_order') {
-              setPayModalState('idle');
+      try {
+        const checkout = new Razorpay({
+          key: order.keyId,
+          amount: order.amount,
+          currency: order.currency || 'INR',
+          name: 'SK Graphics',
+          description: 'SK Graphics order',
+          order_id: order.orderId,
+          config: razorpayDisplayConfig(method),
+          retry: { enabled: true, max_count: 3 },
+          theme: { color: '#2b76a6' },
+          prefill,
+          handler: async payment => {
+            await verifyPendingCheckoutPayment(payment, order.orderRecordId);
+          },
+          modal: {
+            confirm_close: true,
+            backdropclose: false,
+            ondismiss: () => {
+              if (payModalState === 'checkout_open' || payModalState === 'creating_order') {
+                setPayModalState('idle');
+              }
             }
           }
-        }
-      });
-      checkout.on('payment.failed', failure => {
-        const reason = failure?.error?.description || failure?.error?.reason || 'Payment failed.';
-        setPayModalState('failed', reason);
-      });
-      setPayModalState('checkout_open');
-      checkout.open();
+        });
+        checkout.on('payment.failed', failure => {
+          const code = failure?.error?.code ? `[${failure.error.code}] ` : '';
+          const reason = failure?.error?.description || failure?.error?.reason || 'Payment failed.';
+          setPayModalState('failed', `${code}${reason}`);
+        });
+        setPayModalState('checkout_open');
+        checkout.open();
+      } catch (openErr) {
+        setPayModalState('failed', openErr?.message || 'Razorpay Checkout could not open.');
+      }
     } catch (error) {
       setPayModalState('failed', error.message || 'Payment request failed.');
     }
@@ -2874,42 +2889,11 @@ function clearCustomizationFile(inputId, outputId, previewId) { const preview=do
         throw new Error((data && (data.message || data.error)) || `QR generation failed (${response ? response.status : 'error'}).`);
       }
 
-      // Guaranteed scannable Razorpay.me QR mode (manual verification) when API keys/DB aren't configured yet
-      if (data.mode === 'razorpay_me_qr' && data.qrImageUrl) {
-        stopQrPolling();
-        activeQrSession = { ...data, customer, notes: request.notes, total: data.amountRupees || (Number(data.amount) / 100) };
-        setQrModalMode('razorpay_me_qr');
-        document.getElementById('upiQrImage').src = data.qrImageUrl;
-        const formattedAmt = `₹${Number(data.amountRupees || (Number(data.amount) / 100)).toLocaleString('en-IN')}`;
-        document.getElementById('upiQrAmount').textContent = formattedAmt;
-        const payLink = document.getElementById('qrDirectPayLink');
-        if (payLink && data.paymentUrl) {
-          payLink.href = data.paymentUrl;
-          payLink.innerHTML = `<i class="fas fa-external-link-alt"></i> Pay ${formattedAmt} on Razorpay.me`;
-        }
-        const manualInput = document.getElementById('qrManualPaymentId');
-        if (manualInput) manualInput.value = '';
-        setQrStatus('Scan this QR or tap Pay on Razorpay.me. After paying, paste your Payment ID below and send on WhatsApp.');
-        const expiryEl = document.getElementById('upiQrExpiry');
-        if (expiryEl) expiryEl.textContent = 'Official Razorpay.me payment page · Manual confirmation via Payment ID';
-        document.getElementById('qrOverlay').classList.add('open');
-        syncOverlayScrollLock();
-        setPaymentStatus('Razorpay.me QR code is open. Complete payment and share your Payment ID on WhatsApp.', 'ok');
-        resetPaymentState();
-        return;
-      }
-
-      if (!data.orderRecordId || !data.orderId) {
-        throw new Error(data.message || `QR generation failed (${response.status}).`);
+      if (!data.orderRecordId || !data.orderId || !data.qrImageUrl || !/^https:\/\//i.test(String(data.qrImageUrl))) {
+        throw new Error(formatApiErrorMessage(data, response ? response.status : 502));
       }
       savePaymentSession({ orderRecordId: data.orderRecordId, razorpayOrderId: data.orderId });
       hidePaymentBanner();
-      if (data.fallbackToCheckout || !data.qrImageUrl) {
-        resetPaymentState();
-        setPaymentStatus(data.message || 'Opening secure Razorpay Checkout for UPI/QR payment…', 'warn');
-        await startRazorpayPayment('qr', data);
-        return;
-      }
       activeQrSession = {
         ...data,
         customer,
