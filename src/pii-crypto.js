@@ -53,17 +53,29 @@ function decodeKeyMaterial(raw) {
   return null;
 }
 
-/** True when a valid 32-byte PII_ENCRYPTION_KEY is configured. */
-function piiEncryptionEnabled(env = process.env) {
-  return Boolean(decodeKeyMaterial(env.PII_ENCRYPTION_KEY));
+let warnedMissingKeyNonLive = false;
+
+/** Strict 64-hex validator for active PII_ENCRYPTION_KEY (32 random bytes). */
+function decodeActiveHexKey(raw) {
+  if (!raw || typeof raw !== "string") return null;
+  const trimmed = cleanEnv(raw);
+  if (!trimmed || !HEX_32_PATTERN.test(trimmed)) return null;
+  const key = Buffer.from(trimmed, "hex");
+  return key.length === 32 ? key : null;
 }
 
-/** True in live Razorpay mode, Vercel Production, or NODE_ENV=production, where plaintext PII storage is forbidden. */
+/** True when a valid 64-hex (32-byte) PII_ENCRYPTION_KEY is configured. */
+function piiEncryptionEnabled(env = process.env) {
+  return Boolean(decodeActiveHexKey(env.PII_ENCRYPTION_KEY));
+}
+
+/** True in live Razorpay mode, Vercel Production, NODE_ENV=production, or ENFORCE_ENV_VALIDATION=true. */
 function isPiiEncryptionRequired(env = process.env) {
   const mode = cleanEnv(env.RAZORPAY_MODE).toLowerCase();
   const vercelEnv = cleanEnv(env.VERCEL_ENV).toLowerCase();
   const nodeEnv = cleanEnv(env.NODE_ENV).toLowerCase();
-  return mode === "live" || vercelEnv === "production" || nodeEnv === "production";
+  const enforce = cleanEnv(env.ENFORCE_ENV_VALIDATION).toLowerCase() === "true";
+  return mode === "live" || vercelEnv === "production" || nodeEnv === "production" || enforce;
 }
 
 /** Non-secret diagnostic snapshot of PII encryption key readiness for health checks and route guards. */
@@ -71,13 +83,12 @@ function inspectPiiKeyConfig(env = process.env) {
   const raw = cleanEnv(env.PII_ENCRYPTION_KEY);
   const configured = Boolean(raw);
   const isHex64 = configured && HEX_32_PATTERN.test(raw);
-  const decoded = configured ? decodeKeyMaterial(raw) : null;
-  const valid = Boolean(decoded);
+  const valid = Boolean(configured && decodeActiveHexKey(raw));
   const required = isPiiEncryptionRequired(env);
   const keyIdRaw = cleanEnv(env.PII_ENCRYPTION_KEY_ID);
   const keyIdValid = !keyIdRaw || KEY_ID_PATTERN.test(keyIdRaw);
   const prevParsed = parsePreviousKeys(env.PII_ENCRYPTION_KEYS_PREVIOUS);
-  const format = !configured ? "missing" : isHex64 ? "hex64" : valid ? "base64_32" : "invalid";
+  const format = !configured ? "missing" : isHex64 ? "hex64" : "invalid";
 
   let errorCode = null;
   let message = "";
@@ -110,11 +121,11 @@ function parseKeyMaterial(raw, label = "PII_ENCRYPTION_KEY") {
       `${label} is not set, so encrypted customer data cannot be read or indexed. ${KEY_GEN_HINT}`
     );
   }
-  const key = decodeKeyMaterial(raw);
+  const key = label === "PII_ENCRYPTION_KEY" ? decodeActiveHexKey(raw) : decodeKeyMaterial(raw);
   if (!key) {
     throw createPiiKeyError(
       "PII_ENCRYPTION_KEY_INVALID",
-      `${label} must be a 64-character hex string (32 random bytes, or canonical base64). ${KEY_GEN_HINT}`
+      `${label} must be a 64-character hex string (32 random bytes). ${KEY_GEN_HINT}`
     );
   }
   return key;
@@ -231,9 +242,13 @@ function encryptPII(value, context) {
         `PII_ENCRYPTION_KEY is required in live mode before storing customer data. ${KEY_GEN_HINT}`
       );
     }
+    if (!warnedMissingKeyNonLive) {
+      warnedMissingKeyNonLive = true;
+      console.warn(`PII_ENCRYPTION_KEY is not set (non-live preview fallback active). ${KEY_GEN_HINT}`);
+    }
     return plaintext;
   }
-  if (!decodeKeyMaterial(rawKey)) {
+  if (!decodeActiveHexKey(rawKey)) {
     throw createPiiKeyError(
       "PII_ENCRYPTION_KEY_INVALID",
       `PII_ENCRYPTION_KEY must be a 64-character hex string (32 random bytes). ${KEY_GEN_HINT}`
@@ -326,9 +341,13 @@ function phoneLookupHash(value) {
         `PII_ENCRYPTION_KEY is required in live mode before indexing customer phone data. ${KEY_GEN_HINT}`
       );
     }
+    if (!warnedMissingKeyNonLive) {
+      warnedMissingKeyNonLive = true;
+      console.warn(`PII_ENCRYPTION_KEY is not set (non-live preview fallback active). ${KEY_GEN_HINT}`);
+    }
     return crypto.createHash("sha256").update(`sk-graphics:phone-index:plain:v1:${digits}`).digest("hex");
   }
-  if (!decodeKeyMaterial(rawKey)) {
+  if (!decodeActiveHexKey(rawKey)) {
     throw createPiiKeyError(
       "PII_ENCRYPTION_KEY_INVALID",
       `PII_ENCRYPTION_KEY must be a 64-character hex string (32 random bytes) before indexing customer phone data. ${KEY_GEN_HINT}`
@@ -342,7 +361,7 @@ function phoneLookupHashes(value) {
   const digits = lastTenDigits(value);
   if (!digits) return [];
   const rawKey = cleanEnv(process.env.PII_ENCRYPTION_KEY);
-  if (rawKey && !decodeKeyMaterial(rawKey)) {
+  if (rawKey && !decodeActiveHexKey(rawKey)) {
     throw createPiiKeyError(
       "PII_ENCRYPTION_KEY_INVALID",
       `PII_ENCRYPTION_KEY must be a 64-character hex string (32 random bytes) before indexing customer phone data. ${KEY_GEN_HINT}`

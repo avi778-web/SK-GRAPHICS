@@ -97,6 +97,16 @@ function createWebhookHandler({ ensureDatabase, WebhookEvent = require("../model
       await WebhookEvent.updateOne({ eventId }, { $set: { status: result.ignored ? "ignored" : "processed", outcome: String(result.outcome || "").slice(0, 80), processedAt: new Date() }, $unset: { error: "", lockedAt: "" } });
       return res.json({ ok: true, outcome: result.outcome });
     } catch (error) {
+      if (error?.code === "PII_ENCRYPTION_KEY_MISSING" || error?.code === "PII_ENCRYPTION_KEY_INVALID") {
+        console.error("RAZORPAY WEBHOOK PII KEY ERROR:", payload.event, error.code);
+        await WebhookEvent.updateOne({ eventId }, { $set: { status: "failed", error: error.code }, $unset: { lockedAt: "" } }).catch(() => {});
+        return res.status(503).set("Retry-After", "60").json({
+          ok: false,
+          errorCode: error.code,
+          message: error.message,
+          missingEnv: error.code === "PII_ENCRYPTION_KEY_MISSING" ? ["PII_ENCRYPTION_KEY"] : []
+        });
+      }
       console.error("RAZORPAY WEBHOOK PROCESSING ERROR:", payload.event, error.message);
       await WebhookEvent.updateOne({ eventId }, { $set: { status: "failed", error: String(error.message || "error").slice(0, 400) }, $unset: { lockedAt: "" } }).catch(() => {});
       // Non-2xx => Razorpay retries the delivery with backoff.

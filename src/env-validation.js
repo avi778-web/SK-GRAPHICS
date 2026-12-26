@@ -152,8 +152,8 @@ function validateEnv({ env = process.env, strict } = {}) {
   const piiKeyHint = "Generate one with: node -e \"console.log(require('crypto').randomBytes(32).toString('hex'))\"";
   if (!piiKey) {
     (isStrict ? errors : warnings).push(`PII_ENCRYPTION_KEY is missing (required in live mode before accepting orders). ${piiKeyHint}`);
-  } else if (!decodePiiKey(piiKey)) {
-    errors.push(`PII_ENCRYPTION_KEY must encode exactly 32 bytes as 64 hex chars (or canonical base64). ${piiKeyHint}`);
+  } else if (!/^[0-9a-f]{64}$/i.test(piiKey)) {
+    errors.push(`PII_ENCRYPTION_KEY must be a 64-character hex string (32 random bytes). ${piiKeyHint}`);
   } else {
     checks.piiEncryptionKey = true;
   }

@@ -1369,6 +1369,7 @@ app.get("/api/payments/health", async (req, res) => {
     razorpayMode: rzpInfo.razorpayMode,
     keyPrefixMatch: rzpInfo.keyPrefixMatch,
     webhookSecretConfigured: rzpInfo.webhookSecretConfigured,
+    piiKeyConfigured: piiInfo.valid,
     piiKeyStatus,
     missingEnv,
     checks,
