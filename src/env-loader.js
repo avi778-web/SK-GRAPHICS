@@ -50,7 +50,7 @@ function loadEnv({ rootDir = path.resolve(__dirname, ".."), cwd = process.cwd(),
 
     let fileInjectedCount = 0;
     for (const [key, rawValue] of Object.entries(parsed)) {
-      if (Object.prototype.hasOwnProperty.call(env, key) && env[key] !== undefined) continue;
+      if (Object.prototype.hasOwnProperty.call(env, key) && env[key] !== undefined && String(env[key]).trim() !== "") continue;
       env[key] = rawValue;
       loadedKeys.add(key);
       fileInjectedCount += 1;
