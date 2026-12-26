@@ -1590,6 +1590,9 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
       <div class="pay-state is-success" id="payStateSuccess" hidden aria-live="polite">
         <i class="fas fa-check-circle" style="font-size:30px" aria-hidden="true"></i>
         <p id="paySuccessText"></p>
+        <div class="pay-state-links">
+          <a class="btn btn-outline" id="payReceiptLink" href="#" target="_blank" rel="noopener noreferrer" hidden><i class="fas fa-receipt" aria-hidden="true"></i> View Receipt</a>
+        </div>
       </div>
     </div>
     <div class="pay-modal-ftr">
@@ -2516,7 +2519,18 @@ function clearCustomizationFile(inputId, outputId, previewId) { const preview=do
       document.getElementById('payErrorText').textContent = message;
       updatePaySupportLink(message);
     }
-    if (isSuccess) document.getElementById('paySuccessText').textContent = message;
+    if (isSuccess) {
+      document.getElementById('paySuccessText').textContent = message;
+      const receiptLink = document.getElementById('payReceiptLink');
+      if (receiptLink) {
+        const hasReceipt = Boolean(verifiedPayment?.orderRecordId && verifiedPayment?.razorpayOrderId);
+        receiptLink.hidden = !hasReceipt;
+        if (hasReceipt) receiptLink.href = paymentReceiptUrl(verifiedPayment);
+      }
+    } else {
+      const receiptLink = document.getElementById('payReceiptLink');
+      if (receiptLink) receiptLink.hidden = true;
+    }
     if (proceedBtn) proceedBtn.disabled = busy;
     if (doneBtn) doneBtn.hidden = !isSuccess;
     if (cancelBtn) { cancelBtn.hidden = isSuccess; cancelBtn.disabled = busy; }
@@ -2582,6 +2596,10 @@ function clearCustomizationFile(inputId, outputId, previewId) { const preview=do
   }
   function closePaymentCheckoutModal() {
     if (isPayModalBusy()) return;
+    if (payModalState === 'success' && verifiedPayment?.paymentStatus === 'paid') {
+      finishPaymentCheckoutModal();
+      return;
+    }
     stopInlineQrTimers();
     const overlay = document.getElementById('paymentCheckoutOverlay');
     overlay.classList.remove('open');
@@ -2591,9 +2609,47 @@ function clearCustomizationFile(inputId, outputId, previewId) { const preview=do
   }
   function finishPaymentCheckoutModal() {
     stopInlineQrTimers();
+    const paid = verifiedPayment?.paymentStatus === 'paid' ? verifiedPayment : null;
+    const overlay = document.getElementById('paymentCheckoutOverlay');
+    if (paid && cart.length) {
+      const breakdown = getCheckoutBreakdown();
+      const paidItems = [...cart];
+      const total = getCartTotal();
+      const customer = getCheckoutCustomer();
+      const notes = String(document.getElementById('custNotes')?.value || '').trim();
+      const methodLabel = paid.method ? `Razorpay (${paid.method})` : (lastCheckoutMethod === 'qr' ? 'Razorpay (UPI QR)' : 'Razorpay');
+      const orderId = paid.orderId || paid.razorpayOrderId || '';
+      const paymentId = paid.paymentId || paid.transactionId || '';
+      latestWhatsAppOrderMessage = buildWhatsAppOrderMessage(orderId, customer, paidItems, breakdown, methodLabel, 'paid and verified', notes, paymentId);
+      clearPaymentSession();
+      inlineQrSession = null;
+      inlineQrCartSig = '';
+      overlay.classList.remove('open');
+      overlay.setAttribute('aria-hidden', 'true');
+      setPayModalState('idle');
+      closeOrderModal();
+      showSuccessModal(orderId, total, methodLabel, paidItems, paymentId);
+      cart = [];
+      couponApplied = null;
+      verifiedPayment = null;
+      pendingPayment = null;
+      orderToken = createOrderToken();
+      couponReservationToken = orderToken;
+      try { localStorage.setItem('sk_graphics_order_completed', 'true'); } catch (_) {}
+      updateCartUI();
+      document.getElementById('orderForm')?.reset();
+      updatePaymentPanel();
+      updateFirstOrderBadge();
+      resetInlineQrView();
+      syncOverlayScrollLock();
+      return;
+    }
     inlineQrSession = null;
-    closePaymentCheckoutModal();
+    overlay.classList.remove('open');
+    overlay.setAttribute('aria-hidden', 'true');
+    setPayModalState('idle');
     closeOrderModal();
+    syncOverlayScrollLock();
   }
   function openCheckoutWhatsAppFallback() {
     const msg = buildCheckoutSupportMessage('Hi SK Graphics! I would like to confirm my order on WhatsApp.');
@@ -2642,7 +2698,14 @@ function clearCustomizationFile(inputId, outputId, previewId) { const preview=do
       const data = await parseResponse(res);
       if (data?.paid) {
         stopInlineQrTimers();
-        verifiedPayment = { ...data, paymentStatus: 'paid', transactionId: data.paymentId, razorpayOrderId: inlineQrSession.orderId };
+        verifiedPayment = {
+          ...data,
+          paymentStatus: 'paid',
+          orderRecordId: data.orderRecordId || inlineQrSession.orderRecordId,
+          transactionId: data.paymentId,
+          razorpayOrderId: inlineQrSession.orderId,
+          method: data.method || 'UPI QR'
+        };
         pendingPayment = null;
         setPayModalState('success', `Payment received. Order ID: ${data.orderId}${data.paymentId ? ` · Payment ID: ${data.paymentId}` : ''}`);
         return;
@@ -2720,7 +2783,14 @@ function clearCustomizationFile(inputId, outputId, previewId) { const preview=do
         setPayModalState('retry', vData?.message || vData?.error || `Verification failed (${vRes.status})`);
         return;
       }
-      verifiedPayment = { ...vData, paymentStatus: 'paid', transactionId: vData.paymentId, razorpayOrderId: payment.razorpay_order_id };
+      verifiedPayment = {
+        ...vData,
+        paymentStatus: 'paid',
+        orderRecordId: vData.orderRecordId || orderRecordId,
+        transactionId: vData.paymentId,
+        razorpayOrderId: payment.razorpay_order_id,
+        method: vData.method || ''
+      };
       pendingPayment = null;
       stopInlineQrTimers();
       setPayModalState('success', `Payment completed. Order ID: ${vData.orderId}${vData.paymentId ? ` · Payment ID: ${vData.paymentId}` : ''}${vData.method ? ` · Method: ${vData.method}` : ''}`);
@@ -2759,12 +2829,27 @@ function clearCustomizationFile(inputId, outputId, previewId) { const preview=do
           body: JSON.stringify(ctx.request)
         });
         order = await parseResponse(response);
+        if (response.status === 409 && order?.code === 'ALREADY_PAID' && order.receipt) {
+          savePaymentSession(order.receipt);
+          verifiedPayment = {
+            paymentStatus: 'paid',
+            orderRecordId: order.receipt.orderRecordId,
+            razorpayOrderId: order.receipt.razorpayOrderId,
+            orderId: order.receipt.orderId || order.receipt.razorpayOrderId,
+            paymentId: order.receipt.paymentId || '',
+            transactionId: order.receipt.paymentId || '',
+            method: order.receipt.method || ''
+          };
+          setPayModalState('success', 'This order was already paid and verified. Open your receipt or tap Done.');
+          return;
+        }
         if (!response.ok || !order?.ok || !order.orderRecordId || !order.orderId || !order.keyId) {
           setPayModalState('failed', formatApiErrorMessage(order, response.status));
           return;
         }
       }
       savePaymentSession({ orderRecordId: order.orderRecordId, razorpayOrderId: order.orderId });
+      fetch('/api/payments/checkout-opened', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ orderRecordId: order.orderRecordId, razorpayOrderId: order.orderId }) }).catch(() => {});
       let Razorpay;
       try {
         Razorpay = await loadRazorpay();

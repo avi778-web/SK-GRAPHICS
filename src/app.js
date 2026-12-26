@@ -1265,24 +1265,46 @@ app.get("/api/payments/health", async (req, res) => {
   const deploymentCredentials = getTestRazorpayCredentials();
   const databaseReady = await ensureDatabase();
   const envStatus = validateEnv({ env: process.env });
+  const rzpInfo = paymentConfig.inspectRazorpayConfig(process.env);
   const keyMode = credentials?.mode || "unconfigured";
+  const missingEnv = [];
+  if (!String(process.env.MONGODB_URI || process.env.MONGODB_CONNECTION_STRING_3 || process.env.MONGODB_CONNECTION_STRING || process.env.MONGO_URI || "").trim()) {
+    missingEnv.push("MONGODB_URI");
+  }
+  for (const name of rzpInfo.missingEnv) {
+    if (!missingEnv.includes(name)) missingEnv.push(name);
+  }
   res.set("Cache-Control", "no-store");
   const checks = {
     database: databaseReady,
     razorpayKeys: Boolean(credentials),
-    razorpayMode: String(process.env.RAZORPAY_MODE || "").toLowerCase() || "not set",
-    webhookSecret: envStatus.checks.razorpayWebhookSecret,
+    razorpayMode: rzpInfo.razorpayMode,
+    keyPrefixMatch: rzpInfo.keyPrefixMatch,
+    webhookSecret: rzpInfo.webhookSecretConfigured,
     customerDataEncryption: piiEncryptionEnabled(),
     fileStorage: envStatus.checks.blobReadWriteToken,
     adminPanel: envStatus.checks.adminApiToken,
     adminViewerPanel: envStatus.checks.adminViewerToken,
     piiKeyring: envStatus.checks.piiKeyring
   };
-  // Plain-English list of what is missing (variable NAMES only, never values) so a misconfigured deploy is obvious.
   const problems = [...envStatus.errors, ...envStatus.warnings];
   if (!databaseReady && !problems.some(p => p.includes("MONGODB_URI"))) problems.unshift("MONGODB_URI is missing or the database is unreachable: orders cannot be saved.");
-  if (!credentials && !problems.some(p => p.includes("RAZORPAY_KEY_ID"))) problems.push("Razorpay is off: set RAZORPAY_MODE=live (Production) plus RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET for that mode.");
-  return res.json({ ok: true, environment: process.env.VERCEL_ENV || "development", keyMode, databaseReady, blobStorageReady: envStatus.checks.blobReadWriteToken, checkoutReady: Boolean(deploymentCredentials && databaseReady), checks, problems });
+  if (!credentials && !problems.some(p => p.includes("RAZORPAY_KEY_ID"))) problems.push("Razorpay is off: set RAZORPAY_MODE=live (Production) or RAZORPAY_MODE=test (dev/staging) plus matching RAZORPAY_KEY_ID and RAZORPAY_KEY_SECRET.");
+  const checkoutReady = Boolean(deploymentCredentials && databaseReady && rzpInfo.keyPrefixMatch);
+  return res.json({
+    ok: Boolean(envStatus.ok && rzpInfo.keyPrefixMatch && databaseReady && rzpInfo.webhookSecretConfigured),
+    environment: process.env.VERCEL_ENV || "development",
+    keyMode,
+    databaseReady,
+    blobStorageReady: envStatus.checks.blobReadWriteToken,
+    checkoutReady,
+    razorpayMode: rzpInfo.razorpayMode,
+    keyPrefixMatch: rzpInfo.keyPrefixMatch,
+    webhookSecretConfigured: rzpInfo.webhookSecretConfigured,
+    missingEnv,
+    checks,
+    problems
+  });
 });
 
 async function prepareStandardRazorpayOrder(req) {
@@ -1339,21 +1361,20 @@ async function prepareStandardRazorpayOrder(req) {
   const credentials = getTestRazorpayCredentials();
   const razorpay = getRazorpay();
   if (!credentials || !razorpay) {
-    const issues = paymentConfig.diagnoseRazorpayConfig();
-    const missingEnv = [];
-    for (const key of ["RAZORPAY_MODE", "RAZORPAY_KEY_ID", "RAZORPAY_KEY_SECRET"]) {
-      if (!String(process.env[key] || "").trim() && !(key === "RAZORPAY_KEY_ID" && String(process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID || "").trim())) {
-        missingEnv.push(key);
-      }
-    }
+    const rzpInfo = paymentConfig.inspectRazorpayConfig(process.env);
+    const hasMismatch = Boolean(rzpInfo.keyPrefix && (rzpInfo.razorpayMode === "live" || rzpInfo.razorpayMode === "test") && !rzpInfo.keyPrefixMatch);
     return {
       status: 503,
       body: {
         ok: false,
-        errorCode: "RAZORPAY_NOT_CONFIGURED",
-        message: `Razorpay is not configured (${issues.join("; ")}).`,
-        issues,
-        missingEnv
+        errorCode: hasMismatch ? "RAZORPAY_MODE_MISMATCH" : "RAZORPAY_NOT_CONFIGURED",
+        razorpayMode: rzpInfo.razorpayMode,
+        keyPrefixMatch: rzpInfo.keyPrefixMatch,
+        message: hasMismatch
+          ? `Mode mismatch: RAZORPAY_MODE='${rzpInfo.razorpayMode}' cannot be paired with '${rzpInfo.keyPrefix}' keys.`
+          : `Razorpay is not configured (${rzpInfo.issues.join("; ")}).`,
+        issues: rzpInfo.issues,
+        missingEnv: rzpInfo.missingEnv
       }
     };
   }

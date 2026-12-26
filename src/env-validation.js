@@ -1,6 +1,6 @@
 "use strict";
 
-const { cleanEnv } = require("./payments/config");
+const { cleanEnv, cleanMode } = require("./payments/config");
 const { decodeKeyMaterial, parsePreviousKeys, KEY_ID_PATTERN } = require("./pii-crypto");
 
 const KEY_PREFIX = /^rzp_(test|live)_/;
@@ -21,9 +21,9 @@ function getMongoUri(env = process.env) {
 }
 
 function isLiveEnvironment(env = process.env) {
-  const mode = cleanEnv(env.RAZORPAY_MODE).toLowerCase();
-  const vercelEnv = cleanEnv(env.VERCEL_ENV).toLowerCase();
-  const nodeEnv = cleanEnv(env.NODE_ENV).toLowerCase();
+  const mode = cleanMode(env.RAZORPAY_MODE);
+  const vercelEnv = cleanEnv(env.VERCEL_ENV, { stripComment: true }).toLowerCase();
+  const nodeEnv = cleanEnv(env.NODE_ENV, { stripComment: true }).toLowerCase();
   return mode === "live" || vercelEnv === "production" || nodeEnv === "production";
 }
 
@@ -37,10 +37,10 @@ function validateEnv({ env = process.env, strict } = {}) {
     ? Boolean(strict)
     : isLiveEnvironment(env) || enforceFlag;
 
-  const mode = cleanEnv(env.RAZORPAY_MODE).toLowerCase();
-  const keyId = cleanEnv(env.RAZORPAY_KEY_ID || env.NEXT_PUBLIC_RAZORPAY_KEY_ID);
-  const keySecret = cleanEnv(env.RAZORPAY_KEY_SECRET);
-  const webhookSecret = cleanEnv(env.RAZORPAY_WEBHOOK_SECRET);
+  const mode = cleanMode(env.RAZORPAY_MODE);
+  const keyId = cleanEnv(env.RAZORPAY_KEY_ID || env.NEXT_PUBLIC_RAZORPAY_KEY_ID, { stripComment: true });
+  const keySecret = cleanEnv(env.RAZORPAY_KEY_SECRET, { stripComment: true });
+  const webhookSecret = cleanEnv(env.RAZORPAY_WEBHOOK_SECRET, { stripComment: true });
   const mongoUri = getMongoUri(env);
   const blobToken = cleanEnv(env.BLOB_READ_WRITE_TOKEN);
   const adminToken = cleanEnv(env.ADMIN_API_TOKEN);
@@ -102,6 +102,8 @@ function validateEnv({ env = process.env, strict } = {}) {
   // 4. RAZORPAY_WEBHOOK_SECRET
   if (!webhookSecret) {
     (isStrict ? errors : warnings).push("RAZORPAY_WEBHOOK_SECRET is missing.");
+  } else if (/^https?:\/\//i.test(webhookSecret)) {
+    errors.push("RAZORPAY_WEBHOOK_SECRET must be the Razorpay webhook signing secret, not a URL.");
   } else if (webhookSecret.length < 8) {
     errors.push("RAZORPAY_WEBHOOK_SECRET must be at least 8 characters.");
   } else {
