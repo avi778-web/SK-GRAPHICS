@@ -1510,15 +1510,15 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
           </details>
 
           <details class="pay-accordion" id="payCardAccordion">
-            <summary><i class="fas fa-credit-card" aria-hidden="true"></i>&nbsp;Card (Debit / Credit)</summary>
+            <summary><i class="fas fa-credit-card" aria-hidden="true"></i>&nbsp;Card (Visa, Mastercard, RuPay, Amex)</summary>
             <div class="pay-accordion-body">
-              <p class="pay-mode-note">Card details are collected inside Razorpay Checkout when you tap below.</p>
+              <p class="pay-mode-note">Debit and credit card details are entered inside Razorpay Checkout.</p>
               <button type="button" class="btn btn-outline" onclick="submitPaymentCheckoutModal('card')">Pay with Card</button>
             </div>
           </details>
 
           <details class="pay-accordion" id="payNbAccordion">
-            <summary><i class="fas fa-university" aria-hidden="true"></i>&nbsp;NetBanking</summary>
+            <summary><i class="fas fa-university" aria-hidden="true"></i>&nbsp;NetBanking (All supported Indian banks)</summary>
             <div class="pay-accordion-body">
               <div class="pay-field">
                 <label for="payBankSelect">Preferred Bank</label>
@@ -1529,9 +1529,29 @@ body.search-mode #products{position:static;margin-top:0;background:#fff}
                   <option value="UTIB">Axis Bank</option>
                   <option value="KKBK">Kotak Mahindra Bank</option>
                   <option value="PUNB">Punjab National Bank</option>
+                  <option value="BARB">Bank of Baroda</option>
+                  <option value="CNRB">Canara Bank</option>
+                  <option value="IDFB">IDFC FIRST Bank</option>
+                  <option value="INDB">IndusInd Bank</option>
                 </select>
               </div>
               <button type="button" class="btn btn-outline" onclick="submitPaymentCheckoutModal('netbanking')">Pay with NetBanking</button>
+            </div>
+          </details>
+
+          <details class="pay-accordion" id="payWalletAccordion">
+            <summary><i class="fas fa-wallet" aria-hidden="true"></i>&nbsp;Wallets</summary>
+            <div class="pay-accordion-body">
+              <p class="pay-mode-note">Shows all mobile wallets eligible on this Razorpay merchant account.</p>
+              <button type="button" class="btn btn-outline" onclick="submitPaymentCheckoutModal('wallet')">Pay with Wallet</button>
+            </div>
+          </details>
+
+          <details class="pay-accordion" id="payEmiAccordion">
+            <summary><i class="fas fa-calendar-alt" aria-hidden="true"></i>&nbsp;EMI / Cardless EMI / PayLater</summary>
+            <div class="pay-accordion-body">
+              <p class="pay-mode-note">Shown where eligible for your order amount and merchant account.</p>
+              <button type="button" class="btn btn-outline" onclick="submitPaymentCheckoutModal('emi')">View EMI &amp; PayLater Options</button>
             </div>
           </details>
         </div>
@@ -2255,6 +2275,7 @@ function clearCustomizationFile(inputId, outputId, previewId) { const preview=do
     return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') || window.innerWidth <= 768;
   }
   function razorpayDisplayConfig(preferredMethod) {
+    if (preferredMethod === 'all') return undefined;
     if (preferredMethod === 'upi' || preferredMethod === 'upi_intent') {
       const upiInstrument = isMobileDevice()
         ? { method: 'upi', flows: ['intent'] }
@@ -2263,7 +2284,17 @@ function clearCustomizationFile(inputId, outputId, previewId) { const preview=do
         display: {
           blocks: {
             upi_intent: { name: 'UPI Apps', instruments: [upiInstrument] },
-            other: { name: 'Cards & NetBanking', instruments: [{ method: 'card' }, { method: 'netbanking' }] }
+            other: {
+              name: 'Cards, NetBanking, Wallets & EMI',
+              instruments: [
+                { method: 'card' },
+                { method: 'netbanking' },
+                { method: 'wallet' },
+                { method: 'emi' },
+                { method: 'cardless_emi' },
+                { method: 'paylater' }
+              ]
+            }
           },
           sequence: ['block.upi_intent', 'block.other'],
           preferences: { show_default_blocks: true }
@@ -2302,6 +2333,29 @@ function clearCustomizationFile(inputId, outputId, previewId) { const preview=do
         display: {
           blocks: { nb: { name: 'NetBanking', instruments: [{ method: 'netbanking' }] } },
           sequence: ['block.nb'],
+          preferences: { show_default_blocks: true }
+        }
+      };
+    }
+    if (preferredMethod === 'wallet') {
+      return {
+        display: {
+          blocks: { wallets: { name: 'Wallets', instruments: [{ method: 'wallet' }] } },
+          sequence: ['block.wallets'],
+          preferences: { show_default_blocks: true }
+        }
+      };
+    }
+    if (preferredMethod === 'emi') {
+      return {
+        display: {
+          blocks: {
+            emi: {
+              name: 'EMI, Cardless EMI & PayLater',
+              instruments: [{ method: 'emi' }, { method: 'cardless_emi' }, { method: 'paylater' }]
+            }
+          },
+          sequence: ['block.emi'],
           preferences: { show_default_blocks: true }
         }
       };
@@ -2415,14 +2469,21 @@ function clearCustomizationFile(inputId, outputId, previewId) { const preview=do
   function isPayModalBusy() {
     return payModalState === 'creating_order' || payModalState === 'verifying';
   }
+  function getCheckoutCustomer() {
+    return {
+      name: String(document.getElementById('custName')?.value || '').trim(),
+      phone: String(document.getElementById('custPhone')?.value || '').trim(),
+      address: String(document.getElementById('custAddress')?.value || '').trim()
+    };
+  }
   function buildCheckoutSupportMessage(prefix = 'Hi SK Graphics! I need help with my payment.') {
     const total = Number(getCartTotal() || 0).toLocaleString('en-IN');
     const items = cart.map(item => `${item.name} × ${item.qty}`).join(', ');
     const cust = getCheckoutCustomer();
     const parts = [prefix, `Amount: ₹${total}`];
     if (items) parts.push(`Items: ${items}`);
-    if (cust?.name) parts.push(`Name: ${cust.name}`);
-    if (cust?.phone) parts.push(`Phone: ${cust.phone}`);
+    if (cust.name) parts.push(`Name: ${cust.name}`);
+    if (cust.phone) parts.push(`Phone: ${cust.phone}`);
     if (inlineQrSession?.orderId) parts.push(`Order Ref: ${inlineQrSession.orderId}`);
     return parts.join('\n');
   }
@@ -2662,7 +2723,7 @@ function clearCustomizationFile(inputId, outputId, previewId) { const preview=do
       verifiedPayment = { ...vData, paymentStatus: 'paid', transactionId: vData.paymentId, razorpayOrderId: payment.razorpay_order_id };
       pendingPayment = null;
       stopInlineQrTimers();
-      setPayModalState('success', `Payment completed. Order ID: ${vData.orderId}${vData.paymentId ? ` · Payment ID: ${vData.paymentId}` : ''}`);
+      setPayModalState('success', `Payment completed. Order ID: ${vData.orderId}${vData.paymentId ? ` · Payment ID: ${vData.paymentId}` : ''}${vData.method ? ` · Method: ${vData.method}` : ''}`);
     } catch (vErr) {
       pendingPayment.verifying = false;
       setPayModalState('retry', vErr.message || 'Verification request failed. Tap Retry to confirm without paying again.');

@@ -1625,10 +1625,10 @@ app.post(["/api/payments/verify", "/api/verify-payment", "/api/razorpay/verify-p
     if (!verifyCheckoutSignature({ orderId: razorpay_order_id, paymentId: razorpay_payment_id, signature: razorpay_signature, secret: credentials.keySecret })) return res.status(400).json({ ok: false, message: "Payment signature could not be verified." });
     if (!(await ensureDatabase())) return res.status(503).json({ ok: false, message: "Payment received; order confirmation is connecting. Retry verification before paying again." });
 
-    const order = await OrderModel.findOne({ _id: orderRecordId, razorpayOrderId: razorpay_order_id, orderType: "standard" }).select("_id total paymentStatus transactionId").lean();
+    const order = await OrderModel.findOne({ _id: orderRecordId, razorpayOrderId: razorpay_order_id, orderType: "standard" }).select("_id total paymentStatus transactionId paymentMethod").lean();
     if (!order) return res.status(404).json({ ok: false, message: "Checkout order not found. Contact support with your Razorpay payment ID." });
-    const success = (paymentId, amount) => res.json({ ok: true, confirmed: true, paymentId, orderRecordId: String(order._id), orderId: String(order._id).slice(-6).toUpperCase(), trackingId: `SK-${String(order._id).slice(-6).toUpperCase()}`, amount, currency: "INR" });
-    if (order.paymentStatus === "paid" && order.transactionId === razorpay_payment_id) return success(order.transactionId, paymentConfig.toPaise(order.total));
+    const success = (paymentId, amount, method) => res.json({ ok: true, confirmed: true, paymentId, method: method || null, orderRecordId: String(order._id), orderId: String(order._id).slice(-6).toUpperCase(), trackingId: `SK-${String(order._id).slice(-6).toUpperCase()}`, amount, currency: "INR" });
+    if (order.paymentStatus === "paid" && order.transactionId === razorpay_payment_id) return success(order.transactionId, paymentConfig.toPaise(order.total), order.paymentMethod);
 
     // 2) Trust Razorpay's own record of the payment, not the browser.
     const razorpay = getRazorpay();
@@ -1636,7 +1636,7 @@ app.post(["/api/payments/verify", "/api/verify-payment", "/api/razorpay/verify-p
     const payment = await razorpay.payments.fetch(razorpay_payment_id);
     if (payment.order_id !== razorpay_order_id) return res.status(409).json({ ok: false, message: "This payment does not belong to this order. Contact support with your payment ID." });
 
-    return respondForFetchedPayment(res, payment, order, paid => success(paid.id, paid.amount), razorpay);
+    return respondForFetchedPayment(res, payment, order, paid => success(paid.id, paid.amount, paid.method), razorpay);
   } catch (error) {
     console.error("RAZORPAY VERIFY ERROR:", error?.error?.code || error?.name || "PaymentError");
     return res.status(502).json({ ok: false, message: "Payment confirmation is pending. Retry verification; do not pay again." });
